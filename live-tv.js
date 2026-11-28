@@ -171,7 +171,7 @@ async function connectClick() {
 function baseInfo() {
   const pushes = {};
   L.scenes.forEach((sc, i) => { if (sc.dataset.push) pushes[i] = sc.dataset.push; });
-  return { lesson: LESSON_ID, lessonTitle: LESSON_TITLE, titles: L.scenes.map((_, i) => L.title(i)), pushes, scene: L.cur, step: L.step, sceneTitle: L.title(L.cur) };
+  return { joinMode: (sess && sess.joinMode) || 'sid', lesson: LESSON_ID, lessonTitle: LESSON_TITLE, titles: L.scenes.map((_, i) => L.title(i)), pushes, scene: L.cur, step: L.step, sceneTitle: L.title(L.cur) };
 }
 
 function attach(code) {
@@ -262,13 +262,14 @@ function paintChip() {
 
 function toggleMenu() {
   let m = $('#lvMenu'); if (m) { m.remove(); return; }
-  m = mk('<div id="lvMenu" class="ui nonav"><div class="m">' + esc((auth.currentUser && auth.currentUser.email) || '') + '</div><button data-m="find">장면 찾기 (S)</button><button data-m="remote">휴대폰 리모컨 주소</button><button data-m="new">새 입장 코드 만들기</button><button data-m="end">수업 끝내기</button><button data-m="out">로그아웃</button></div>');
+  m = mk('<div id="lvMenu" class="ui nonav"><div class="m">' + esc((auth.currentUser && auth.currentUser.email) || '') + '</div><button data-m="find">장면 찾기 (S)</button><button data-m="mode">입장 방식 : ' + (sess && sess.joinMode === 'name' ? '이름 → 학번으로 바꾸기' : '학번 → 이름으로 바꾸기') + '</button><button data-m="remote">휴대폰 리모컨 QR</button><button data-m="new">새 입장 코드 만들기</button><button data-m="end">수업 끝내기</button><button data-m="out">로그아웃</button></div>');
   $('#stage').appendChild(m);
   m.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-m]'); if (!b) return; m.remove();
     const k = b.dataset.m;
     if (k === 'find') openFind();
-    if (k === 'remote') alert('휴대폰에서 아래 주소를 열고 같은 구글 계정으로 로그인하세요.\n\n' + new URL('remote.html', location.href).href.split('?')[0]);
+    if (k === 'mode') updateDoc(live.ref, { joinMode: sess && sess.joinMode === 'name' ? 'sid' : 'name' }).catch((er) => alert(errMsg(er)));
+    if (k === 'remote') remoteQr();
     if (k === 'new' && confirm('지금 수업을 끝내고 새 입장 코드를 만들까요? 학생들은 새 코드로 다시 들어와야 해요.')) {
       const u = auth.currentUser; await updateDoc(live.ref, { active: false }).catch(() => {});
       const code = await createSession(u.uid, baseInfo()); attach(code);
@@ -303,7 +304,7 @@ function paintJoin() {
     img.style.visibility = 'visible';
     $('#joinUrl', sc).textContent = url.replace(/^https?:\/\//, '');
     $('#joinCount', sc).textContent = members.length;
-    $('#joinHint', sc).textContent = 'QR을 찍거나 주소에 들어가서 코드와 학번을 넣어요.';
+    $('#joinHint', sc).textContent = 'QR을 찍거나 주소에 들어가서 코드와 ' + (sess && sess.joinMode === 'name' ? '이름' : '학번') + '을 넣어요.';
   } else {
     $('#joinCode', sc).textContent = '----';
     $('#joinQr', sc).style.visibility = 'hidden';
@@ -319,7 +320,19 @@ function toggleQr() {
   if (!live) return;
   const url = studentUrl(), full = url + '?c=' + live.code;
   o = mk('<div id="lvQr" class="ui"><div class="qb"><img alt="입장 QR 코드" src="https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=0&data=' + encodeURIComponent(full) + '"></div>' +
-    '<div><div style="font-size:3vh;color:#a1a1a6">입장 코드</div><div class="c">' + esc(live.code) + '</div><div class="u">' + esc(url.replace(/^https?:\/\//, '')) + '</div><div class="n"><span class="cnt">' + members.length + '</span>명 들어왔어요</div><div class="h">아무 곳이나 누르면 닫혀요 (J)</div></div></div>');
+    '<div><div style="font-size:3vh;color:#a1a1a6">입장 코드</div><div class="c">' + esc(live.code) + '</div><div class="u">' + esc(url.replace(/^https?:\/\//, '')) + '</div><div class="n"><span class="cnt">' + members.length + '</span>명 들어왔어요</div><div class="h">코드와 ' + (sess && sess.joinMode === 'name' ? '이름' : '학번') + '을 넣어요 · 아무 곳이나 누르면 닫혀요 (J)</div></div></div>');
+  document.body.appendChild(o);
+  o.addEventListener('click', () => o.remove());
+}
+
+/* ---------- 선생님 휴대폰 리모컨 QR ---------- */
+function remoteQr() {
+  const old = $('#lvQr'); if (old) old.remove();
+  const url = new URL('remote.html', location.href).href.split('?')[0];
+  const o = mk('<div id="lvQr" class="ui"><div class="qb"><img alt="리모컨 QR 코드" src="https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=0&data=' + encodeURIComponent(url) + '"></div>' +
+    '<div><div style="font-size:3vh;color:#a1a1a6">선생님 전용</div><div class="c" style="font-size:9vh;letter-spacing:0">휴대폰 리모컨</div><div class="u">' + esc(url.replace(/^https?:\/\//, '')) + '</div>' +
+    '<div class="h" style="font-size:3vh;line-height:1.6;margin-top:4vh">1. 휴대폰 카메라로 QR을 찍어요<br>2. 이 노트북과 같은 구글 계정으로 로그인 (처음 한 번만)<br>3. 홈 화면에 추가해 두면 다음부터 바로 열려요</div>' +
+    '<div class="h">학생들이 보지 않을 때 여세요 · 아무 곳이나 누르면 닫혀요</div></div></div>');
   document.body.appendChild(o);
   o.addEventListener('click', () => o.remove());
 }

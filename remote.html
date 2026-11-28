@@ -98,6 +98,8 @@ details summary::-webkit-details-marker{display:none}
 
     <details class="card">
       <summary><h2>수업 관리 <span class="sp"></span><span class="mute small">눌러서 펼치기</span></h2></summary>
+      <p class="mute small" style="margin-top:10px">입장 방식</p>
+      <div class="push" style="margin-top:6px"><button id="mSid" class="off">학번으로</button><button id="mName" class="off">이름으로 (연수·행사)</button></div>
       <button class="btn" style="background:#2c2c2e;color:#fff" id="bEnd">수업 끝내기</button>
       <p class="mute small" style="margin-top:10px" id="mMe"></p>
     </details>
@@ -153,6 +155,8 @@ $('#bPush').addEventListener('click', () => {
   updateDoc(ref, { push: on ? null : { id, seq: Date.now() } }).catch((e) => alert(errMsg(e)));
 });
 $('#bRecall').addEventListener('click', () => updateDoc(ref, { push: null }).catch((e) => alert(errMsg(e))));
+$('#mSid').addEventListener('click', () => updateDoc(ref, { joinMode: 'sid' }).catch((e) => alert(errMsg(e))));
+$('#mName').addEventListener('click', () => updateDoc(ref, { joinMode: 'name' }).catch((e) => alert(errMsg(e))));
 $('#bEnd').addEventListener('click', () => { if (confirm('수업을 끝낼까요? 학생 화면에 「수업이 끝났어요」가 떠요.')) updateDoc(ref, { active: false, push: null }).catch((e) => alert(errMsg(e))); });
 $('#sList').addEventListener('click', (e) => { const r = e.target.closest('[data-i]'); if (r) cmd('go', +r.dataset.i); });
 $('#qList').addEventListener('click', (e) => {
@@ -166,6 +170,8 @@ function paint() {
   const titles = sess.titles || [];
   $('#mCode').textContent = code;
   $('#mCount').textContent = members.length + '명 입장';
+  const nm = sess.joinMode === 'name';
+  $('#mSid').classList.toggle('off', nm); $('#mName').classList.toggle('off', !nm);
   $('#mPos').textContent = '장면 ' + ((sess.scene || 0) + 1) + ' / ' + titles.length;
   $('#mNow').textContent = sess.sceneTitle || '';
 

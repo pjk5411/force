@@ -74,16 +74,16 @@ input[type=range]::-moz-range-thumb{width:38px;height:38px;border-radius:50%;bac
 </head>
 <body>
 
-<div class="top hide" id="top"><div class="in"><span>학번 <b id="tSid"></b></span><span>· 코드 <b id="tCode"></b></span><span class="sp"></span><button id="leave" class="small mute">나가기</button></div></div>
+<div class="top hide" id="top"><div class="in"><span><span id="tLab">학번</span> <b id="tSid"></b></span><span>· 코드 <b id="tCode"></b></span><span class="sp"></span><button id="leave" class="small mute">나가기</button></div></div>
 
 <div class="wrap">
   <!-- 입장 -->
   <section id="vJoin" class="card hide">
     <h1>과학 수업 입장</h1>
-    <p class="mute small" style="margin-top:6px">TV 화면에 나온 4자리 입장 코드와 내 학번을 넣어 주세요.</p>
+    <p class="mute small" style="margin-top:6px" id="jGuide">TV 화면에 나온 4자리 입장 코드와 내 학번을 넣어 주세요.</p>
     <label class="f" for="iCode">입장 코드 (4자리)</label>
     <input class="tx" id="iCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
-    <label class="f" for="iSid">학번 (예: 10215)</label>
+    <label class="f" for="iSid" id="lSid">학번 (예: 10215)</label>
     <input class="tx" id="iSid" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="10215">
     <button class="btn" id="bJoin">입장하기</button>
     <div class="err" id="eJoin"></div>
@@ -138,18 +138,39 @@ let me = null, code = null, sid = null, unsub = null, session = null, shownPush 
 const qc = new URLSearchParams(location.search).get('c');
 if (qc) $('#iCode').value = qc.replace(/\D/g, '').slice(0, 4);
 $('#iSid').value = ls('sc.sid') || '';
+let mode = 'sid';
+// 입장 방식: 'sid' = 학번(숫자), 'name' = 이름 자유 입력 (연수·행사)
+function applyMode(m) {
+  mode = m === 'name' ? 'name' : 'sid';
+  const i = $('#iSid');
+  if (mode === 'name') {
+    $('#lSid').textContent = '이름 (예: 김민수, 부산중 이영희)'; i.placeholder = '이름'; i.inputMode = 'text'; i.maxLength = 10; i.style.letterSpacing = '0';
+    $('#jGuide').textContent = 'TV 화면에 나온 4자리 입장 코드와 내 이름을 넣어 주세요.'; $('#tLab').textContent = '이름';
+    if (/^\d+$/.test(i.value)) i.value = '';
+  } else {
+    $('#lSid').textContent = '학번 (예: 10215)'; i.placeholder = '10215'; i.inputMode = 'numeric'; i.maxLength = 5; i.style.letterSpacing = '';
+    $('#jGuide').textContent = 'TV 화면에 나온 4자리 입장 코드와 내 학번을 넣어 주세요.'; $('#tLab').textContent = '학번';
+    if (!/^\d+$/.test(i.value)) i.value = '';
+  }
+}
+async function probe(c) {
+  if (!me || c.length !== 4) return;
+  try { const d = await getDoc(doc(db, 'sessions', c)); if (d.exists()) applyMode(d.data().joinMode); } catch (e) {}
+}
+$('#iCode').addEventListener('input', () => probe($('#iCode').value.replace(/\D/g, '')));
 
 onAuthStateChanged(auth, async (u) => {
   if (!u) { try { await signInAnonymously(auth); } catch (e) { view('vJoin'); $('#eJoin').textContent = errMsg(e); } return; }
   me = u;
   const c = ls('sc.code'), s = ls('sc.sid');
-  if (c && s && (!qc || qc === c)) { join(c, s, true); } else { view('vJoin'); }
+  if (c && s && (!qc || qc === c)) { join(c, s, true); } else { view('vJoin'); probe($('#iCode').value.replace(/\D/g, '')); }
 });
 
 $('#bJoin').addEventListener('click', () => {
-  const c = $('#iCode').value.replace(/\D/g, ''), s = $('#iSid').value.replace(/\D/g, '');
+  const c = $('#iCode').value.replace(/\D/g, '');
+  const s = mode === 'name' ? $('#iSid').value.trim().replace(/\s+/g, ' ').slice(0, 10) : $('#iSid').value.replace(/\D/g, '');
   if (c.length !== 4) { $('#eJoin').textContent = '입장 코드 4자리를 넣어 주세요.'; return; }
-  if (s.length < 4) { $('#eJoin').textContent = '학번을 넣어 주세요. (예: 10215)'; return; }
+  if (mode === 'name' ? !s : s.length < 4) { $('#eJoin').textContent = mode === 'name' ? '이름을 넣어 주세요.' : '학번을 넣어 주세요. (예: 10215)'; return; }
   join(c, s, false);
 });
 ['#iCode', '#iSid'].forEach((s) => $(s).addEventListener('input', () => { $('#eJoin').textContent = ''; }));
@@ -165,6 +186,8 @@ async function join(c, s, silent) {
       view('vJoin'); if (!silent) $('#eJoin').textContent = '진행 중인 수업이 없어요. 코드를 다시 확인해 주세요.';
       return;
     }
+    const m = snap.data().joinMode === 'name' ? 'name' : 'sid';
+    if (m !== mode) { applyMode(m); if (!silent) { $('#eJoin').textContent = m === 'name' ? '이 수업은 이름으로 들어와요. 이름을 넣어 주세요.' : '이 수업은 학번으로 들어와요. 학번을 넣어 주세요.'; view('vJoin'); return; } }
     await setDoc(doc(db, 'sessions', c, 'members', me.uid), { sid: s, at: serverTimestamp() });
     code = c; sid = s; ls('sc.code', c); ls('sc.sid', s);
     $('#tSid').textContent = s; $('#tCode').textContent = c;
