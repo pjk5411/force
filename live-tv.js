@@ -7,8 +7,10 @@
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
-} from './live-common.js?v=20261129c';
-import { ITEMS, LESSON_ID, LESSON_TITLE } from './force-1.items.js?v=20261129c';
+} from './live-common.js?v=20261129d';
+// 이 수업 화면의 차시 (예: <meta name="lesson" content="force-2">) → 그 차시 문항 파일을 불러옴
+const LESSON_META = (document.querySelector('meta[name="lesson"]') || {}).content || 'force-1';
+const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261129d');
 
 const L = window.LESSON;
 const STU = new URLSearchParams(location.search).get('s') === '1';
@@ -183,7 +185,11 @@ function attach(code) {
   unsubs.push(onSnapshot(live.ref, (d) => {
     sess = d.data();
     if (!sess || !sess.active) { detach(); return; }
-    if (lastCmd === null) lastCmd = sess.cmd ? sess.cmd.seq : 0; // 연결 전에 쌓인 명령은 무시
+    if (lastCmd === null) {
+      lastCmd = sess.cmd ? sess.cmd.seq : 0; // 연결 전에 쌓인 명령은 무시
+      // 같은 입장 코드로 다른 차시를 열면 학생들은 그대로 두고 차시만 바꿈
+      if (sess.lesson !== LESSON_ID) { const b = baseInfo(); delete b.joinMode; updateDoc(live.ref, { ...b, push: null }).catch(() => {}); }
+    }
     else if (sess.cmd && sess.cmd.seq > lastCmd) { lastCmd = sess.cmd.seq; runCmd(sess.cmd); }
     paintAll();
   }));
@@ -354,7 +360,7 @@ function paintScene(sc) {
   if (pb) {
     const b = $('.pb-send', pb); b.textContent = on ? '회수하기' : '학생에게 보내기'; b.classList.toggle('on', on);
     $('.pb-res', pb).textContent = sc.classList.contains('lvshow') ? '결과 숨기기' : '결과 보기';
-    $('.st2', pb).textContent = (on || S.n) ? S.n + ' / ' + members.length + '명 제출' + (it.type === 'predict' ? '' : ' · 정답 ' + S.pct + '%') : '';
+    $('.st2', pb).textContent = (on || S.n) ? S.n + ' / ' + members.length + '명 제출' + (it.type === 'predict' ? '' : ' · ' + (it.type.startsWith('sim-') ? '미션 성공 ' : '정답 ') + S.pct + '%') : '';
   }
   if (it.type === 'ox') {
     const pre = id === 'ox-post' ? stats('ox-pre') : null;
@@ -367,13 +373,17 @@ function paintScene(sc) {
       el.innerHTML = h + '</div>';
     });
   } else if (it.type === 'predict') {
+    const lab = (o) => (it.labels && it.labels[o]) || o;
+    const cnt = (c) => (c.options || it.options).map((o) => '<span>' + esc(it.short && it.short[o] || lab(o)) + ' <b>' + S.a.filter((x) => x.value && (x.value[c.k] || []).includes(o)).length + '</b></span>').join('');
     $$('.lv[data-k]', sc).forEach((el) => {
-      const k = el.dataset.k;
-      const m = S.a.filter((x) => x.value && (x.value[k] || []).includes('모양')).length;
-      const u = S.a.filter((x) => x.value && (x.value[k] || []).includes('운동')).length;
-      el.innerHTML = '<div class="lvrow" style="font-size:24px"><span>모양 <b>' + m + '</b></span><span>운동 <b>' + u + '</b></span></div>';
+      if (el.dataset.k === 'all') {
+        el.innerHTML = it.cards.map((c) => '<div class="lvrow" style="font-size:24px"><b style="min-width:30px">' + c.k + '</b><span style="color:var(--fg)">' + esc(c.t) + '</span>' + cnt(c) + '</div>').join('');
+        return;
+      }
+      const c = it.cards.find((x) => x.k === el.dataset.k); if (!c) return;
+      el.innerHTML = '<div class="lvrow" style="font-size:24px;flex-wrap:wrap">' + cnt(c) + '</div>';
     });
-  } else if (it.type === 'sim-arrow') {
+  } else if (it.type.startsWith('sim-')) {
     $$('.lv[data-k="sum"]', sc).forEach((el) => {
       el.innerHTML = '<div class="lvrow"><span>미션 「' + esc(it.target.text) + '」 성공 <b>' + S.ok + '</b> / ' + S.n + '명</span>' + bar(S.pct) + '</div>';
     });

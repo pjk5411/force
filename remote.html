@@ -108,8 +108,14 @@ details summary::-webkit-details-marker{display:none}
 </div>
 
 <script type="module">
-import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129c';
-import { ITEMS, grade, score } from './force-1.items.js?v=20261129c';
+import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129d';
+const V = '20261129d';
+let ITEMS = {}, grade = () => null, score = () => null, loadedLesson = null;
+async function loadLesson(id) {
+  if (!id || id === loadedLesson || !/^[a-z0-9-]+$/.test(id)) return;
+  const m = await import('./' + id + '.items.js?v=' + V);
+  ITEMS = m.ITEMS; grade = m.grade; score = m.score; loadedLesson = id;
+}
 
 const $ = (s) => document.querySelector(s);
 const show = (id) => ['vLogin', 'vNone', 'vMain', 'vLoad'].forEach((v) => $('#' + v).classList.toggle('hide', v !== id));
@@ -136,7 +142,7 @@ function watchSessions() {
 function detach() { unsubs.forEach((f) => f()); unsubs = []; code = null; ref = null; sess = null; }
 function attach(c) {
   detach(); code = c; ref = doc(db, 'sessions', c);
-  unsubs.push(onSnapshot(ref, (d) => { sess = d.data(); if (sess) paint(); }));
+  unsubs.push(onSnapshot(ref, async (d) => { sess = d.data(); if (!sess) return; try { await loadLesson(sess.lesson); } catch (e) { console.error(e); } paint(); }));
   unsubs.push(onSnapshot(collection(ref, 'members'), (qs) => { members = qs.docs.map((d) => ({ uid: d.id, ...d.data() })); paint(); }));
   unsubs.push(onSnapshot(collection(ref, 'answers'), (qs) => { answers = qs.docs.map((d) => d.data()); paint(); }));
   unsubs.push(onSnapshot(collection(ref, 'questions'), (qs) => { questions = qs.docs.map((d) => ({ id: d.id, ...d.data() })); paint(); }));
@@ -174,18 +180,19 @@ function paint() {
   $('#mSid').classList.toggle('off', nm); $('#mName').classList.toggle('off', !nm);
   $('#mPos').textContent = '장면 ' + ((sess.scene || 0) + 1) + ' / ' + titles.length;
   $('#mNow').textContent = sess.sceneTitle || '';
+  $('#mPos').textContent = (sess.lessonTitle ? sess.lessonTitle + ' · ' : '') + $('#mPos').textContent;
 
   // 보내기 단추
   const here = sess.pushHere, p = sess.push;
   $('#mPush').classList.toggle('hide', !here);
-  if (here) { const on = p && p.id === here; $('#bPush').textContent = on ? '학생 화면에서 회수하기' : '「' + ITEMS[here].title + '」 학생에게 보내기'; $('#bPush').classList.toggle('off', !!on); }
+  if (here) { const on = p && p.id === here; $('#bPush').textContent = on ? '학생 화면에서 회수하기' : '「' + ((ITEMS[here] && ITEMS[here].title) || here) + '」 학생에게 보내기'; $('#bPush').classList.toggle('off', !!on); }
   $('#mAway').classList.toggle('hide', !(p && p.id !== here));
   if (p && p.id !== here) $('#bRecall').textContent = '학생 화면: ' + ((ITEMS[p.id] && ITEMS[p.id].title) || p.id) + ' · 회수';
 
   // 제출 현황 (지금 보낸 활동, 없으면 이 장면의 활동)
   const id = (p && p.id) || here;
-  $('#cRes').classList.toggle('hide', !id);
-  if (id) {
+  $('#cRes').classList.toggle('hide', !id || !ITEMS[id]);
+  if (id && ITEMS[id]) {
     const it = ITEMS[id], a = answers.filter((x) => x.pushId === id), byUid = {};
     a.forEach((x) => { byUid[x.uid] = x; });
     const ok = a.filter((x) => grade(id, x.value) === true).length;

@@ -1,0 +1,217 @@
+// 학생 기기에서 직접 조작하는 시뮬레이션 모음
+// 각 함수는 (문항, 그릴 곳, 지난번 답)을 받아서 화면을 그리고, 「제출」 때 보낼 값을 돌려주는 함수를 돌려줍니다.
+import { esc } from './live-common.js?v=20261129d';
+
+const SVGW = 600;
+function mission(it) { return '<div class="mission">미션 : ' + esc(it.target.text) + '</div>'; }
+function slider(id, label, min, max, step) {
+  return '<div class="ro"><span>' + label + '</span><span id="' + id + 'O"></span></div><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '">';
+}
+function grid(w, h, c, ox, oy) {
+  let g = '';
+  for (let x = (ox || 0) % c; x <= w; x += c) g += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + h + '" stroke="#000" stroke-opacity=".07"/>';
+  for (let y = (oy || 0) % c; y <= h; y += c) g += '<line x1="0" y1="' + y + '" x2="' + w + '" y2="' + y + '" stroke="#000" stroke-opacity=".07"/>';
+  return g;
+}
+function arrow(x1, y1, x2, y2, c, w) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < 4) return '';
+  const ux = (x2 - x1) / L, uy = (y2 - y1) / L, h = Math.min(18, L * .6), bx = x2 - ux * h, by = y2 - uy * h;
+  return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + bx + '" y2="' + by + '" stroke="' + c + '" stroke-width="' + (w || 7) + '" stroke-linecap="round"/>' +
+    '<polygon points="' + x2 + ',' + y2 + ' ' + (bx - uy * 11) + ',' + (by + ux * 11) + ' ' + (bx + uy * 11) + ',' + (by - ux * 11) + '" fill="' + c + '"/>';
+}
+function text(x, y, t, c, s, a) { return '<text x="' + x + '" y="' + y + '" fill="' + (c || '#1d1d1f') + '" font-size="' + (s || 22) + '" font-weight="700" text-anchor="' + (a || 'middle') + '">' + t + '</text>'; }
+function seg(name, opts, cur) {
+  return '<div class="row" style="display:flex;gap:8px;margin-top:10px">' + opts.map((o) => '<button class="chip' + (o === cur ? ' sel' : '') + '" data-g="' + name + '" data-o="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>';
+}
+const R = '#d93025', B = '#1a73e8', G = '#1e8e3e';
+
+/* 1차시 · 힘을 화살표로 */
+function simArrow(it, el, prev) {
+  const st = prev ? { ...prev } : { mag: 3, dir: 90 };
+  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 440"></svg></div>' +
+    slider('sM', '힘의 크기', 1, 10, 1) + slider('sD', '힘의 방향', 0, 345, 15) + '<p class="mute small">모눈 1칸 = 1 N · 화살표 시작점 = 작용점</p>';
+  const sv = el.querySelector('#sv'), sM = el.querySelector('#sM'), sD = el.querySelector('#sD');
+  sM.value = st.mag; sD.value = st.dir;
+  const dirName = (d) => ({ 0: '오른쪽', 90: '위쪽', 180: '왼쪽', 270: '아래쪽' }[d] || d + '°');
+  function draw() {
+    st.mag = +sM.value; st.dir = +sD.value;
+    const cx = 300, cy = 220, L = st.mag * 26, r = st.dir * Math.PI / 180;
+    sv.innerHTML = grid(600, 440, 26, 300, 220) + '<circle cx="' + cx + '" cy="' + cy + '" r="34" fill="#fff" stroke="#c4391b" stroke-width="3"/>' +
+      arrow(cx, cy, cx + L * Math.cos(r), cy - L * Math.sin(r), R) + '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="' + G + '"/>';
+    el.querySelector('#sMO').textContent = st.mag + ' N'; el.querySelector('#sDO').textContent = dirName(st.dir);
+  }
+  sM.oninput = draw; sD.oninput = draw; draw();
+  return () => ({ mag: st.mag, dir: st.dir });
+}
+
+/* 2차시 · 두 힘의 합력과 평형 */
+function simNet(it, el, prev) {
+  const f1 = it.target.f1, st = { f2: prev ? prev.f2 : 3 };
+  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 300"></svg></div>' +
+    '<div class="ro" style="margin-top:12px"><span style="color:' + R + '">힘 ① (고정)</span><span>' + Math.abs(f1) + ' N ' + (f1 > 0 ? '오른쪽' : '왼쪽') + '</span></div>' +
+    slider('s2', '<span style="color:' + B + '">힘 ②</span>', -10, 10, 1) + '<div class="card" style="padding:12px 16px;margin-top:4px;background:#f5f5f7"><b id="res"></b></div>' +
+    '<p class="mute small" style="margin-top:8px">오른쪽 +, 왼쪽 −</p>';
+  const sv = el.querySelector('#sv'), s2 = el.querySelector('#s2'); s2.value = st.f2;
+  const dir = (v) => (v > 0 ? '오른쪽' : v < 0 ? '왼쪽' : '');
+  function draw() {
+    st.f2 = +s2.value;
+    const net = f1 + st.f2, cx = 300, cy = 170, k = 22;
+    let g = '<rect x="20" y="230" width="560" height="10" fill="#c7c7cc"/><rect x="' + (cx - 50) + '" y="130" width="100" height="100" rx="8" fill="#E8B878"/>';
+    g += arrow(f1 > 0 ? cx + 50 : cx - 50, cy - 15, (f1 > 0 ? cx + 50 : cx - 50) + f1 * k, cy - 15, R);
+    if (st.f2) g += arrow(st.f2 > 0 ? cx + 50 : cx - 50, cy + 25, (st.f2 > 0 ? cx + 50 : cx - 50) + st.f2 * k, cy + 25, B);
+    if (net) g += arrow(cx, 70, cx + net * k, 70, '#8e44ad', 8) + text(cx + net * k + (net > 0 ? 30 : -30), 78, Math.abs(net) + ' N', '#8e44ad', 22);
+    else g += text(cx, 80, '합력 0 · 힘의 평형', G, 26);
+    sv.innerHTML = g;
+    el.querySelector('#s2O').textContent = st.f2 ? Math.abs(st.f2) + ' N ' + dir(st.f2) : '0 N';
+    el.querySelector('#res').textContent = net ? '합력 = ' + Math.abs(net) + ' N, ' + dir(net) + ' → 상자가 ' + dir(net) + '으로 움직여요' : '합력 = 0 N → 힘의 평형, 상자는 그대로';
+  }
+  s2.oninput = draw; draw();
+  return () => ({ f2: st.f2 });
+}
+
+/* 3차시 · 지구와 달에서의 무게 */
+function simMoon(it, el, prev) {
+  const st = { mass: prev ? prev.mass : 3 };
+  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 360"></svg></div>' +
+    slider('sm', '질량', 1, 60, 1) + '<div class="ro"><span>지구에서 무게</span><span id="wE" style="color:' + B + '"></span></div><div class="ro" style="margin-top:6px"><span>달에서 무게</span><span id="wM" style="color:#6e6e73"></span></div>';
+  const sv = el.querySelector('#sv'), sm = el.querySelector('#sm'); sm.value = st.mass;
+  function scale(x, label, w, c) {
+    const L = 30 + Math.min(220, w * 2.2);
+    return text(x, 30, label, c, 24) + '<rect x="' + (x - 20) + '" y="44" width="40" height="16" rx="4" fill="#8e8e93"/>' +
+      '<path d="M' + x + ' 60 ' + Array.from({ length: 10 }, (_, i) => 'L' + (x + (i % 2 ? 14 : -14)) + ' ' + (60 + (i + 1) * L / 10)).join(' ') + '" fill="none" stroke="#5f6368" stroke-width="4"/>' +
+      '<rect x="' + (x - 34) + '" y="' + (60 + L) + '" width="68" height="50" rx="8" fill="#E8B878"/>' + text(x, 60 + L + 33, st.mass + ' kg', '#6a3f10', 18);
+  }
+  function draw() {
+    st.mass = +sm.value;
+    const wE = st.mass * 9.8, wM = wE / 6;
+    sv.innerHTML = scale(170, '지구', wE, B) + scale(430, '달', wM, '#6e6e73');
+    el.querySelector('#smO').textContent = st.mass + ' kg';
+    el.querySelector('#wE').textContent = wE.toFixed(1) + ' N';
+    el.querySelector('#wM').textContent = '약 ' + wM.toFixed(1) + ' N';
+  }
+  sm.oninput = draw; draw();
+  return () => ({ mass: st.mass });
+}
+
+/* 4차시 · 용수철의 탄성력 */
+function simSpring(it, el, prev) {
+  const st = { f: prev ? prev.f : 1 }, cm = it.target.cmPerN;
+  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 260"></svg></div>' +
+    slider('sf', '손이 당기는 힘', 0, 10, 1) + '<div class="ro"><span>늘어난 길이</span><span id="len" style="color:' + B + '"></span></div><p class="mute small" style="margin-top:6px">이 용수철은 1 N에 ' + cm + ' cm씩 늘어나요</p>';
+  const sv = el.querySelector('#sv'), sf = el.querySelector('#sf'); sf.value = st.f;
+  function draw() {
+    st.f = +sf.value;
+    const x0 = 40, L0 = 200, px = 14, L = L0 + st.f * cm * px / 2, y = 130;
+    let p = 'M' + x0 + ' ' + y; const n = 16;
+    for (let i = 1; i <= n; i++) p += ' L' + (x0 + 20 + (L - 40) * i / n) + ' ' + (y + (i === n ? 0 : i % 2 ? -22 : 22));
+    p += ' L' + (x0 + L) + ' ' + y;
+    let g = '<rect x="20" y="70" width="20" height="120" fill="#8e8e93"/>' + '<path d="' + p + '" fill="none" stroke="#5f6368" stroke-width="5"/>';
+    for (let c = 0; c <= 20; c += 2) { const x = x0 + L0 + c * px / 2; g += '<line x1="' + x + '" y1="210" x2="' + x + '" y2="' + (c % 4 ? 220 : 228) + '" stroke="#8e8e93" stroke-width="2"/>' + (c % 4 ? '' : text(x, 250, c, '#8e8e93', 16)); }
+    g += '<line x1="' + (x0 + L0) + '" y1="60" x2="' + (x0 + L0) + '" y2="205" stroke="#8e8e93" stroke-dasharray="6 6"/>';
+    g += '<circle cx="' + (x0 + L) + '" cy="' + y + '" r="12" fill="#c4391b"/>';
+    if (st.f) g += arrow(x0 + L + 14, y - 34, x0 + L + 14 + st.f * 12, y - 34, R) + arrow(x0 + L - 14, y + 40, x0 + L - 14 - st.f * 12, y + 40, B);
+    sv.innerHTML = g;
+    el.querySelector('#sfO').textContent = st.f + ' N';
+    el.querySelector('#len').textContent = st.f * cm + ' cm' + (st.f ? ' · 탄성력 ' + st.f + ' N (왼쪽)' : '');
+  }
+  sf.oninput = draw; draw();
+  return () => ({ f: st.f });
+}
+
+/* 5차시 · 마찰력의 크기 */
+function simFriction(it, el, prev) {
+  const st = prev ? { ...prev } : { surface: '매끈한 면', weight: 1, area: '넓은 면' };
+  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 220"></svg></div>' +
+    '<p class="small mute" style="margin-top:10px">접촉면</p>' + seg('surface', ['매끈한 면', '거친 면'], st.surface) +
+    '<p class="small mute" style="margin-top:10px">무게</p>' + seg('weight', ['도막 1개', '도막 2개'], '도막 ' + st.weight + '개') +
+    '<p class="small mute" style="margin-top:10px">바닥에 닿는 면</p>' + seg('area', ['넓은 면', '좁은 면'], st.area) +
+    '<div class="card" style="padding:12px 16px;margin-top:12px;background:#f5f5f7">움직이기 시작한 힘 <b id="res" style="float:right"></b></div>';
+  const sv = el.querySelector('#sv');
+  function force() { return Math.round((st.surface === '거친 면' ? 1.2 : 0.6) * st.weight * 10) / 10; }
+  function draw() {
+    const rough = st.surface === '거친 면', h = st.area === '넓은 면' ? 50 : 90, w = st.area === '넓은 면' ? 150 : 84, x = 150, y0 = 170, K = 55;
+    let g = '<rect x="10" y="170" width="580" height="14" fill="' + (rough ? '#a1887f' : '#cfd8dc') + '"/>';
+    if (rough) for (let i = 14; i < 590; i += 12) g += '<circle cx="' + i + '" cy="174" r="2.5" fill="#6d4c41"/>';
+    for (let k = 0; k < st.weight; k++) g += '<rect x="' + x + '" y="' + (y0 - h * (k + 1)) + '" width="' + w + '" height="' + h + '" rx="6" fill="#E0A866" stroke="#b07a3a" stroke-width="2"/>';
+    const F = force(); g += arrow(x + w + 6, y0 - h / 2, x + w + 6 + F * K, y0 - h / 2, R) + text(x + w + 16 + F * K, y0 - h / 2 + 8, F + ' N', R, 22, 'start') + text(x + w + 6 + F * K / 2, y0 - h / 2 - 16, '당기는 힘', R, 16);
+    g += arrow(x - 6, y0 - 8, x - 6 - F * K, y0 - 8, B) + text(x - 6 - F * K / 2, y0 + 40, '마찰력', B, 18);
+    sv.innerHTML = g; el.querySelector('#res').textContent = force() + ' N';
+  }
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-g]'); if (!b) return;
+    const g = b.dataset.g, o = b.dataset.o;
+    if (g === 'weight') st.weight = o === '도막 2개' ? 2 : 1; else st[g] = o;
+    el.querySelectorAll('[data-g="' + g + '"]').forEach((x) => x.classList.toggle('sel', x === b));
+    draw();
+  });
+  draw();
+  return () => ({ surface: st.surface, weight: st.weight, area: st.area });
+}
+
+/* 6차시 · 물속에서 부력 측정 */
+function simBuoy(it, el, prev) {
+  const st = { p: prev ? prev.p : 0 }, W = it.target.w, full = it.target.full;
+  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 380"></svg></div>' +
+    slider('sp', '물에 잠긴 정도', 0, 100, 25) + '<div class="ro"><span>저울 눈금</span><span id="rd" style="color:' + B + '"></span></div><div class="ro" style="margin-top:6px"><span>부력 = ' + W.toFixed(2) + ' − 눈금</span><span id="bf" style="color:' + G + '"></span></div>';
+  const sv = el.querySelector('#sv'), sp = el.querySelector('#sp'); sp.value = st.p;
+  function draw() {
+    st.p = +sp.value;
+    const buoy = full * st.p / 100, rd = W - buoy, top = 210 - 0, wy = 200, ch = 90, wtop = wy + ch * (1 - st.p / 100) - ch;
+    let g = '<rect x="380" y="20" width="60" height="36" rx="6" fill="#8e8e93"/>' + text(410, 46, '저울', '#fff', 16);
+    const yObj = 120 + (st.p / 100) * ch;
+    g += '<line x1="410" y1="56" x2="410" y2="' + yObj + '" stroke="#5f6368" stroke-width="3"/>';
+    g += '<rect x="250" y="200" width="320" height="160" rx="10" fill="#e3f2fd" stroke="#90caf9" stroke-width="3"/><rect x="253" y="200" width="314" height="157" fill="#90caf9" fill-opacity=".45"/>';
+    g += '<rect x="370" y="' + yObj + '" width="80" height="' + ch + '" rx="8" fill="#9e9e9e" stroke="#616161" stroke-width="2"/>';
+    if (buoy > 0) g += arrow(330, yObj + ch, 330, yObj + ch - buoy * 160, B) + text(320, yObj + ch - buoy * 160 - 10, '부력', B, 18, 'end');
+    g += text(120, 120, rd.toFixed(2) + ' N', B, 40);
+    sv.innerHTML = g;
+    el.querySelector('#spO').textContent = st.p === 0 ? '잠기기 전' : st.p === 100 ? '완전히 잠김' : st.p + '%';
+    el.querySelector('#rd').textContent = rd.toFixed(2) + ' N';
+    el.querySelector('#bf').textContent = buoy.toFixed(2) + ' N';
+  }
+  sp.oninput = draw; draw();
+  return () => ({ p: st.p });
+}
+
+/* 7차시 · 힘의 방향과 운동 */
+function simMotion(it, el, prev) {
+  const opts = ['힘 없음', '운동 방향과 같은 방향', '운동 방향과 반대 방향', '운동 방향과 수직', '운동 방향과 비스듬히'];
+  const st = { dir: prev ? prev.dir : '힘 없음' };
+  el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 300"></svg></div>' +
+    '<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">' + opts.map((o) => '<button class="chip" data-o="' + o + '">' + o + '</button>').join('') + '</div>' +
+    '<div class="card" style="padding:12px 16px;margin-top:12px;background:#f5f5f7" id="res"></div>';
+  const sv = el.querySelector('#sv');
+  function path() {
+    const pts = []; let x = 40, y = 230, vx = 34, vy = 0;
+    const f = { '힘 없음': [0, 0], '운동 방향과 같은 방향': [5, 0], '운동 방향과 반대 방향': [-4, 0], '운동 방향과 수직': null, '운동 방향과 비스듬히': [3, -5] }[st.dir];
+    for (let i = 0; i < 13; i++) {
+      pts.push([x, y]);
+      if (f === null) { const a = Math.atan2(vy, vx) - 0.2; vx = 34 * Math.cos(a); vy = 34 * Math.sin(a); }
+      else { vx += f[0]; vy += f[1]; if (vx < 2 && f[0] < 0) vx = 2; }
+      x += vx; y += vy;
+    }
+    return pts.filter((p) => p[0] < 590 && p[1] > 10 && p[0] > 0);
+  }
+  function draw() {
+    const pts = path();
+    let g = '<line x1="20" y1="260" x2="580" y2="260" stroke="#c7c7cc" stroke-width="4"/>';
+    pts.forEach((p, i) => { g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i === pts.length - 1 ? 13 : 8) + '" fill="' + (i === pts.length - 1 ? '#FF9F0A' : '#ffcc80') + '"/>'; });
+    if (st.dir !== '힘 없음') {
+      const fa = { '운동 방향과 같은 방향': [1, 0], '운동 방향과 반대 방향': [-1, 0], '운동 방향과 수직': [0, -1], '운동 방향과 비스듬히': [.6, -.8] }[st.dir];
+      g += arrow(70, 100, 70 + fa[0] * 70, 100 + fa[1] * 70, R) + text(70, 70, '힘', R, 20);
+    }
+    sv.innerHTML = g;
+    const sp = { '힘 없음': '그대로', '운동 방향과 같은 방향': '빨라짐', '운동 방향과 반대 방향': '느려짐', '운동 방향과 수직': '그대로', '운동 방향과 비스듬히': '변함' }[st.dir];
+    const dr = ['운동 방향과 수직', '운동 방향과 비스듬히'].includes(st.dir) ? '변함' : '그대로';
+    el.querySelector('#res').innerHTML = '속력 : <b>' + sp + '</b> &nbsp; 운동 방향 : <b>' + dr + '</b><br><span class="mute small">점은 같은 시간 간격마다 찍은 공의 위치</span>';
+    el.querySelectorAll('.chip').forEach((b) => b.classList.toggle('sel', b.dataset.o === st.dir));
+  }
+  el.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; st.dir = b.dataset.o; draw(); });
+  draw();
+  return () => ({ dir: st.dir });
+}
+
+export const SIMS = {
+  'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
+  'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion,
+};

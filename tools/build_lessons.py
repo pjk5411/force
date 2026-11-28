@@ -1,0 +1,486 @@
+"""force/index.html 원본에서 힘의 작용 2~7차시 수업 화면(lessonN.html)과 문항 파일(force-N.items.js)을 만든다.
+
+차시마다: 표지(생각 열기) → 입장 → O/X 수업 전 → 오늘의 질문 → 원본 장면 + 학생 활동 → 서술·도전 → O/X 수업 후 → 정리
+원본의 사진(base64)·시뮬레이션·엔진은 그대로 쓰고, 학생에게 보낼 활동(data-push)과 결과 칸(.lv)을 더한다."""
+import json, re, sys
+
+SRC, OUTDIR, V = sys.argv[1], sys.argv[2], sys.argv[3]
+s = open(SRC, encoding='utf-8').read()
+COPY = '<div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
+ESC = lambda t: t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+# ---------- 원본 조각 ----------
+head = s[:s.index('</style>')]
+pre_stage = s[s.index('<body>'):s.index('<div id="stage">') + len('<div id="stage">')]
+tail_start = s.index('<div id="kw"></div>')
+script_start = s.index('<script>', tail_start)
+chrome = s[tail_start:script_start]
+script = s[script_start:s.index('</script>', script_start) + len('</script>')]
+sections = re.findall(r'(?:<!-- =+[^>]*=+ -->\s*)?<section.*?</section>', s, flags=re.S)
+
+def orig(key):
+    for x in sections:
+        if ('id="%s"' % key) in x or ('data-title="%s"' % key) in x:
+            return x
+    raise SystemExit('장면 없음: ' + key)
+
+engine = script[:script.index('/* 0. 풍선 */')]
+engine = engine.replace("function ui(){\n", "function ui(){\n  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});\n", 1)
+assert 'LESSON.onChange' in engine
+engine = engine.replace("(i<3?'시작':'정리')", "(i<4?'시작':'정리')")
+body = script[script.index('/* 0. 풍선 */'):script.index('/* ---------- 시작')]
+blocks = re.split(r'(?m)^(?=/\* [0-9A-Za-z])', body)
+# 장면이 없는 시뮬레이션이 오류를 내도 나머지는 돌아가도록 블록마다 감쌈
+safe_blocks = ''.join('try{\n%s\n}catch(e){console.warn("sim block skipped",e&&e.message)}\n' % b for b in blocks if b.strip())
+start = script[script.index('/* ---------- 시작'):]
+start = start.replace('var m=location.hash', "window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};\nvar m=location.hash")
+assert 'window.LESSON=' in start
+
+# ---------- 장면 틀 ----------
+def cover(L):
+    return f'''<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover{L['n']}" data-title="표지 · {L['n']}차시 {L['name']}">
+  <div class="abs" style="left:120px;top:150px;width:1680px">
+    <div class="mid mute">과학 1학년 · V. 힘의 작용 · {L['n']}차시</div>
+    <div style="font-size:150px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">{L['name']}</div>
+    <div class="mid mute" style="margin-top:24px">교과서 {L['pages']}</div>
+  </div>
+  <div class="abs card" style="left:120px;top:640px;width:1680px;padding:40px 48px">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">{L['hook']}</div>
+  </div>
+  {COPY}
+  <div class="script">{L['hook_script']}</div>
+</section>
+'''
+
+def join():
+    return f'''<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  {COPY}
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+'''
+
+def ox(L, post):
+    st = L['ox']
+    rows = ''
+    for i, (t, a) in enumerate(st):
+        rows += ('<div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline">'
+                 '<b style="color:var(--acc)">%d</b><span style="flex:1">%s</span>%s</div><div class="lv" data-i="%d"></div></div>') % (
+            i + 1, ESC(t), ('<span class="qa acc" style="font-size:40px">%s</span>' % ('O' if a else 'X')) if post else '', i)
+    ans = ', '.join('%d번 %s' % (i + 1, 'O' if a else 'X') for i, (t, a) in enumerate(st))
+    if post:
+        return f'''<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후 (활동지 0번)</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px">{rows}</div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {COPY}
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출하고 활동지 「수업 후」 칸에도 표시해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 {ans}.</div>
+</section>
+'''
+    return f'''<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전 (활동지 0번)</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px">{rows}</div>
+  {COPY}
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요. 활동지 0번 「수업 전」 칸에도 표시해요.</div>
+</section>
+'''
+
+def goal(L):
+    g1, g2 = L['goals']
+    return f'''<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">{L['question']}</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">{g1}</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">{g2}</div></div>
+  <div class="abs mid mute st" data-s="2" style="left:120px;top:880px">교과서 {L['pages']}</div>
+  {COPY}
+  <div class="script">오늘의 질문은 이거예요. {L['question']} (1단계) 첫째, {g1} (2단계) 둘째, {g2}</div>
+</section>
+'''
+
+def predict_scene(L, pid, it):
+    rows = ''
+    for c in it['cards']:
+        rows += ('<div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline">'
+                 '<b style="color:var(--acc)">%s</b><span style="flex:1">%s</span><span class="qa acc">%s</span></div><div class="lv" data-k="%s"></div></div>') % (
+            c['k'], ESC(c['t']), ESC(' · '.join(it.get('short', {}).get(o, o) for o in c['a'])), c['k'])
+    return f'''<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-{pid}" data-title="{L['n']} · {it['scene_title']}" data-sec="{L['n']}" data-push="{pid}">
+  <div class="head"><div class="tag">{L['n']} {L['name']} · 예상하기 (활동지 2번)</div><h1>{it['h1']}</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px">{rows}</div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {COPY}
+  <div class="script">{it['script']}</div>
+</section>
+'''
+
+def choice_scene(L, qid, it):
+    opts = ''.join('<div class="opt sm">%s%s<span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="%d"></span></div>' % (
+        ESC(c), '<span class="hl qa"></span><span class="mark qa">정답</span>' if i == it['a'] else '', i) for i, c in enumerate(it['choices']))
+    return f'''<!-- ============ 확인 문제 ============ -->
+<section class="scene s-dark" id="sc-{qid}" data-title="{L['n']} · {it['scene_title']}" data-sec="{L['n']}" data-push="{qid}">
+  <div class="head"><div class="tag">확인 문제 (활동지 5번)</div><h1>{it['h1']}</h1></div>
+  <div class="abs" style="left:120px;top:236px;width:1680px;font-size:38px;line-height:1.5">{ESC(it['guide'])}</div>
+  <div class="abs" style="left:120px;top:400px;width:1100px;display:flex;flex-direction:column;gap:14px">{opts}</div>
+  <div class="abs card qa" style="transition-delay:.4s;left:1280px;top:400px;width:520px;padding:30px 36px"><div class="mid" style="line-height:1.7">{it['explain']}</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {COPY}
+  <div class="script">{it['script']}</div>
+</section>
+'''
+
+def numbers_scene(L, qid, it):
+    ans = '<br>'.join('%s = <b class="qa acc">%s %s</b>' % (ESC(f['label']), f['a'], ESC(f['unit'])) for f in it['fields'])
+    lvs = ''.join('<div class="lv" data-i="%d"></div>' % i for i in range(len(it['fields'])))
+    return f'''<!-- ============ 적용 문제 ============ -->
+<section class="scene s-dark" id="sc-{qid}" data-title="{L['n']} · {it['scene_title']}" data-sec="{L['n']}" data-push="{qid}">
+  <div class="head"><div class="tag">확인 문제 · 적용 (활동지 5번)</div><h1>{it['h1']}</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:1680px;font-size:38px;line-height:1.5">{ESC(it['guide'])}</div>
+  <div class="abs card" style="left:120px;top:470px;width:1000px;padding:36px 44px"><div class="mid" style="line-height:2">{ans}</div>{lvs}</div>
+  <div class="abs card qa" style="transition-delay:.4s;left:1180px;top:470px;width:620px;padding:30px 36px"><div class="mid" style="line-height:1.7">{it['explain']}</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {COPY}
+  <div class="script">{it['script']}</div>
+</section>
+'''
+
+def write(L):
+    (q1, a1), (q2, a2) = L['write']
+    return f'''<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="{L['n']} · 서술 · 도전" data-sec="{L['n']}">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전 (활동지 5번)</div><h1>활동지에 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:270px;width:820px;height:660px">
+    <div class="mute mid">서술</div><div class="mid" style="margin-top:10px">{q1}</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">{a1}</div>
+  </div>
+  <div class="abs card" style="left:980px;top:270px;width:820px;height:660px">
+    <div class="mute mid">도전</div><div class="mid" style="margin-top:10px">{q2}</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">{a2}</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  {COPY}
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+'''
+
+def end(L):
+    cards = ''.join('<div class="card"><div class="mute mid">%s</div><div class="big" style="margin-top:10px">%s</div></div>' % c for c in L['summary'])
+    return f'''<!-- ============ 정리 ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 다음 시간 궁금증" data-qcheck>
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">{cards}</div>
+  <div class="abs card st" data-s="1" style="left:120px;top:690px;width:1680px;padding:34px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:8px;color:#FFD60A">{L['next']}</div>
+  </div>
+  <div class="abs mid mute st" data-s="2" style="left:120px;top:930px">활동지 맨 아래 「나가기 질문」을 써서 잘라 내 주세요.</div>
+  {COPY}
+  <div class="script">오늘 배운 것을 정리해요. (1단계) 다음 시간에는 이것을 알아봐요. {L['next']} (2단계) 나가기 질문을 쓰고 잘라서 내 주세요.</div>
+</section>
+'''
+
+def mark(sec, push=None, qcheck=False, lv=None, lv_opts=False):
+    """원본 장면에 보내기 표시와 결과 칸을 붙인다."""
+    attrs = (' data-push="%s"' % push if push else '') + (' data-qcheck' if qcheck else '')
+    sec = re.sub(r'(<section [^>]*?)>', lambda m: m.group(1) + attrs + '>', sec, count=1)
+    if lv:
+        sec = sec.replace(COPY, lv + '\n  ' + COPY, 1)
+    if lv_opts:
+        n = [0]
+        def add(m):
+            i = n[0]; n[0] += 1
+            return m.group(0)[:-6] + '<span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="%d"></span></div>' % i
+        sec = re.sub(r'<div class="opt(?: sm)?">.*?</div>', add, sec)
+    return sec
+
+LVSUM = lambda style: '<div class="abs lv" data-k="sum" style="%s"></div>' % style
+LVNUM = lambda style, n: '<div class="abs" style="%s">%s</div>' % (style, ''.join('<div class="lv" data-i="%d"></div>' % i for i in range(n)))
+
+# ---------- 차시 설정 ----------
+LESSONS = [
+ dict(n=2, name='힘의 평형', pages='p.158~159',
+  hook='줄다리기에서 두 팀이 팽팽하게 당기면, 줄은 왜 움직이지 않을까?',
+  hook_script='줄다리기를 떠올려 보세요. 두 팀 모두 온 힘을 다해 당기는데 줄이 꼼짝도 안 할 때가 있죠. 힘이 작용하는데 왜 움직이지 않을까요? 오늘 그 비밀을 풀어 봐요.',
+  question='여러 힘이 한꺼번에 작용하면, 물체는 어떻게 될까?',
+  goals=('나란하게 작용하는 두 힘의 합력을 구할 수 있다.', '힘의 평형 조건을 설명할 수 있다.'),
+  ox=[('같은 방향으로 작용하는 두 힘의 합력은 두 힘을 더한 값이다.', True),
+      ('반대 방향으로 작용하는 두 힘의 합력은 작은 힘의 방향을 향한다.', False),
+      ('힘의 평형을 이룬 물체는 항상 정지해 있다.', False),
+      ('크기가 같고 방향이 반대인 두 힘도 일직선 위에 있지 않으면 평형이 아니다.', True)],
+  items={
+   'sim-net': dict(type='sim-net', title='실험 · 두 힘의 합력', guide='힘 ②의 크기와 방향을 바꿔 보며 합력을 관찰하세요. 미션을 해결하고 「제출」을 누르세요.',
+                   target=dict(f1=5, text='힘 ①이 오른쪽 5 N일 때, 힘 ②를 조절해 상자가 움직이지 않게(힘의 평형) 만들어요'), ok='(v) => v.f2 === -5'),
+   'q-sum': dict(type='numbers', title='확인 문제 · 합력 구하기', guide='A는 같은 방향으로 5 N, 3 N, B는 오른쪽 5 N, 왼쪽 3 N이 작용한다.',
+                 fields=[dict(label='A의 합력', unit='N', a=8), dict(label='B의 합력', unit='N', a=2)]),
+   'q-eq': dict(type='numbers', title='확인 문제 · 힘의 평형', guide='왼쪽으로 5 N, 오른쪽으로 3 N과 (가)가 작용해 힘의 평형을 이룬다.',
+                fields=[dict(label='(가)의 크기', unit='N', a=2)]),
+  },
+  body=lambda I: [
+   mark(orig('sc-net'), push='sim-net', lv=LVSUM('left:120px;top:925px;width:1040px')),
+   orig('sc-netcards'),
+   mark(orig('2 · 힘의 평형'), qcheck=True),
+   mark(orig('2 · 합력 문제'), push='q-sum', lv=LVNUM('left:120px;top:900px;width:1680px', 2)),
+   mark(orig('2 · 힘의 평형 문제'), push='q-eq', lv=LVNUM('left:320px;top:950px;width:1280px', 1)),
+   orig('sc-cup'),
+  ],
+  write=[('정지해 있는 상자를 양쪽에서 5 N씩 잡아당겼다. 상자는 어떻게 될지 그 까닭과 함께 쓰시오.',
+          '상자는 <b>계속 정지</b>해 있다. 두 힘의 크기가 같고 방향이 반대이며 일직선 위에 있어 <b>힘의 평형</b>을 이루고, 알짜힘이 0이기 때문이다.'),
+         ('친구가 "운동하던 물체에 작용하는 알짜힘이 0이 되면 물체는 멈춘다."라고 했다. 옳은지 판단하고 바르게 고쳐 쓰시오.',
+          '옳지 않다. 알짜힘이 0이면 운동 상태가 변하지 않으므로, 운동하던 물체는 <b>같은 빠르기로 계속 운동</b>한다.')],
+  summary=[('같은 방향', '두 힘을 더한다<br>방향은 두 힘의 방향'), ('반대 방향', '큰 힘 − 작은 힘<br>방향은 큰 힘 쪽'), ('힘의 평형', '알짜힘 = 0<br>크기 같고 · 반대 · 일직선')],
+  next='사과는 왜 지구 어디에서나 아래로 떨어질까?',
+  sect='힘의 평형'),
+
+ dict(n=3, name='중력', pages='p.160~163',
+  hook='지구 반대편에 사는 사람이 사과를 놓으면, 사과는 우주로 떨어질까?',
+  hook_script='우리나라 반대편, 남아메리카에 사는 사람이 사과를 손에서 놓으면 어떻게 될까요? 그 사람에게는 위가 우리에게는 아래인데요. 오늘은 물체를 끌어당기는 힘, 중력을 알아봐요.',
+  question='지구는 물체를 어느 쪽으로 당기고, 달에 가면 무엇이 달라질까?',
+  goals=('중력의 뜻과 방향을 설명할 수 있다.', '질량과 무게를 구별하고 지구와 달에서의 무게를 비교할 수 있다.'),
+  ox=[('지구 반대편에서 사과를 놓으면 사과는 위로 떨어진다.', False),
+      ('질량은 장소가 바뀌어도 변하지 않는다.', True),
+      ('무게의 단위는 kg이다.', False),
+      ('달에서는 지구에서보다 높이 뛰어오를 수 있다.', True)],
+  items={
+   'predict-moon': dict(type='predict', title='예상하기 · 달에 가면?', guide='지구에서 달로 가면 어떻게 될지 카드마다 하나씩 골라 보세요.',
+                        scene_title='예상하기 · 달에 가면?', h1='달에 가면 어떻게 될까?',
+                        script='먼저 예상해 보세요. 달에서는 같은 역기도 더 쉽게 들고, 같은 힘으로 뛰어도 더 높이 올라가요. 하지만 물체의 질량은 그대로예요. 다음 장면들에서 확인해 봐요.',
+                        cards=[dict(k='A', t='같은 역기를 달에서 들면', options=['더 쉽다', '더 어렵다', '같다'], a=['더 쉽다']),
+                               dict(k='B', t='같은 힘으로 제자리 높이뛰기를 하면', options=['더 높이', '더 낮게', '같다'], a=['더 높이']),
+                               dict(k='C', t='역기의 질량은', options=['그대로', '줄어든다', '늘어난다'], a=['그대로'])]),
+   'sim-moon': dict(type='sim-moon', title='실험 · 지구와 달에서의 무게', guide='질량을 바꿔 가며 지구와 달에서의 무게를 비교하세요. 미션을 해결하고 「제출」을 누르세요.',
+                    target=dict(text='달에서 무게가 약 9.8 N이 되는 질량을 찾아요'), ok='(v) => v.mass === 6'),
+   'q-moon': dict(type='choice', title='확인 문제 · 질량과 무게', guide='지구에서 질량이 6 kg인 물체를 달에 가져가면?',
+                  choices=['① 질량 1 kg, 무게 9.8 N', '② 질량 6 kg, 무게 약 9.8 N', '③ 질량 6 kg, 무게 58.8 N', '④ 질량 1 kg, 무게 58.8 N'], a=1),
+  },
+  body=lambda I: [
+   orig('sc-earth'),
+   orig('sc-mass'),
+   predict_scene(L3, 'predict-moon', I['predict-moon']),
+   mark(orig('sc-moon'), push='sim-moon', lv=LVSUM('left:1200px;top:930px;width:600px')),
+   mark(orig('sc-moonmove'), qcheck=True),
+   orig('sc-ruler'),
+   orig('3 · 미션 1 N을 맞춰라'),
+   mark(orig('3 · 문제로 확인하기'), push='q-moon', lv_opts=True),
+  ],
+  write=[('질량이 60 kg인 사람이 달에 갔다. 질량과 무게는 각각 어떻게 되는지 쓰시오.',
+          '질량은 <b>60 kg 그대로</b>이다. 무게는 지구에서 60 × 9.8 = 588 N이고, 달에서는 약 1/6인 <b>약 98 N</b>이 된다.'),
+         ('윗접시저울과 용수철저울 중 달에서도 지구와 같은 값이 나오는 것은 무엇인지 까닭과 함께 쓰시오.',
+          '<b>윗접시저울</b>. 양쪽 접시에 작용하는 중력이 같은 비율로 줄어 질량을 그대로 비교하기 때문이다. 용수철저울은 무게를 재므로 달에서 값이 작아진다.')],
+  summary=[('중력', '지구가 물체를 당기는 힘<br>방향 : 지구 중심'), ('질량 (kg)', '물체의 고유한 양<br>어디서나 같다'), ('무게 (N)', '중력의 크기<br>1 kg → 9.8 N · 달은 약 1/6')],
+  next='늘어난 고무줄과 용수철은 왜 원래대로 돌아갈까?',
+  sect='중력'),
+
+ dict(n=4, name='탄성력', pages='p.164~167',
+  hook='트램펄린 위에서 뛰면 왜 땅에서보다 훨씬 높이 튀어 오를까?',
+  hook_script='트램펄린에서 뛰어 본 적 있나요? 같은 힘으로 뛰는데 땅에서보다 훨씬 높이 올라가죠. 늘어났던 그물이 원래대로 돌아가면서 우리를 밀어 올리기 때문이에요. 오늘은 그 힘, 탄성력을 알아봐요.',
+  question='변형된 물체는 어느 쪽으로, 얼마나 큰 힘을 낼까?',
+  goals=('탄성력의 뜻과 방향을 설명할 수 있다.', '늘어난 길이와 탄성력의 관계를 측정하여 설명할 수 있다.'),
+  ox=[('탄성력은 물체를 변형시킨 방향과 같은 방향으로 작용한다.', False),
+      ('용수철이 늘어난 길이가 2배가 되면 탄성력도 2배가 된다.', True),
+      ('변형된 물체가 원래 모양으로 되돌아가려는 성질을 탄성이라고 한다.', True),
+      ('고무공을 눌러도 탄성력은 생기지 않는다.', False)],
+  items={
+   'sim-spring': dict(type='sim-spring', title='실험 · 용수철의 탄성력', guide='손이 당기는 힘을 바꿔 보며 늘어난 길이를 관찰하세요. 미션을 해결하고 「제출」을 누르세요.',
+                      target=dict(cmPerN=2, text='용수철이 8 cm 늘어나도록 당겨요'), ok='(v) => v.f === 4'),
+   'q-spring': dict(type='numbers', title='확인 문제 · 탄성력 계산', scene_title='적용 문제', h1='몇 cm, 몇 N일까?',
+                    guide='2 N의 힘으로 당겼더니 4 cm 늘어난 용수철이 있다.',
+                    fields=[dict(label='6 N으로 당기면 늘어난 길이', unit='cm', a=12), dict(label='10 cm 늘어났을 때 탄성력', unit='N', a=5)],
+                    explain='1 N에 2 cm씩 늘어나요.<br>6 N → 12 cm<br>10 cm → 5 N<br>늘어난 길이와 탄성력은 <span class="acc">비례</span>',
+                    script='먼저 1 N에 몇 cm 늘어나는지 구해요. 2 N에 4 cm이니까 1 N에 2 cm. 6 N이면 12 cm, 10 cm 늘어났다면 5 N이에요. 늘어난 길이와 탄성력이 비례하기 때문이죠.'),
+  },
+  body=lambda I: [
+   orig('sc-launch'),
+   mark(orig('4 · 탄성과 탄성력'), qcheck=True),
+   mark(orig('sc-spring'), push='sim-spring', lv=LVSUM('left:120px;top:985px;width:900px')),
+   orig('sc-p25'),
+   orig('4 · 미션 스틱밤 만들기'),
+   orig('4 · p.167 스스로 확인하기'),
+   numbers_scene(L4, 'q-spring', I['q-spring']),
+  ],
+  write=[('트램펄린 위에서 사람이 높이 튀어 오르는 까닭을 탄성력과 관련지어 쓰시오.',
+          '사람이 그물을 아래로 누르면 그물이 늘어나고, 원래 모양으로 되돌아가려는 <b>탄성력</b>이 누른 방향과 <b>반대 방향(위쪽)</b>으로 작용해 사람을 밀어 올리기 때문이다.'),
+         ('같은 힘으로 당겼을 때 용수철 A는 4 cm, B는 2 cm 늘어났다. 더 단단한 용수철은 무엇인지 까닭과 함께 쓰시오.',
+          '<b>B</b>. 같은 힘을 줬을 때 덜 늘어나므로, 같은 길이를 늘이려면 더 큰 힘이 필요하다.')],
+  summary=[('탄성', '변형된 물체가 원래 모양으로<br>되돌아가려는 성질'), ('탄성력의 방향', '변형시킨 방향과<br>반대 방향'), ('탄성력의 크기', '늘어난(줄어든) 길이에<br>비례')],
+  next='얼음 위에서는 왜 잘 미끄러지고, 운동장에서는 잘 멈출까?',
+  sect='탄성력'),
+
+ dict(n=5, name='마찰력', pages='p.168~169',
+  hook='책장을 한 장씩 겹쳐 끼운 두 책, 두 사람이 양쪽에서 당기면 빠질까?',
+  hook_script='두 책의 책장을 한 장씩 겹쳐 끼우고 양쪽에서 당겨 볼 거예요. 쉽게 빠질 것 같죠? 먼저 예상해 보세요. 그 답에 오늘 배울 힘이 숨어 있어요.',
+  question='물체가 미끄러지는 것을 방해하는 힘은 무엇이 크게 만들까?',
+  goals=('마찰력의 뜻과 방향을 설명할 수 있다.', '마찰력의 크기에 영향을 주는 요인을 실험으로 찾을 수 있다.'),
+  ox=[('마찰력은 물체의 운동 방향과 같은 방향으로 작용한다.', False),
+      ('접촉면이 거칠수록 마찰력이 크다.', True),
+      ('접촉면의 넓이가 넓을수록 마찰력이 크다.', False),
+      ('밀어도 움직이지 않는 상자에는 마찰력이 작용하지 않는다.', False)],
+  items={
+   'predict-slope': dict(type='predict', title='예상하기 · 마찰력', guide='어느 쪽이 더 잘 버틸지(마찰력이 클지) 카드마다 하나씩 골라 보세요.',
+                         scene_title='예상하기 · 마찰력', h1='어느 쪽이 더 잘 버틸까?',
+                         script='먼저 예상해 보세요. 나무판을 기울일 때 사포 면이 아래면 더 크게 기울여야 미끄러져요. 도막을 2개 쌓으면 당기는 힘이 더 필요하고, 넓은 면과 좁은 면은 차이가 없어요. 실험으로 확인해 봐요.',
+                         cards=[dict(k='A', t='나무판을 기울일 때 더 큰 각도까지 버티는 면은', options=['나무 면', '사포 면', '같다'], a=['사포 면']),
+                                dict(k='B', t='당겨서 움직이기 시작할 때 힘이 더 드는 것은', options=['도막 1개', '도막 2개', '같다'], a=['도막 2개']),
+                                dict(k='C', t='같은 도막을 넓은 면과 좁은 면으로 놓으면', options=['넓은 면', '좁은 면', '같다'], a=['같다'])]),
+   'sim-friction': dict(type='sim-friction', title='실험 · 마찰력의 크기', guide='조건을 하나씩 바꿔 보며 움직이기 시작하는 힘을 비교하세요. 미션을 해결하고 「제출」을 누르세요.',
+                        target=dict(text='마찰력이 가장 크게 되는 조건을 만들어요'), ok="(v) => v.surface === '거친 면' && v.weight === 2"),
+   'q-fric': dict(type='choice', title='확인 문제 · 마찰력의 이용', scene_title='마찰력 문제', h1='마찰력을 크게 하는 예가 아닌 것은?',
+                  guide='다음 중 마찰력을 크게 하여 이용하는 예가 아닌 것은?',
+                  choices=['① 등산화 바닥을 울퉁불퉁하게 만든다.', '② 눈길에 모래를 뿌린다.', '③ 기계의 톱니바퀴에 윤활유를 바른다.', '④ 미끄럼 방지 장갑을 낀다.'], a=2,
+                  explain='윤활유는 접촉면을 매끄럽게 해서 마찰력을 <span class="acc">작게</span> 해요.',
+                  script='마찰력은 필요할 때 크게, 방해될 때 작게 이용해요. 윤활유는 마찰을 줄여서 기계가 잘 돌게 하는 경우예요. 정답은 3번.'),
+  },
+  body=lambda I: [
+   orig('5 · 마찰력'),
+   predict_scene(L5, 'predict-slope', I['predict-slope']),
+   orig('sc-slope'),
+   mark(orig('sc-fric'), push='sim-friction', qcheck=True, lv=LVSUM('left:120px;top:985px;width:900px')),
+   orig('5 · 미션 100 g을 맞춰라'),
+   orig('5 · p.169 스스로 확인하기'),
+   choice_scene(L5, 'q-fric', I['q-fric']),
+  ],
+  write=[('눈이 온 날 자동차 바퀴에 체인을 감는 까닭을 마찰력과 관련지어 쓰시오.',
+          '체인을 감으면 바퀴와 눈길이 닿는 면이 <b>거칠어져 마찰력이 커지므로</b>, 바퀴가 미끄러지지 않고 잘 멈추거나 출발할 수 있다.'),
+         ('같은 나무 도막을 넓은 면과 좁은 면으로 놓고 당겼더니 움직이기 시작하는 힘이 같았다. 알 수 있는 사실과, 이 실험에서 같게 해야 하는 조건 두 가지를 쓰시오.',
+          '마찰력은 <b>접촉면의 넓이와 관계없다</b>. 같게 할 조건 : <b>접촉면의 거칠기</b>, <b>물체의 무게</b>.')],
+  summary=[('마찰력', '접촉면에서 운동을<br>방해하는 힘'), ('방향', '운동(하려는) 방향과<br>반대'), ('크기', '거칠수록 · 무거울수록 크다<br>넓이와는 관계없다')],
+  next='쇠로 만든 무거운 배는 어떻게 물에 뜰까?',
+  sect='마찰력'),
+
+ dict(n=6, name='부력', pages='p.170~173',
+  hook='쇠로 만든 수만 톤짜리 배는 어떻게 물에 뜰까?',
+  hook_script='쇠못은 물에 넣으면 바로 가라앉는데, 쇠로 만든 거대한 배는 물에 떠요. 물이 배를 위로 밀어 올리는 힘이 있기 때문이에요. 오늘은 그 힘, 부력을 알아봐요.',
+  question='물은 물체를 어느 쪽으로, 얼마나 큰 힘으로 밀어 올릴까?',
+  goals=('부력의 뜻과 방향을 설명할 수 있다.', '물속에서 부력을 측정하고 부력의 크기를 구할 수 있다.'),
+  ox=[('물에 가라앉는 물체는 부력을 받지 않는다.', False),
+      ('부력은 위쪽으로 작용한다.', True),
+      ('물에 잠긴 부피가 클수록 부력이 크다.', True),
+      ('완전히 잠긴 물체를 더 깊이 넣으면 부력이 계속 커진다.', False)],
+  items={
+   'predict-drop': dict(type='predict', title='예상하기 · 부력을 받는 것은?', guide='물에 넣은 나무와 돌이 부력을 받는지 카드마다 골라 보세요.',
+                        scene_title='예상하기 · 부력을 받는 것은?', h1='누가 부력을 받을까?',
+                        script='물에 뜨는 나무와 가라앉는 돌, 각각 부력을 받을까요? 먼저 예상한 다음 시뮬레이션으로 확인해 봐요. 정답은 둘 다 부력을 받아요.',
+                        options=['받는다', '안 받는다'], short={'받는다': '받는다', '안 받는다': '안 받는다'},
+                        cards=[dict(k='A', t='물에 떠 있는 나무 도막', a=['받는다']),
+                               dict(k='B', t='물 바닥에 가라앉은 돌', a=['받는다'])]),
+   'sim-buoy': dict(type='sim-buoy', title='실험 · 물속에서 부력 측정하기', guide='추를 물에 담그는 정도를 바꿔 보며 저울 눈금을 읽으세요. 미션을 해결하고 「제출」을 누르세요.',
+                    target=dict(w=5.10, full=0.60, text='부력이 0.30 N이 되도록 추를 담가요'), ok='(v) => v.p === 50'),
+   'q-b1': dict(type='choice', title='확인 문제 · (나)의 측정값', guide='(가) 잠기기 전 5 N, (다) 완전히 잠겼을 때 2 N일 때, (나) 절반만 잠겼을 때 측정값은?',
+                choices=['① 2.5 N', '② 3 N', '③ 3.5 N', '④ 4 N', '⑤ 4.5 N'], a=2),
+   'q-b2': dict(type='choice', title='확인 문제 · 추 2개', guide='무게 5 N인 추를 완전히 잠기게 했더니 3 N이었다. 같은 추 2개를 모두 잠기게 하면 측정값은?',
+                choices=['① 3 N', '② 4 N', '③ 6 N', '④ 8 N'], a=2),
+  },
+  body=lambda I: [
+   predict_scene(L6, 'predict-drop', I['predict-drop']),
+   orig('sc-drop'),
+   orig('sc-bottle'),
+   mark(orig('sc-buoy'), push='sim-buoy', lv=LVSUM('left:120px;top:985px;width:900px')),
+   mark(orig('6 · 부력의 크기'), qcheck=True),
+   mark(orig('6 · 부력 문제 1'), push='q-b1', lv_opts=True),
+   mark(orig('6 · 부력 문제 2'), push='q-b2', lv_opts=True),
+  ],
+  write=[('수영할 때 구명조끼를 입으면 물에 잘 뜨는 까닭을 부력과 중력을 이용해 쓰시오.',
+          '구명조끼는 가볍지만 부피가 커서 <b>물에 잠긴 부피가 커지므로 부력이 커진다</b>. 부력이 중력과 같아질 수 있어 몸이 물에 뜬다.'),
+         ('공기 중에서 4 N, 물속에 완전히 잠기면 2.5 N인 물체가 있다. 부력의 크기와, 절반만 잠기게 했을 때 저울 눈금을 구하시오.',
+          '부력 = 4 − 2.5 = <b>1.5 N</b>. 절반만 잠기면 부력 0.75 N이므로 눈금은 4 − 0.75 = <b>3.25 N</b>.')],
+  summary=[('부력', '물이 물체를 위로<br>밀어 올리는 힘'), ('부력의 크기', '공기 중 무게<br>− 물속 무게'), ('잠긴 부피', '클수록 부력이 크다<br>다 잠기면 그대로')],
+  next='공을 찰 때, 힘의 방향에 따라 공의 운동은 어떻게 달라질까?',
+  sect='부력'),
+
+ dict(n=7, name='힘과 운동 · 단원 정리', pages='p.178~181',
+  hook='공을 같은 힘으로 차도, 차는 방향에 따라 공의 움직임이 달라질까?',
+  hook_script='축구공을 뒤에서 밀면 빨라지고, 앞에서 막으면 느려지고, 옆에서 차면 방향이 바뀌죠. 힘의 방향에 따라 운동이 어떻게 바뀌는지 알아보고, 이번 단원을 정리해요.',
+  question='힘의 방향에 따라 물체의 운동은 어떻게 변할까?',
+  goals=('힘의 방향에 따라 속력과 운동 방향이 어떻게 변하는지 설명할 수 있다.', '여러 가지 운동을 힘의 방향에 따라 분류할 수 있다.'),
+  ox=[('힘이 운동 방향과 같은 방향으로 작용하면 물체는 점점 빨라진다.', True),
+      ('힘이 운동 방향과 수직으로 작용하면 속력만 변한다.', False),
+      ('위로 던진 공은 중력 때문에 올라가면서 느려진다.', True),
+      ('일정한 빠르기로 도는 관람차에는 힘이 작용하지 않는다.', False)],
+  items={
+   'predict-why': dict(type='predict', title='예상하기 · 무엇이 변할까?', guide='각 운동에서 무엇이 변하는지 카드마다 골라 보세요.',
+                       scene_title='예상하기 · 무엇이 변할까?', h1='무엇이 변할까?',
+                       script='스키 점프, 관람차, 던진 농구공. 각각 무엇이 변할까요? 먼저 예상해 보고 실험과 카드로 확인해 봐요.',
+                       options=['속력만', '방향만', '둘 다'],
+                       cards=[dict(k='A', t='빗면을 내려오는 스키 점프 선수', a=['속력만']),
+                              dict(k='B', t='일정한 빠르기로 도는 관람차', a=['방향만']),
+                              dict(k='C', t='비스듬히 던져 올린 농구공', a=['둘 다'])]),
+   'sim-motion': dict(type='sim-motion', title='실험 · 힘의 방향과 운동', guide='힘의 방향을 바꿔 보며 공의 움직임을 관찰하세요. 미션을 해결하고 「제출」을 누르세요.',
+                      target=dict(text='속력은 그대로이고 운동 방향만 바뀌는 힘을 골라요'), ok="(v) => v.dir === '운동 방향과 수직'"),
+   'q-t1': dict(type='choice', title='총정리 1 · 탄성력', guide='용수철이 늘어난 길이를 2배로 하면 탄성력의 크기는?', choices=['① 그대로', '② 1/2배', '③ 2배', '④ 4배'], a=2),
+   'q-t2': dict(type='choice', title='총정리 2 · 마찰력', guide='마찰력의 크기와 관계가 없는 것은?', choices=['① 접촉면의 거칠기', '② 물체의 무게', '③ 접촉면의 넓이'], a=2),
+   'q-t3': dict(type='choice', title='총정리 3 · 힘과 운동', guide='관람차가 일정한 빠르기로 돌 때 변하는 것은?', choices=['① 속력', '② 운동 방향', '③ 질량', '④ 아무것도 변하지 않는다'], a=1),
+  },
+  body=lambda I: [
+   predict_scene(L7, 'predict-why', I['predict-why']),
+   mark(orig('sc-motion'), push='sim-motion', lv=LVSUM('left:120px;top:985px;width:900px')),
+   orig('sc-why1'),
+   mark(orig('sc-why2'), qcheck=True),
+   orig('sc-sum'),
+   mark(orig('총정리 문제 1'), push='q-t1', lv_opts=True),
+   mark(orig('총정리 문제 2'), push='q-t2', lv_opts=True),
+   mark(orig('총정리 문제 3'), push='q-t3', lv_opts=True),
+  ],
+  write=[('자전거 페달을 계속 밟을 때와 브레이크를 잡을 때, 자전거의 운동이 어떻게 변하는지 힘의 방향과 관련지어 쓰시오.',
+          '페달을 밟으면 힘이 <b>운동 방향과 같아</b> 점점 빨라지고, 브레이크를 잡으면 마찰력이 <b>운동 방향과 반대</b>로 작용해 점점 느려진다.'),
+         ('인공위성이 일정한 빠르기로 지구 둘레를 도는 까닭을 힘의 방향으로 설명하시오.',
+          '지구의 <b>중력이 인공위성의 운동 방향과 수직</b>으로 작용해 속력은 그대로이고 <b>운동 방향만</b> 계속 바뀌기 때문이다.')],
+  summary=[('나란한 방향', '같으면 빨라지고<br>반대면 느려진다'), ('수직 방향', '속력은 그대로<br>방향만 변한다'), ('비스듬한 방향', '속력과 방향이<br>모두 변한다')],
+  next='지금까지 배운 힘을 이용해, 생활을 편리하게 하는 장치를 설계해 볼까?',
+  sect='힘과 운동'),
+]
+L3, L4, L5, L6 = LESSONS[1], LESSONS[2], LESSONS[3], LESSONS[4]
+L7 = LESSONS[5]
+
+def items_js(L):
+    out = ['// %d차시 「%s」에서 학생 기기로 보내는 활동과 정답 (build_lessons.py가 만듦)' % (L['n'], L['name']),
+           "import { makeGrade, makeScore } from './items-core.js?v=%s';" % V, '',
+           "export const LESSON_ID = 'force-%d';" % L['n'],
+           "export const LESSON_TITLE = '힘의 작용 %d차시 · %s';" % (L['n'], L['name']), '']
+    ox = [dict(t=t, a=a) for t, a in L['ox']]
+    out.append('const OX = %s;' % json.dumps(ox, ensure_ascii=False))
+    out.append('export const ITEMS = {')
+    out.append("  'ox-pre': { type: 'ox', title: '내 생각 점검 (수업 전)', guide: '맞으면 O, 틀리면 X를 누르세요. 지금 생각 그대로 하면 돼요.', statements: OX },")
+    for k, it in L['items'].items():
+        d = {x: y for x, y in it.items() if x not in ('ok', 'scene_title', 'h1', 'script', 'explain')}
+        js = json.dumps(d, ensure_ascii=False)
+        if 'ok' in it:
+            js = js[:-1] + ', "ok": ' + it['ok'] + '}'
+        out.append('  %s: %s,' % (json.dumps(k), js))
+    out.append("  'ox-post': { type: 'ox', title: '내 생각 점검 (수업 후)', guide: '수업을 듣고 난 지금, 다시 O 또는 X를 골라 보세요.', statements: OX },")
+    out.append('};')
+    out.append('export const grade = makeGrade(ITEMS);')
+    out.append('export const score = makeScore(ITEMS);')
+    return '\n'.join(out) + '\n'
+
+for L in LESSONS:
+    I = L['items']
+    scenes = [cover(L), join(), ox(L, False), goal(L)] + L['body'](I) + [write(L), ox(L, True), end(L)]
+    # 원본 장면 번호(data-sec)는 그대로 두고, 오른쪽 위 표시에는 이 차시 이름만
+    eng = engine.replace("var SECT={1:'힘의 표현',2:'힘의 평형',3:'중력',4:'탄성력',5:'마찰력',6:'부력',7:'힘과 운동'};",
+                         "var SECT={%d:'%s'};" % (L['n'], L['sect']))
+    assert "var SECT={%d:" % L['n'] in eng
+    title = '힘의 작용 %d차시 · %s' % (L['n'], L['name'])
+    h = head.replace('<title>힘의 작용 · 여러 가지 힘</title>', '<title>%s</title>\n<meta name="lesson" content="force-%d">' % (title, L['n']))
+    assert 'name="lesson"' in h
+    html = (h + '</style>\n</head>\n' + pre_stage + '\n\n' + '\n\n'.join(scenes) + '\n\n' + chrome + eng + safe_blocks + start +
+            '\n<script type="module" src="live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
+    pushes = re.findall(r'data-push="([^"]+)"', html)
+    missing = [p for p in pushes if p not in I and p not in ('ox-pre', 'ox-post')]
+    assert not missing, (L['n'], missing)
+    open('%s/lesson%d.html' % (OUTDIR, L['n']), 'w', encoding='utf-8').write(html)
+    open('%s/force-%d.items.js' % (OUTDIR, L['n']), 'w', encoding='utf-8').write(items_js(L))
+    print('%d차시 %s: 장면 %d개, 학생 활동 %s, %dKB' % (L['n'], L['name'], len(scenes), ', '.join(pushes), len(html) // 1024))

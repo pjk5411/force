@@ -123,8 +123,16 @@ input[type=range]::-moz-range-thumb{width:38px;height:38px;border-radius:50%;bac
 <div id="toast"></div>
 
 <script type="module">
-import { auth, db, doc, getDoc, setDoc, onSnapshot, collection, addDoc, serverTimestamp, onAuthStateChanged, signInAnonymously, esc, errMsg } from './live-common.js?v=20261129c';
-import { ITEMS, grade } from './force-1.items.js?v=20261129c';
+import { auth, db, doc, getDoc, setDoc, onSnapshot, collection, addDoc, serverTimestamp, onAuthStateChanged, signInAnonymously, esc, errMsg } from './live-common.js?v=20261129d';
+import { SIMS } from './student-sims.js?v=20261129d';
+const V = '20261129d';
+let ITEMS = {}, grade = () => null, loadedLesson = null;
+// 수업마다 다른 문항 파일을 불러옴 (예: force-2 → force-2.items.js)
+async function loadLesson(id) {
+  if (!id || id === loadedLesson || !/^[a-z0-9-]+$/.test(id)) return;
+  const m = await import('./' + id + '.items.js?v=' + V);
+  ITEMS = m.ITEMS; grade = m.grade; loadedLesson = id;
+}
 
 const $ = (s) => document.querySelector(s);
 const views = ['vJoin', 'vWait', 'vAct', 'vEnd', 'vLoad'];
@@ -206,8 +214,9 @@ $('#leave').addEventListener('click', () => {
 
 function listen() {
   if (unsub) unsub();
-  unsub = onSnapshot(doc(db, 'sessions', code), (d) => {
+  unsub = onSnapshot(doc(db, 'sessions', code), async (d) => {
     session = d.data();
+    if (session && session.lesson !== loadedLesson) { try { await loadLesson(session.lesson); shownPush = null; } catch (e) { console.error(e); } }
     if (!session || !session.active) { view('vEnd'); $('#qbtn').classList.add('hide'); ls('sc.code', null); return; }
     $('#wScene').textContent = session.sceneTitle ? '지금 화면 · ' + session.sceneTitle : '';
     const p = session.push;
@@ -224,7 +233,8 @@ async function renderActivity(id) {
   const it = ITEMS[id], box = $('#vAct');
   let prev = null;
   try { const a = await getDoc(doc(db, 'sessions', code, 'answers', id + '__' + me.uid)); if (a.exists()) prev = a.data().value; } catch (e) {}
-  const R = { ox: rOX, predict: rPredict, 'sim-arrow': rSim, choice: rChoice, numbers: rNumbers }[it.type];
+  const R = { ox: rOX, predict: rPredict, choice: rChoice, numbers: rNumbers }[it.type] || SIMS[it.type];
+  if (!R) { view('vWait'); return; }
   box.innerHTML = '<div class="card"><h1>' + esc(it.title) + '</h1><p class="mute" style="margin-top:6px">' + esc(it.guide) + '</p><div id="aBody"></div>' +
     '<button class="btn" id="aSend">제출하기</button><div class="err" id="eA"></div><div class="ok hide" id="aOk">✓ 제출했어요. 바꾸고 싶으면 다시 고르고 제출하세요.</div></div>';
   const get = R(it, $('#aBody'), prev);
@@ -253,9 +263,10 @@ function rOX(it, el, prev) {
 
 function rPredict(it, el, prev) {
   const v = prev ? JSON.parse(JSON.stringify(prev)) : {};
-  el.innerHTML = it.cards.map((c) => '<div class="pc"><b>' + c.k + '</b> ' + esc(c.t) + '<div class="row">' +
-    it.options.map((o) => '<button class="chip" data-k="' + c.k + '" data-o="' + o + '">' + (o === '운동' ? '운동 상태가' : '모양이') + ' 변한다</button>').join('') + '</div></div>').join('') +
-    '<p class="mute small" style="margin-top:10px">카드마다 하나만 골라요 · 운동 상태 = 빠르기와 운동 방향</p>';
+  const lab = (o) => (it.labels && it.labels[o]) || o;
+  el.innerHTML = it.cards.map((c) => '<div class="pc"><b>' + c.k + '</b> ' + esc(c.t) + '<div class="row" style="flex-wrap:wrap">' +
+    (c.options || it.options).map((o) => '<button class="chip" data-k="' + c.k + '" data-o="' + esc(o) + '">' + esc(lab(o)) + '</button>').join('') + '</div></div>').join('') +
+    '<p class="mute small" style="margin-top:10px">카드마다 하나만 골라요' + (it.note ? ' · ' + esc(it.note) : '') + '</p>';
   function paint() { el.querySelectorAll('.chip').forEach((b) => b.classList.toggle('sel', (v[b.dataset.k] || []).includes(b.dataset.o))); }
   el.addEventListener('click', (e) => {
     const b = e.target.closest('.chip'); if (!b) return;
@@ -281,34 +292,6 @@ function rNumbers(it, el, prev) {
     const v = [...el.querySelectorAll('input')].map((x) => x.value.trim());
     return v.some((x) => x === '' || isNaN(Number(x))) ? undefined : v.map(Number);
   };
-}
-
-function rSim(it, el, prev) {
-  const st = prev ? { ...prev } : { mag: 3, dir: 90 };
-  el.innerHTML = '<div class="mission">미션 : ' + esc(it.target.text) + ' 화살표를 만들어요</div>' +
-    '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 440"></svg></div>' +
-    '<div class="ro" style="margin-top:14px"><span>힘의 크기</span><span id="rM"></span></div><input type="range" id="sM" min="1" max="10" step="1">' +
-    '<div class="ro"><span>힘의 방향</span><span id="rD"></span></div><input type="range" id="sD" min="0" max="345" step="15">' +
-    '<p class="mute small">모눈 1칸 = 1 N · 화살표 시작점 = 작용점</p>';
-  const sv = el.querySelector('#sv'), sM = el.querySelector('#sM'), sD = el.querySelector('#sD');
-  sM.value = st.mag; sD.value = st.dir;
-  const dirName = (d) => ({ 0: '오른쪽', 90: '위쪽', 180: '왼쪽', 270: '아래쪽' }[d] || d + '°');
-  function draw() {
-    st.mag = +sM.value; st.dir = +sD.value;
-    const cx = 300, cy = 220, L = st.mag * 26, r = st.dir * Math.PI / 180, x2 = cx + L * Math.cos(r), y2 = cy - L * Math.sin(r);
-    let g = '';
-    for (let x = 300 % 26; x <= 600; x += 26) g += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="440" stroke="#000" stroke-opacity=".08"/>';
-    for (let y = 220 % 26; y <= 440; y += 26) g += '<line x1="0" y1="' + y + '" x2="600" y2="' + y + '" stroke="#000" stroke-opacity=".08"/>';
-    const h = 18, ux = Math.cos(r), uy = -Math.sin(r), bx = x2 - ux * h, by = y2 - uy * h;
-    g += '<circle cx="' + cx + '" cy="' + cy + '" r="34" fill="#fff" stroke="#c4391b" stroke-width="3"/>';
-    g += '<line x1="' + cx + '" y1="' + cy + '" x2="' + bx + '" y2="' + by + '" stroke="#d93025" stroke-width="7" stroke-linecap="round"/>';
-    g += '<polygon points="' + x2 + ',' + y2 + ' ' + (bx - uy * 11) + ',' + (by + ux * 11) + ' ' + (bx + uy * 11) + ',' + (by - ux * 11) + '" fill="#d93025"/>';
-    g += '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="#1e8e3e"/>';
-    sv.innerHTML = g;
-    el.querySelector('#rM').textContent = st.mag + ' N'; el.querySelector('#rD').textContent = dirName(st.dir);
-  }
-  sM.addEventListener('input', draw); sD.addEventListener('input', draw); draw();
-  return () => ({ mag: st.mag, dir: st.dir });
 }
 
 /* ---------- 질문 ---------- */
