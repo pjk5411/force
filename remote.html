@@ -166,7 +166,7 @@ function paint() {
   const titles = sess.titles || [];
   $('#mCode').textContent = code;
   $('#mCount').textContent = members.length + '명 입장';
-  $('#mPos').textContent = '장면 ' + ((sess.scene || 0) + 1) + ' / ' + titles.length + ' · 단계 ' + (sess.step || 0);
+  $('#mPos').textContent = '장면 ' + ((sess.scene || 0) + 1) + ' / ' + titles.length;
   $('#mNow').textContent = sess.sceneTitle || '';
 
   // 보내기 단추

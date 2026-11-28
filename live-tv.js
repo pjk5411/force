@@ -35,18 +35,18 @@ function bestScenes(q, n) {
 
 const css = document.createElement('style');
 css.textContent = `
-#lvChip{position:fixed;right:16px;top:14px;z-index:32;display:flex;gap:6px;align-items:center;background:rgba(30,30,32,.86);color:#fff;border-radius:999px;padding:6px 8px 6px 14px;font-size:15px;font-family:inherit}
+#lvChip{position:fixed;left:16px;bottom:18px;z-index:32;display:flex;gap:6px;align-items:center;background:rgba(30,30,32,.86);color:#fff;border-radius:999px;padding:6px 8px 6px 14px;font-size:15px;font-family:inherit}
 #lvChip b{font-size:17px;letter-spacing:.06em}
 #lvChip button{padding:6px 12px;border-radius:999px;font-size:14px;color:#fff;background:rgba(255,255,255,.12)}
 #lvChip .qn{background:#FF9F0A;color:#000;font-weight:700}
 #lvChip .qn.zero{background:rgba(255,255,255,.12);color:#fff;font-weight:400}
 #lvConnect{position:fixed;left:16px;bottom:18px;z-index:31;background:rgba(60,60,64,.55);color:#fff;border-radius:999px;padding:12px 18px;font-size:15px}
 #lvConnect:hover{background:rgba(60,60,64,.9)}
-#lvMenu{position:fixed;right:16px;top:60px;z-index:33;background:rgba(22,22,24,.97);color:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:4px;min-width:220px}
+#lvMenu{position:fixed;left:16px;bottom:70px;z-index:33;background:rgba(22,22,24,.97);color:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:4px;min-width:220px}
 #lvMenu button{text-align:left;padding:10px 12px;border-radius:10px;font-size:15px;color:#fff}
 #lvMenu button:hover{background:rgba(255,255,255,.12)}
 #lvMenu .m{font-size:13px;color:#a1a1a6;padding:4px 12px}
-#lvAway{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:32;background:#0066cc;color:#fff;border-radius:999px;padding:6px 8px 6px 16px;font-size:15px;display:flex;gap:8px;align-items:center}
+#lvAway{position:fixed;left:16px;bottom:70px;z-index:32;background:#0066cc;color:#fff;border-radius:999px;padding:6px 8px 6px 16px;font-size:15px;display:flex;gap:8px;align-items:center}
 #lvAway button{background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px}
 #lvToast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:34;background:#FF9F0A;color:#000;border-radius:16px;padding:14px 18px;font-size:19px;font-weight:600;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #lvToast button{background:#000;color:#fff;border-radius:999px;padding:8px 14px;font-size:15px}
@@ -211,15 +211,16 @@ function runCmd(c) {
 let prevScene = -1;
 function onScene(i, s) {
   if (prevScene >= 0 && i > prevScene && L.scenes[prevScene].dataset.qcheck !== undefined) qNotice();
+  const moved = i !== prevScene;
   prevScene = i;
-  publish(false);
+  if (moved) publish(false);
   paintAll();
 }
 function publish(now) {
   if (!live) return;
   clearTimeout(pubT);
   pubT = setTimeout(() => {
-    updateDoc(live.ref, { scene: L.cur, step: L.step, sceneTitle: L.title(L.cur), pushHere: L.scenes[L.cur].dataset.push || null }).catch(() => {});
+    updateDoc(live.ref, { scene: L.cur, sceneTitle: L.title(L.cur), pushHere: L.scenes[L.cur].dataset.push || null }).catch(() => {});
   }, now ? 0 : 200);
 }
 

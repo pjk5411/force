@@ -231,13 +231,12 @@ function rOX(it, el, prev) {
 function rPredict(it, el, prev) {
   const v = prev ? JSON.parse(JSON.stringify(prev)) : {};
   el.innerHTML = it.cards.map((c) => '<div class="pc"><b>' + c.k + '</b> ' + esc(c.t) + '<div class="row">' +
-    it.options.map((o) => '<button class="chip" data-k="' + c.k + '" data-o="' + o + '">' + o + (o === '운동' ? ' 상태' : '') + '가 변한다</button>').join('') + '</div></div>').join('') +
-    '<p class="mute small" style="margin-top:10px">운동 상태 = 빠르기와 운동 방향</p>';
+    it.options.map((o) => '<button class="chip" data-k="' + c.k + '" data-o="' + o + '">' + (o === '운동' ? '운동 상태가' : '모양이') + ' 변한다</button>').join('') + '</div></div>').join('') +
+    '<p class="mute small" style="margin-top:10px">카드마다 하나만 골라요 · 운동 상태 = 빠르기와 운동 방향</p>';
   function paint() { el.querySelectorAll('.chip').forEach((b) => b.classList.toggle('sel', (v[b.dataset.k] || []).includes(b.dataset.o))); }
   el.addEventListener('click', (e) => {
     const b = e.target.closest('.chip'); if (!b) return;
-    const a = v[b.dataset.k] || (v[b.dataset.k] = []), i = a.indexOf(b.dataset.o);
-    if (i >= 0) a.splice(i, 1); else a.push(b.dataset.o);
+    v[b.dataset.k] = [b.dataset.o]; // 카드마다 하나만 고르기
     paint(); $('#eA').textContent = '';
   });
   paint();
