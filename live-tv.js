@@ -35,17 +35,17 @@ function bestScenes(q, n) {
 
 const css = document.createElement('style');
 css.textContent = `
-#lvChip{position:fixed;left:16px;bottom:18px;z-index:32;display:flex;gap:6px;align-items:center;background:rgba(30,30,32,.86);color:#fff;border-radius:999px;padding:6px 8px 6px 14px;font-size:15px;font-family:inherit}
-#lvChip b{font-size:17px;letter-spacing:.06em}
-#lvChip button{padding:6px 12px;border-radius:999px;font-size:14px;color:#fff;background:rgba(255,255,255,.12)}
+#lvChip{position:absolute;right:120px;top:12px;z-index:32;display:flex;gap:8px;align-items:center;background:rgba(30,30,32,.86);color:#fff;border-radius:999px;padding:6px 8px 6px 20px;font-size:22px;font-family:inherit;line-height:1.2}
+#lvChip b{font-size:26px;letter-spacing:.06em}
+#lvChip button{padding:8px 16px;border-radius:999px;font-size:20px;color:#fff;background:rgba(255,255,255,.12)}
 #lvChip .qn{background:#FF9F0A;color:#000;font-weight:700}
 #lvChip .qn.zero{background:rgba(255,255,255,.12);color:#fff;font-weight:400}
 #lvConnect{position:fixed;left:16px;bottom:18px;z-index:31;background:rgba(60,60,64,.55);color:#fff;border-radius:999px;padding:12px 18px;font-size:15px}
 #lvConnect:hover{background:rgba(60,60,64,.9)}
-#lvMenu{position:fixed;left:16px;bottom:70px;z-index:33;background:rgba(22,22,24,.97);color:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:4px;min-width:220px}
-#lvMenu button{text-align:left;padding:10px 12px;border-radius:10px;font-size:15px;color:#fff}
+#lvMenu{position:absolute;right:120px;top:74px;z-index:33;background:rgba(22,22,24,.97);color:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:4px;min-width:220px}
+#lvMenu button{text-align:left;padding:12px 16px;border-radius:12px;font-size:22px;color:#fff}
 #lvMenu button:hover{background:rgba(255,255,255,.12)}
-#lvMenu .m{font-size:13px;color:#a1a1a6;padding:4px 12px}
+#lvMenu .m{font-size:18px;color:#a1a1a6;padding:4px 16px}
 #lvAway{position:fixed;left:16px;bottom:70px;z-index:32;background:#0066cc;color:#fff;border-radius:999px;padding:6px 8px 6px 16px;font-size:15px;display:flex;gap:8px;align-items:center}
 #lvAway button{background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px}
 #lvToast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:34;background:#FF9F0A;color:#000;border-radius:16px;padding:14px 18px;font-size:19px;font-weight:600;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -80,6 +80,13 @@ body.live .scene.lvshow span.lv{display:inline-block}
 .lvrow .bar{flex:1;height:14px;border-radius:7px;background:rgba(128,128,128,.25);overflow:hidden;min-width:120px}
 .lvrow .bar i{display:block;height:100%;background:var(--acc);border-radius:7px;transition:width .6s}
 .lvrow b{color:var(--fg)}
+#lvQr{position:fixed;inset:0;z-index:48;background:rgba(0,0,0,.92);color:#fff;display:flex;align-items:center;justify-content:center;gap:6vw;font-family:inherit;cursor:pointer}
+#lvQr .qb{background:#fff;border-radius:3vh;padding:3vh}
+#lvQr img{width:62vh;height:62vh;display:block}
+#lvQr .c{font-size:18vh;font-weight:700;letter-spacing:.08em;line-height:1}
+#lvQr .u{font-size:3.4vh;color:#2997ff;margin-top:2vh}
+#lvQr .n{font-size:4vh;margin-top:4vh}
+#lvQr .h{font-size:2.6vh;color:#a1a1a6;margin-top:2vh}
 `;
 document.head.appendChild(css);
 
@@ -118,6 +125,8 @@ addEventListener('keydown', (e) => {
   if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.key === '/' || e.key.toLowerCase() === 's') { e.preventDefault(); openFind(); }
   if (e.key.toLowerCase() === 'q' && live) { e.preventDefault(); toggleQ(); }
+  if (e.key.toLowerCase() === 'j' && live) { e.preventDefault(); toggleQr(); }
+  if (e.key === 'Escape') { const o = $('#lvQr'); if (o) o.remove(); }
 });
 
 /* ================= 실시간 연결 (선생님) ================= */
@@ -193,7 +202,7 @@ function detach() {
   unsubs.forEach((f) => f()); unsubs = [];
   live = null; sess = null; members = []; answers = []; questions = [];
   document.body.classList.remove('live');
-  ['#lvChip', '#lvMenu', '#lvAway', '#lvQ', '#lvToast'].forEach((s) => { const e = $(s); if (e) e.remove(); });
+  ['#lvChip', '#lvMenu', '#lvAway', '#lvQ', '#lvToast', '#lvQr'].forEach((s) => { const e = $(s); if (e) e.remove(); });
   if (!$('#lvConnect')) { const cb = mk('<button id="lvConnect" class="ui">수업 연결</button>'); document.body.appendChild(cb); cb.addEventListener('click', connectClick); }
   paintJoin();
 }
@@ -238,21 +247,23 @@ function unseen() { return questions.filter((q) => !q.seen); }
 function paintChip() {
   let c = $('#lvChip');
   if (!c) {
-    c = mk('<div id="lvChip" class="ui"><span>코드 <b class="cd"></b></span><span class="mm"></span><button class="qn"></button><button class="mn" aria-label="메뉴">⋯</button></div>');
-    document.body.appendChild(c);
+    c = mk('<div id="lvChip" class="ui nonav"><span>코드 <b class="cd"></b></span><span class="mm"></span><button class="qr">QR</button><button class="qn"></button><button class="mn" aria-label="메뉴">⋯</button></div>');
+    $('#stage').appendChild(c);
+    $('.qr', c).addEventListener('click', toggleQr);
     $('.qn', c).addEventListener('click', toggleQ);
     $('.mn', c).addEventListener('click', toggleMenu);
   }
   $('.cd', c).textContent = live.code;
   $('.mm', c).textContent = '· ' + members.length + '명';
+  const qc = $('#lvQr .cnt'); if (qc) qc.textContent = members.length;
   const n = unseen().length, q = $('.qn', c);
   q.textContent = '질문 ' + n; q.classList.toggle('zero', !n);
 }
 
 function toggleMenu() {
   let m = $('#lvMenu'); if (m) { m.remove(); return; }
-  m = mk('<div id="lvMenu" class="ui"><div class="m">' + esc((auth.currentUser && auth.currentUser.email) || '') + '</div><button data-m="find">장면 찾기 (S)</button><button data-m="remote">휴대폰 리모컨 주소</button><button data-m="new">새 입장 코드 만들기</button><button data-m="end">수업 끝내기</button><button data-m="out">로그아웃</button></div>');
-  document.body.appendChild(m);
+  m = mk('<div id="lvMenu" class="ui nonav"><div class="m">' + esc((auth.currentUser && auth.currentUser.email) || '') + '</div><button data-m="find">장면 찾기 (S)</button><button data-m="remote">휴대폰 리모컨 주소</button><button data-m="new">새 입장 코드 만들기</button><button data-m="end">수업 끝내기</button><button data-m="out">로그아웃</button></div>');
+  $('#stage').appendChild(m);
   m.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-m]'); if (!b) return; m.remove();
     const k = b.dataset.m;
@@ -300,6 +311,17 @@ function paintJoin() {
     $('#joinCount', sc).textContent = 0;
     $('#joinHint', sc).textContent = '선생님이 왼쪽 아래 「수업 연결」을 누르면 입장 코드가 나와요.';
   }
+}
+
+/* ---------- QR 크게 보기 : 늦게 온 학생용 (J 키) ---------- */
+function toggleQr() {
+  let o = $('#lvQr'); if (o) { o.remove(); return; }
+  if (!live) return;
+  const url = studentUrl(), full = url + '?c=' + live.code;
+  o = mk('<div id="lvQr" class="ui"><div class="qb"><img alt="입장 QR 코드" src="https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=0&data=' + encodeURIComponent(full) + '"></div>' +
+    '<div><div style="font-size:3vh;color:#a1a1a6">입장 코드</div><div class="c">' + esc(live.code) + '</div><div class="u">' + esc(url.replace(/^https?:\/\//, '')) + '</div><div class="n"><span class="cnt">' + members.length + '</span>명 들어왔어요</div><div class="h">아무 곳이나 누르면 닫혀요 (J)</div></div></div>');
+  document.body.appendChild(o);
+  o.addEventListener('click', () => o.remove());
 }
 
 /* ---------- 결과 집계 ---------- */
