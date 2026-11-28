@@ -83,7 +83,7 @@ details summary::-webkit-details-marker{display:none}
       <h2><span id="rTitle"></span><span class="sp"></span><span class="mute small" id="rSum"></span></h2>
       <div class="bar"><i id="rBar" style="width:0"></i></div>
       <div class="who" id="rWho"></div>
-      <p class="mute small" style="margin-top:8px">초록 = 맞음 · 빨강 = 틀림 · 회색 = 아직 안 냄</p>
+      <p class="mute small" style="margin-top:8px">초록 = 모두 맞음 · 빨강 = 틀린 것 있음 · 회색 = 아직 안 냄 · 숫자 = 맞은 개수</p>
     </div>
 
     <div class="card">
@@ -108,8 +108,8 @@ details summary::-webkit-details-marker{display:none}
 </div>
 
 <script type="module">
-import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129b';
-import { ITEMS } from './force-1.items.js?v=20261129b';
+import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129c';
+import { ITEMS, grade, score } from './force-1.items.js?v=20261129c';
 
 const $ = (s) => document.querySelector(s);
 const show = (id) => ['vLogin', 'vNone', 'vMain', 'vLoad'].forEach((v) => $('#' + v).classList.toggle('hide', v !== id));
@@ -188,13 +188,15 @@ function paint() {
   if (id) {
     const it = ITEMS[id], a = answers.filter((x) => x.pushId === id), byUid = {};
     a.forEach((x) => { byUid[x.uid] = x; });
-    const ok = a.filter((x) => x.correct === true).length, graded = it.type !== 'predict';
+    const ok = a.filter((x) => grade(id, x.value) === true).length;
     $('#rTitle').textContent = it.title;
-    $('#rSum').textContent = a.length + ' / ' + members.length + '명 제출' + (graded && a.length ? ' · 정답 ' + Math.round(ok / a.length * 100) + '%' : '');
+    $('#rSum').textContent = a.length + ' / ' + members.length + '명 제출' + (a.length ? ' · 모두 맞음 ' + Math.round(ok / a.length * 100) + '%' : '');
     $('#rBar').style.width = (members.length ? a.length / members.length * 100 : 0) + '%';
     $('#rWho').innerHTML = members.slice().sort((x, y) => String(x.sid).localeCompare(String(y.sid))).map((m) => {
-      const x = byUid[m.uid], cls = !x ? 'wait' : (!graded || x.correct === null) ? 'ok' : x.correct ? 'ok' : 'no';
-      return '<span class="' + cls + '">' + esc(m.sid) + '</span>';
+      const x = byUid[m.uid];
+      if (!x) return '<span class="wait">' + esc(m.sid) + '</span>';
+      const g = grade(id, x.value), sc = score(id, x.value);
+      return '<span class="' + (g ? 'ok' : 'no') + '">' + esc(m.sid) + (sc ? ' <b>' + sc.ok + '/' + sc.total + '</b>' : '') + '</span>';
     }).join('') || '<span class="wait">아직 들어온 학생이 없어요</span>';
   }
 

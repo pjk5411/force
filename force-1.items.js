@@ -75,3 +75,13 @@ export function grade(id, value) {
   if (it.type === 'numbers') return it.fields.every((f, i) => Number(value[i]) === f.a);
   return null;
 }
+
+// 여러 칸짜리 활동은 몇 개 맞았는지 셉니다. { ok: 맞은 개수, total: 전체 } · 한 칸짜리는 null
+export function score(id, value) {
+  const it = ITEMS[id];
+  if (!it || value == null) return null;
+  if (it.type === 'ox') return { ok: it.statements.filter((s, i) => value[i] === s.a).length, total: it.statements.length };
+  if (it.type === 'predict') return { ok: it.cards.filter((c) => (value[c.k] || []).join() === c.a.join()).length, total: it.cards.length };
+  if (it.type === 'numbers') return { ok: it.fields.filter((f, i) => Number(value[i]) === f.a).length, total: it.fields.length };
+  return null;
+}
