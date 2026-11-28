@@ -7,8 +7,8 @@
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
-} from './live-common.js';
-import { ITEMS, LESSON_ID, LESSON_TITLE } from './force-1.items.js';
+} from './live-common.js?v=20261129b';
+import { ITEMS, LESSON_ID, LESSON_TITLE } from './force-1.items.js?v=20261129b';
 
 const L = window.LESSON;
 const STU = new URLSearchParams(location.search).get('s') === '1';

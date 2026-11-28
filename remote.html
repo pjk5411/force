@@ -108,8 +108,8 @@ details summary::-webkit-details-marker{display:none}
 </div>
 
 <script type="module">
-import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js';
-import { ITEMS } from './force-1.items.js';
+import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129b';
+import { ITEMS } from './force-1.items.js?v=20261129b';
 
 const $ = (s) => document.querySelector(s);
 const show = (id) => ['vLogin', 'vNone', 'vMain', 'vLoad'].forEach((v) => $('#' + v).classList.toggle('hide', v !== id));
