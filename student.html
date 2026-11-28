@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>과학 수업 · 학생</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f5f5f7;color:#1d1d1f;word-break:keep-all;-webkit-font-smoothing:antialiased;font-size:18px;line-height:1.5}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 120px}
+.top{position:sticky;top:0;z-index:5;background:rgba(245,245,247,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #e5e5ea}
+.top .in{max-width:720px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;font-size:15px;color:#6e6e73}
+.top b{color:#1d1d1f}
+.top .sp{flex:1}
+.card{background:#fff;border-radius:18px;padding:20px;margin-top:14px}
+h1{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.3}
+h2{font-size:21px;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+.mute{color:#6e6e73}
+.small{font-size:15px}
+label.f{display:block;font-size:15px;color:#6e6e73;margin:16px 0 6px}
+input.tx{width:100%;font-size:28px;font-weight:600;letter-spacing:.12em;padding:14px 16px;border-radius:14px;border:2px solid #d2d2d7;background:#fff;outline:none;text-align:center}
+input.tx:focus{border-color:#0066cc}
+.btn{display:block;width:100%;padding:16px;border-radius:14px;background:#0066cc;color:#fff;font-size:19px;font-weight:700;margin-top:18px}
+.btn:disabled{background:#c7c7cc}
+.btn.ghost{background:#fff;color:#0066cc;border:2px solid #0066cc}
+.err{color:#d93025;font-size:15px;margin-top:10px;min-height:22px}
+.wait{text-align:center;padding:60px 10px}
+.wait .big{font-size:64px;line-height:1}
+.ok{display:flex;align-items:center;gap:8px;color:#1e8e3e;font-weight:700;margin-top:14px;justify-content:center}
+/* O/X */
+.ox{display:flex;gap:10px;align-items:center;padding:14px 0;border-bottom:1px solid #eee}
+.ox:last-child{border:0}
+.ox .t{flex:1}
+.ox .n{font-weight:700;color:#0066cc;margin-right:4px}
+.oxb{width:56px;height:56px;border-radius:14px;border:2px solid #d2d2d7;font-size:26px;font-weight:800;background:#fff}
+.oxb.sel{background:#0066cc;border-color:#0066cc;color:#fff}
+/* 예상 */
+.pc{padding:14px 0;border-bottom:1px solid #eee}
+.pc:last-child{border:0}
+.pc .row{display:flex;gap:10px;margin-top:10px}
+.chip{flex:1;padding:12px;border-radius:12px;border:2px solid #d2d2d7;background:#fff;font-weight:700}
+.chip.sel{background:#0066cc;border-color:#0066cc;color:#fff}
+/* 선택 */
+.ch{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid #d2d2d7;background:#fff;margin-top:10px}
+.ch.sel{border-color:#0066cc;background:#e8f1fc;font-weight:700}
+.nums{display:flex;gap:10px;align-items:center;margin-top:12px}
+.nums span.l{flex:1}
+.nums input{width:110px;font-size:24px;font-weight:700;text-align:center;padding:10px;border-radius:12px;border:2px solid #d2d2d7}
+/* 시뮬레이션 */
+.sim svg{width:100%;height:auto;display:block;background:#fff;border-radius:14px;touch-action:none}
+.mission{background:#fff4d6;border-radius:12px;padding:10px 14px;margin-top:12px;font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:6px;background:#d2d2d7;outline:none;margin:14px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;background:#0066cc}
+input[type=range]::-moz-range-thumb{width:38px;height:38px;border-radius:50%;background:#0066cc;border:0}
+.ro{display:flex;justify-content:space-between;font-weight:700}
+/* 질문 */
+#qbtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;background:#1d1d1f;color:#fff;border-radius:999px;padding:14px 22px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
+#sheet .in{background:#fff;width:100%;max-width:720px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+#sheet textarea{width:100%;min-height:120px;border-radius:14px;border:2px solid #d2d2d7;padding:12px;font-size:18px;margin-top:12px;resize:vertical;outline:none}
+#sheet textarea:focus{border-color:#0066cc}
+.row2{display:flex;gap:10px}
+.row2 .btn{margin-top:12px}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;z-index:30;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="top hide" id="top"><div class="in"><span>학번 <b id="tSid"></b></span><span>· 코드 <b id="tCode"></b></span><span class="sp"></span><button id="leave" class="small mute">나가기</button></div></div>
+
+<div class="wrap">
+  <!-- 입장 -->
+  <section id="vJoin" class="card hide">
+    <h1>과학 수업 입장</h1>
+    <p class="mute small" style="margin-top:6px">TV 화면에 나온 4자리 입장 코드와 내 학번을 넣어 주세요.</p>
+    <label class="f" for="iCode">입장 코드 (4자리)</label>
+    <input class="tx" id="iCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
+    <label class="f" for="iSid">학번 (예: 10215)</label>
+    <input class="tx" id="iSid" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="10215">
+    <button class="btn" id="bJoin">입장하기</button>
+    <div class="err" id="eJoin"></div>
+  </section>
+
+  <!-- 기다리기 -->
+  <section id="vWait" class="hide">
+    <div class="card wait">
+      <div class="big">👀</div>
+      <h2 style="margin-top:18px">선생님 화면을 보세요</h2>
+      <p class="mute" style="margin-top:8px">활동이 시작되면 여기에 바로 떠요.</p>
+      <p class="mute small" style="margin-top:20px" id="wScene"></p>
+    </div>
+  </section>
+
+  <!-- 활동 -->
+  <section id="vAct" class="hide"></section>
+
+  <!-- 끝 -->
+  <section id="vEnd" class="card wait hide">
+    <div class="big">👋</div>
+    <h2 style="margin-top:18px">수업이 끝났어요</h2>
+    <p class="mute" style="margin-top:8px">오늘도 수고했어요.</p>
+  </section>
+
+  <div id="vLoad" class="card wait"><p class="mute">연결하는 중…</p></div>
+</div>
+
+<button id="qbtn" class="hide">✋ 질문하기</button>
+<div id="sheet" class="hide"><div class="in">
+  <h2>선생님께 질문하기</h2>
+  <p class="mute small" style="margin-top:4px">TV에는 이름 없이 떠요. 학번은 선생님만 봐요.</p>
+  <textarea id="qText" maxlength="300" placeholder="잘 모르겠는 것, 궁금한 것을 편하게 적어 보세요."></textarea>
+  <div class="row2"><button class="btn ghost" id="qCancel">닫기</button><button class="btn" id="qSend">보내기</button></div>
+  <div class="err" id="eQ"></div>
+</div></div>
+<div id="toast"></div>
+
+<script type="module">
+import { auth, db, doc, getDoc, setDoc, onSnapshot, collection, addDoc, serverTimestamp, onAuthStateChanged, signInAnonymously, esc, errMsg } from './live-common.js';
+import { ITEMS, grade } from './force-1.items.js';
+
+const $ = (s) => document.querySelector(s);
+const views = ['vJoin', 'vWait', 'vAct', 'vEnd', 'vLoad'];
+function view(id) { views.forEach((v) => $('#' + v).classList.toggle('hide', v !== id)); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 1800); }
+function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+
+let me = null, code = null, sid = null, unsub = null, session = null, shownPush = null;
+
+// 주소에 ?c=1234 가 있으면 코드 칸을 채워 줌 (QR로 들어온 경우)
+const qc = new URLSearchParams(location.search).get('c');
+if (qc) $('#iCode').value = qc.replace(/\D/g, '').slice(0, 4);
+$('#iSid').value = ls('sc.sid') || '';
+
+onAuthStateChanged(auth, async (u) => {
+  if (!u) { try { await signInAnonymously(auth); } catch (e) { view('vJoin'); $('#eJoin').textContent = errMsg(e); } return; }
+  me = u;
+  const c = ls('sc.code'), s = ls('sc.sid');
+  if (c && s && (!qc || qc === c)) { join(c, s, true); } else { view('vJoin'); }
+});
+
+$('#bJoin').addEventListener('click', () => {
+  const c = $('#iCode').value.replace(/\D/g, ''), s = $('#iSid').value.replace(/\D/g, '');
+  if (c.length !== 4) { $('#eJoin').textContent = '입장 코드 4자리를 넣어 주세요.'; return; }
+  if (s.length < 4) { $('#eJoin').textContent = '학번을 넣어 주세요. (예: 10215)'; return; }
+  join(c, s, false);
+});
+['#iCode', '#iSid'].forEach((s) => $(s).addEventListener('input', () => { $('#eJoin').textContent = ''; }));
+$('#iSid').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#bJoin').click(); });
+
+async function join(c, s, silent) {
+  if (!me) return;
+  $('#bJoin').disabled = true;
+  try {
+    const snap = await getDoc(doc(db, 'sessions', c));
+    if (!snap.exists() || !snap.data().active) {
+      ls('sc.code', null);
+      view('vJoin'); if (!silent) $('#eJoin').textContent = '진행 중인 수업이 없어요. 코드를 다시 확인해 주세요.';
+      return;
+    }
+    await setDoc(doc(db, 'sessions', c, 'members', me.uid), { sid: s, at: serverTimestamp() });
+    code = c; sid = s; ls('sc.code', c); ls('sc.sid', s);
+    $('#tSid').textContent = s; $('#tCode').textContent = c;
+    $('#top').classList.remove('hide'); $('#qbtn').classList.remove('hide');
+    listen();
+  } catch (e) {
+    view('vJoin'); $('#eJoin').textContent = errMsg(e);
+  } finally { $('#bJoin').disabled = false; }
+}
+
+$('#leave').addEventListener('click', () => {
+  if (!confirm('수업에서 나갈까요?')) return;
+  if (unsub) unsub(); ls('sc.code', null); code = null; shownPush = null;
+  $('#top').classList.add('hide'); $('#qbtn').classList.add('hide'); view('vJoin');
+});
+
+function listen() {
+  if (unsub) unsub();
+  unsub = onSnapshot(doc(db, 'sessions', code), (d) => {
+    session = d.data();
+    if (!session || !session.active) { view('vEnd'); $('#qbtn').classList.add('hide'); ls('sc.code', null); return; }
+    $('#wScene').textContent = session.sceneTitle ? '지금 화면 · ' + session.sceneTitle : '';
+    const p = session.push;
+    const key = p ? p.id + '#' + p.seq : '';
+    if (key === shownPush) return; // 같은 활동이면 다시 그리지 않음 (입력 중인 답 보존)
+    shownPush = key;
+    if (!p || !ITEMS[p.id]) { view('vWait'); return; }
+    renderActivity(p.id);
+  }, (e) => { view('vJoin'); $('#eJoin').textContent = errMsg(e); });
+}
+
+/* ---------- 활동 그리기 ---------- */
+async function renderActivity(id) {
+  const it = ITEMS[id], box = $('#vAct');
+  let prev = null;
+  try { const a = await getDoc(doc(db, 'sessions', code, 'answers', id + '__' + me.uid)); if (a.exists()) prev = a.data().value; } catch (e) {}
+  const R = { ox: rOX, predict: rPredict, 'sim-arrow': rSim, choice: rChoice, numbers: rNumbers }[it.type];
+  box.innerHTML = '<div class="card"><h1>' + esc(it.title) + '</h1><p class="mute" style="margin-top:6px">' + esc(it.guide) + '</p><div id="aBody"></div>' +
+    '<button class="btn" id="aSend">제출하기</button><div class="err" id="eA"></div><div class="ok hide" id="aOk">✓ 제출했어요. 바꾸고 싶으면 다시 고르고 제출하세요.</div></div>';
+  const get = R(it, $('#aBody'), prev);
+  if (prev != null) $('#aOk').classList.remove('hide');
+  $('#aSend').addEventListener('click', async () => {
+    const v = get();
+    if (v === undefined) { $('#eA').textContent = '아직 고르지 않은 것이 있어요.'; return; }
+    $('#eA').textContent = ''; $('#aSend').disabled = true;
+    try {
+      await setDoc(doc(db, 'sessions', code, 'answers', id + '__' + me.uid), { uid: me.uid, sid, pushId: id, value: v, correct: grade(id, v), at: serverTimestamp() });
+      $('#aOk').classList.remove('hide'); toast('제출했어요');
+    } catch (e) { $('#eA').textContent = errMsg(e); } finally { $('#aSend').disabled = false; }
+  });
+  view('vAct'); window.scrollTo(0, 0);
+}
+
+function rOX(it, el, prev) {
+  const v = prev ? prev.slice() : it.statements.map(() => null);
+  el.innerHTML = it.statements.map((s, i) => '<div class="ox"><div class="t"><span class="n">' + (i + 1) + '.</span>' + esc(s.t) + '</div>' +
+    '<button class="oxb" data-i="' + i + '" data-v="1">O</button><button class="oxb" data-i="' + i + '" data-v="0">X</button></div>').join('');
+  function paint() { el.querySelectorAll('.oxb').forEach((b) => b.classList.toggle('sel', v[+b.dataset.i] === (b.dataset.v === '1'))); }
+  el.addEventListener('click', (e) => { const b = e.target.closest('.oxb'); if (!b) return; v[+b.dataset.i] = b.dataset.v === '1'; paint(); $('#eA').textContent = ''; });
+  paint();
+  return () => (v.some((x) => x === null) ? undefined : v);
+}
+
+function rPredict(it, el, prev) {
+  const v = prev ? JSON.parse(JSON.stringify(prev)) : {};
+  el.innerHTML = it.cards.map((c) => '<div class="pc"><b>' + c.k + '</b> ' + esc(c.t) + '<div class="row">' +
+    it.options.map((o) => '<button class="chip" data-k="' + c.k + '" data-o="' + o + '">' + o + (o === '운동' ? ' 상태' : '') + '가 변한다</button>').join('') + '</div></div>').join('') +
+    '<p class="mute small" style="margin-top:10px">운동 상태 = 빠르기와 운동 방향</p>';
+  function paint() { el.querySelectorAll('.chip').forEach((b) => b.classList.toggle('sel', (v[b.dataset.k] || []).includes(b.dataset.o))); }
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const a = v[b.dataset.k] || (v[b.dataset.k] = []), i = a.indexOf(b.dataset.o);
+    if (i >= 0) a.splice(i, 1); else a.push(b.dataset.o);
+    paint(); $('#eA').textContent = '';
+  });
+  paint();
+  return () => (it.cards.every((c) => (v[c.k] || []).length) ? v : undefined);
+}
+
+function rChoice(it, el, prev) {
+  let v = prev == null ? null : prev;
+  el.innerHTML = it.choices.map((c, i) => '<button class="ch" data-i="' + i + '">' + esc(c) + '</button>').join('');
+  function paint() { el.querySelectorAll('.ch').forEach((b) => b.classList.toggle('sel', +b.dataset.i === v)); }
+  el.addEventListener('click', (e) => { const b = e.target.closest('.ch'); if (!b) return; v = +b.dataset.i; paint(); $('#eA').textContent = ''; });
+  paint();
+  return () => (v === null ? undefined : v);
+}
+
+function rNumbers(it, el, prev) {
+  el.innerHTML = it.fields.map((f, i) => '<div class="nums"><span class="l">' + esc(f.label) + '</span><input inputmode="decimal" data-i="' + i + '" value="' + (prev ? esc(prev[i]) : '') + '"><span>' + esc(f.unit) + '</span></div>').join('');
+  return () => {
+    const v = [...el.querySelectorAll('input')].map((x) => x.value.trim());
+    return v.some((x) => x === '' || isNaN(Number(x))) ? undefined : v.map(Number);
+  };
+}
+
+function rSim(it, el, prev) {
+  const st = prev ? { ...prev } : { mag: 3, dir: 90 };
+  el.innerHTML = '<div class="mission">미션 : ' + esc(it.target.text) + ' 화살표를 만들어요</div>' +
+    '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 440"></svg></div>' +
+    '<div class="ro" style="margin-top:14px"><span>힘의 크기</span><span id="rM"></span></div><input type="range" id="sM" min="1" max="10" step="1">' +
+    '<div class="ro"><span>힘의 방향</span><span id="rD"></span></div><input type="range" id="sD" min="0" max="345" step="15">' +
+    '<p class="mute small">모눈 1칸 = 1 N · 화살표 시작점 = 작용점</p>';
+  const sv = el.querySelector('#sv'), sM = el.querySelector('#sM'), sD = el.querySelector('#sD');
+  sM.value = st.mag; sD.value = st.dir;
+  const dirName = (d) => ({ 0: '오른쪽', 90: '위쪽', 180: '왼쪽', 270: '아래쪽' }[d] || d + '°');
+  function draw() {
+    st.mag = +sM.value; st.dir = +sD.value;
+    const cx = 300, cy = 220, L = st.mag * 26, r = st.dir * Math.PI / 180, x2 = cx + L * Math.cos(r), y2 = cy - L * Math.sin(r);
+    let g = '';
+    for (let x = 300 % 26; x <= 600; x += 26) g += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="440" stroke="#000" stroke-opacity=".08"/>';
+    for (let y = 220 % 26; y <= 440; y += 26) g += '<line x1="0" y1="' + y + '" x2="600" y2="' + y + '" stroke="#000" stroke-opacity=".08"/>';
+    const h = 18, ux = Math.cos(r), uy = -Math.sin(r), bx = x2 - ux * h, by = y2 - uy * h;
+    g += '<circle cx="' + cx + '" cy="' + cy + '" r="34" fill="#fff" stroke="#c4391b" stroke-width="3"/>';
+    g += '<line x1="' + cx + '" y1="' + cy + '" x2="' + bx + '" y2="' + by + '" stroke="#d93025" stroke-width="7" stroke-linecap="round"/>';
+    g += '<polygon points="' + x2 + ',' + y2 + ' ' + (bx - uy * 11) + ',' + (by + ux * 11) + ' ' + (bx + uy * 11) + ',' + (by - ux * 11) + '" fill="#d93025"/>';
+    g += '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="#1e8e3e"/>';
+    sv.innerHTML = g;
+    el.querySelector('#rM').textContent = st.mag + ' N'; el.querySelector('#rD').textContent = dirName(st.dir);
+  }
+  sM.addEventListener('input', draw); sD.addEventListener('input', draw); draw();
+  return () => ({ mag: st.mag, dir: st.dir });
+}
+
+/* ---------- 질문 ---------- */
+$('#qbtn').addEventListener('click', () => { $('#sheet').classList.remove('hide'); $('#eQ').textContent = ''; setTimeout(() => $('#qText').focus(), 50); });
+$('#qCancel').addEventListener('click', () => $('#sheet').classList.add('hide'));
+$('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') $('#sheet').classList.add('hide'); });
+$('#qSend').addEventListener('click', async () => {
+  const t = $('#qText').value.trim();
+  if (!t) { $('#eQ').textContent = '질문을 적어 주세요.'; return; }
+  $('#qSend').disabled = true;
+  try {
+    await addDoc(collection(db, 'sessions', code, 'questions'), { uid: me.uid, sid, text: t.slice(0, 300), sceneTitle: (session && session.sceneTitle) || '', scene: (session && session.scene) || 0, seen: false, at: serverTimestamp() });
+    $('#qText').value = ''; $('#sheet').classList.add('hide'); toast('질문을 보냈어요. 선생님이 알맞은 때에 답해 줄 거예요.');
+  } catch (e) { $('#eQ').textContent = errMsg(e); } finally { $('#qSend').disabled = false; }
+});
+</script>
+</body>
+</html>

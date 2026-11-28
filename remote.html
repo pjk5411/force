@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>과학 수업 · 선생님 리모컨</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#000;color:#f5f5f7;word-break:keep-all;-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 40px}
+.card{background:#1c1c1e;border-radius:18px;padding:16px;margin-top:12px}
+.mute{color:#a1a1a6}
+.small{font-size:14px}
+h1{font-size:22px;font-weight:700}
+h2{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+h2 .sp{flex:1}
+.btn{display:block;width:100%;padding:16px;border-radius:14px;background:#2997ff;color:#000;font-weight:700;font-size:18px;margin-top:14px}
+.top{display:flex;align-items:center;gap:10px}
+.top .code{font-size:28px;font-weight:800;letter-spacing:.08em}
+.top .sp{flex:1}
+.pill{padding:6px 12px;border-radius:999px;background:#2c2c2e;font-size:14px}
+.now{font-size:21px;font-weight:700;margin-top:4px}
+.nav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:12px}
+.nav button{padding:26px 0;border-radius:18px;background:#2c2c2e;font-size:22px;font-weight:700}
+.nav button.next{background:#2997ff;color:#000}
+.push{display:flex;gap:8px;margin-top:12px}
+.push button{flex:1;padding:14px;border-radius:14px;background:#FF9F0A;color:#000;font-weight:700}
+.push button.off{background:#2c2c2e;color:#fff}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.who span{padding:5px 10px;border-radius:999px;background:#2c2c2e;font-size:14px;font-variant-numeric:tabular-nums}
+.who span.ok{background:#1E8E3E;color:#fff}
+.who span.no{background:#5a1d1a;color:#ffb4ab}
+.who span.wait{background:#3a3a3c;color:#a1a1a6}
+.q{background:#2c2c2e;border-radius:14px;padding:12px;margin-top:8px}
+.q .tx{font-size:18px}
+.q .mt{font-size:13px;color:#a1a1a6;margin-top:4px}
+.q .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.q .bt button{padding:6px 12px;border-radius:999px;background:#3a3a3c;font-size:14px}
+.q .bt button.ok{background:#34C759;color:#000;font-weight:700}
+.q.seen{opacity:.45}
+.list .r{display:flex;gap:10px;padding:10px;border-radius:10px;cursor:pointer}
+.list .r b{width:24px;text-align:right;color:#8e8e93;flex:none}
+.list .r.cur{background:rgba(41,151,255,.25)}
+.list .r .pu{margin-left:auto;font-size:12px;color:#FF9F0A}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+.err{color:#ff6961;font-size:14px;margin-top:8px}
+.bar{height:10px;border-radius:5px;background:#3a3a3c;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:#34C759}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="vLogin" class="card hide">
+    <h1>선생님 리모컨</h1>
+    <p class="mute" style="margin-top:6px">수업 화면(TV)에서 「수업 연결」을 누른 것과 같은 구글 계정으로 로그인하세요.</p>
+    <button class="btn" id="bLogin">구글 계정으로 로그인</button>
+    <div class="err" id="eLogin"></div>
+  </section>
+
+  <section id="vNone" class="card hide">
+    <h1>진행 중인 수업이 없어요</h1>
+    <p class="mute" style="margin-top:6px">TV 수업 화면에서 「수업 연결」을 먼저 눌러 주세요. 연결되면 여기가 자동으로 바뀌어요.</p>
+    <p class="mute small" style="margin-top:10px" id="nMe"></p>
+  </section>
+
+  <section id="vMain" class="hide">
+    <div class="card">
+      <div class="top"><span class="mute small">입장 코드</span><span class="code" id="mCode"></span><span class="sp"></span><span class="pill" id="mCount"></span></div>
+      <div class="mute small" style="margin-top:8px" id="mPos"></div>
+      <div class="now" id="mNow"></div>
+      <div class="nav"><button id="bPrev">◀ 이전</button><button class="next" id="bNext">다음 ▶</button></div>
+      <div class="push hide" id="mPush"><button id="bPush"></button></div>
+      <div class="push hide" id="mAway"><button class="off" id="bRecall"></button></div>
+    </div>
+
+    <div class="card hide" id="cRes">
+      <h2><span id="rTitle"></span><span class="sp"></span><span class="mute small" id="rSum"></span></h2>
+      <div class="bar"><i id="rBar" style="width:0"></i></div>
+      <div class="who" id="rWho"></div>
+      <p class="mute small" style="margin-top:8px">초록 = 맞음 · 빨강 = 틀림 · 회색 = 아직 안 냄</p>
+    </div>
+
+    <div class="card">
+      <h2>학생 질문 <span class="pill" id="qN">0</span><span class="sp"></span></h2>
+      <div id="qList"></div>
+    </div>
+
+    <details class="card">
+      <summary><h2>장면 목록 <span class="sp"></span><span class="mute small">눌러서 펼치기</span></h2></summary>
+      <div class="list" id="sList" style="margin-top:8px"></div>
+    </details>
+
+    <details class="card">
+      <summary><h2>수업 관리 <span class="sp"></span><span class="mute small">눌러서 펼치기</span></h2></summary>
+      <button class="btn" style="background:#2c2c2e;color:#fff" id="bEnd">수업 끝내기</button>
+      <p class="mute small" style="margin-top:10px" id="mMe"></p>
+    </details>
+  </section>
+  <div id="vLoad" class="card"><p class="mute">연결하는 중…</p></div>
+</div>
+
+<script type="module">
+import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js';
+import { ITEMS } from './force-1.items.js';
+
+const $ = (s) => document.querySelector(s);
+const show = (id) => ['vLogin', 'vNone', 'vMain', 'vLoad'].forEach((v) => $('#' + v).classList.toggle('hide', v !== id));
+let me = null, code = null, ref = null, sess = null, members = [], answers = [], questions = [], unsubs = [], seq = 0;
+
+onAuthStateChanged(auth, (u) => {
+  if (!isTeacherUser(u)) { show('vLogin'); return; }
+  me = u; $('#nMe').textContent = $('#mMe').textContent = '로그인 : ' + u.email;
+  watchSessions();
+});
+$('#bLogin').addEventListener('click', async () => { try { await teacherLogin(); } catch (e) { $('#eLogin').textContent = errMsg(e); } });
+
+// 내 계정으로 열린 수업을 계속 지켜보다가, 생기면 붙음
+let sw = null;
+function watchSessions() {
+  if (sw) sw();
+  sw = onSnapshot(query(collection(db, 'sessions'), where('owner', '==', me.uid), where('active', '==', true)), (qs) => {
+    let best = null;
+    qs.forEach((d) => { const t = (d.data().createdAt && d.data().createdAt.toMillis()) || 0; if (!best || t > best.t) best = { id: d.id, t }; });
+    if (!best) { detach(); show('vNone'); return; }
+    if (best.id !== code) attach(best.id);
+  }, (e) => { show('vNone'); $('#nMe').textContent = errMsg(e); });
+}
+function detach() { unsubs.forEach((f) => f()); unsubs = []; code = null; ref = null; sess = null; }
+function attach(c) {
+  detach(); code = c; ref = doc(db, 'sessions', c);
+  unsubs.push(onSnapshot(ref, (d) => { sess = d.data(); if (sess) paint(); }));
+  unsubs.push(onSnapshot(collection(ref, 'members'), (qs) => { members = qs.docs.map((d) => ({ uid: d.id, ...d.data() })); paint(); }));
+  unsubs.push(onSnapshot(collection(ref, 'answers'), (qs) => { answers = qs.docs.map((d) => d.data()); paint(); }));
+  unsubs.push(onSnapshot(collection(ref, 'questions'), (qs) => { questions = qs.docs.map((d) => ({ id: d.id, ...d.data() })); paint(); }));
+  show('vMain');
+}
+
+function cmd(a, i) {
+  if (!ref) return;
+  seq = Math.max(seq + 1, Date.now());
+  updateDoc(ref, { cmd: { a, i: i == null ? null : i, seq } }).catch((e) => alert(errMsg(e)));
+}
+$('#bNext').addEventListener('click', () => cmd('next'));
+$('#bPrev').addEventListener('click', () => cmd('prev'));
+$('#bPush').addEventListener('click', () => {
+  const id = sess.pushHere, on = sess.push && sess.push.id === id;
+  updateDoc(ref, { push: on ? null : { id, seq: Date.now() } }).catch((e) => alert(errMsg(e)));
+});
+$('#bRecall').addEventListener('click', () => updateDoc(ref, { push: null }).catch((e) => alert(errMsg(e))));
+$('#bEnd').addEventListener('click', () => { if (confirm('수업을 끝낼까요? 학생 화면에 「수업이 끝났어요」가 떠요.')) updateDoc(ref, { active: false, push: null }).catch((e) => alert(errMsg(e))); });
+$('#sList').addEventListener('click', (e) => { const r = e.target.closest('[data-i]'); if (r) cmd('go', +r.dataset.i); });
+$('#qList').addEventListener('click', (e) => {
+  const o = e.target.closest('[data-ok]'); if (o) updateDoc(doc(ref, 'questions', o.dataset.ok), { seen: true }).catch((er) => alert(errMsg(er)));
+  const g = e.target.closest('[data-go]'); if (g) cmd('go', +g.dataset.go);
+});
+
+const sidOf = (uid) => { const m = members.find((x) => x.uid === uid); return m ? m.sid : '?'; };
+function paint() {
+  if (!sess) return;
+  const titles = sess.titles || [];
+  $('#mCode').textContent = code;
+  $('#mCount').textContent = members.length + '명 입장';
+  $('#mPos').textContent = '장면 ' + ((sess.scene || 0) + 1) + ' / ' + titles.length + ' · 단계 ' + (sess.step || 0);
+  $('#mNow').textContent = sess.sceneTitle || '';
+
+  // 보내기 단추
+  const here = sess.pushHere, p = sess.push;
+  $('#mPush').classList.toggle('hide', !here);
+  if (here) { const on = p && p.id === here; $('#bPush').textContent = on ? '학생 화면에서 회수하기' : '「' + ITEMS[here].title + '」 학생에게 보내기'; $('#bPush').classList.toggle('off', !!on); }
+  $('#mAway').classList.toggle('hide', !(p && p.id !== here));
+  if (p && p.id !== here) $('#bRecall').textContent = '학생 화면: ' + ((ITEMS[p.id] && ITEMS[p.id].title) || p.id) + ' · 회수';
+
+  // 제출 현황 (지금 보낸 활동, 없으면 이 장면의 활동)
+  const id = (p && p.id) || here;
+  $('#cRes').classList.toggle('hide', !id);
+  if (id) {
+    const it = ITEMS[id], a = answers.filter((x) => x.pushId === id), byUid = {};
+    a.forEach((x) => { byUid[x.uid] = x; });
+    const ok = a.filter((x) => x.correct === true).length, graded = it.type !== 'predict';
+    $('#rTitle').textContent = it.title;
+    $('#rSum').textContent = a.length + ' / ' + members.length + '명 제출' + (graded && a.length ? ' · 정답 ' + Math.round(ok / a.length * 100) + '%' : '');
+    $('#rBar').style.width = (members.length ? a.length / members.length * 100 : 0) + '%';
+    $('#rWho').innerHTML = members.slice().sort((x, y) => String(x.sid).localeCompare(String(y.sid))).map((m) => {
+      const x = byUid[m.uid], cls = !x ? 'wait' : (!graded || x.correct === null) ? 'ok' : x.correct ? 'ok' : 'no';
+      return '<span class="' + cls + '">' + esc(m.sid) + '</span>';
+    }).join('') || '<span class="wait">아직 들어온 학생이 없어요</span>';
+  }
+
+  // 질문 (학번 보임)
+  const qs = questions.slice().sort((x, y) => (x.seen - y.seen) || (((y.at && y.at.toMillis()) || 0) - ((x.at && x.at.toMillis()) || 0)));
+  $('#qN').textContent = qs.filter((q) => !q.seen).length;
+  $('#qList').innerHTML = qs.length ? qs.map((q) => '<div class="q' + (q.seen ? ' seen' : '') + '"><div class="tx">' + esc(q.text) + '</div><div class="mt">' + esc(q.sid || sidOf(q.uid)) + (q.sceneTitle ? ' · ' + esc(q.sceneTitle) : '') + '</div><div class="bt">' +
+    (q.scene != null ? '<button data-go="' + q.scene + '">보낸 때 장면으로</button>' : '') + (q.seen ? '' : '<button class="ok" data-ok="' + q.id + '">답했어요</button>') + '</div></div>').join('') : '<p class="mute small" style="margin-top:6px">아직 없어요.</p>';
+
+  // 장면 목록
+  const pushes = sess.pushes || {};
+  $('#sList').innerHTML = titles.map((t, i) => '<div class="r' + (i === sess.scene ? ' cur' : '') + '" data-i="' + i + '"><b>' + (i + 1) + '</b><span>' + esc(t) + '</span>' + (pushes[i] ? '<span class="pu">학생 활동</span>' : '') + '</div>').join('');
+}
+</script>
+</body>
+</html>

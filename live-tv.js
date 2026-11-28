@@ -1,0 +1,387 @@
+// 수업 화면(TV)용 실시간 연결
+// - 선생님 구글 로그인 → 입장 코드 만들기 → 학생 기기와 연결
+// - 장면에 data-push="활동id" 가 있으면 「학생에게 보내기」 단추가 생김
+// - 학생 답을 모아 장면 안의 .lv 칸에 결과를 보여 줌 (선생님이 「결과 보기」를 누를 때만)
+// - 질문은 숫자로만 표시, Q 키로 열기 · 소단원 끝(data-qcheck)에서 한 번 알림
+// - S 또는 / 키 : 단어로 장면 찾아 바로 가기 (연결 없이도 동작)
+import {
+  auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
+  teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
+} from './live-common.js';
+import { ITEMS, LESSON_ID, LESSON_TITLE } from './force-1.items.js';
+
+const L = window.LESSON;
+const STU = new URLSearchParams(location.search).get('s') === '1';
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+/* ================= 장면 찾기 (연결과 상관없이) ================= */
+function sceneText(i) {
+  const sc = L.scenes[i];
+  const sp = $('.script', sc);
+  return (L.title(i) + ' ' + sc.textContent + ' ' + (sp ? sp.textContent : '')).replace(/\s+/g, ' ');
+}
+const TEXTS = L.scenes.map((_, i) => sceneText(i));
+function tokens(s) { return (s.match(/[가-힣A-Za-z0-9]{2,}/g) || []).map((t) => t.replace(/(은|는|이|가|을|를|에|의|도|로|으로|와|과|요|까|나요|해요|인가요)$/, '')).filter((t) => t.length >= 2); }
+function bestScenes(q, n) {
+  const ts = tokens(q);
+  if (!ts.length) return [];
+  return TEXTS.map((tx, i) => {
+    let sc = 0;
+    ts.forEach((t) => { if (L.title(i).includes(t)) sc += 3; sc += Math.min(4, tx.split(t).length - 1); });
+    return { i, sc };
+  }).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, n);
+}
+
+const css = document.createElement('style');
+css.textContent = `
+#lvChip{position:fixed;right:16px;top:14px;z-index:32;display:flex;gap:6px;align-items:center;background:rgba(30,30,32,.86);color:#fff;border-radius:999px;padding:6px 8px 6px 14px;font-size:15px;font-family:inherit}
+#lvChip b{font-size:17px;letter-spacing:.06em}
+#lvChip button{padding:6px 12px;border-radius:999px;font-size:14px;color:#fff;background:rgba(255,255,255,.12)}
+#lvChip .qn{background:#FF9F0A;color:#000;font-weight:700}
+#lvChip .qn.zero{background:rgba(255,255,255,.12);color:#fff;font-weight:400}
+#lvConnect{position:fixed;left:16px;bottom:18px;z-index:31;background:rgba(60,60,64,.55);color:#fff;border-radius:999px;padding:12px 18px;font-size:15px}
+#lvConnect:hover{background:rgba(60,60,64,.9)}
+#lvMenu{position:fixed;right:16px;top:60px;z-index:33;background:rgba(22,22,24,.97);color:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:4px;min-width:220px}
+#lvMenu button{text-align:left;padding:10px 12px;border-radius:10px;font-size:15px;color:#fff}
+#lvMenu button:hover{background:rgba(255,255,255,.12)}
+#lvMenu .m{font-size:13px;color:#a1a1a6;padding:4px 12px}
+#lvAway{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:32;background:#0066cc;color:#fff;border-radius:999px;padding:6px 8px 6px 16px;font-size:15px;display:flex;gap:8px;align-items:center}
+#lvAway button{background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px}
+#lvToast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:34;background:#FF9F0A;color:#000;border-radius:16px;padding:14px 18px;font-size:19px;font-weight:600;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#lvToast button{background:#000;color:#fff;border-radius:999px;padding:8px 14px;font-size:15px}
+#lvQ,#lvFind{position:fixed;right:0;top:0;bottom:0;width:min(520px,92vw);z-index:41;background:rgba(22,22,24,.98);color:#fff;padding:18px;overflow:auto;font-family:inherit;box-shadow:-8px 0 30px rgba(0,0,0,.45)}
+#lvFind{left:50%;right:auto;top:12vh;bottom:auto;transform:translateX(-50%);border-radius:20px;max-height:76vh}
+#lvQ h3,#lvFind h3{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#lvQ h3 button,#lvFind h3 button{margin-left:auto;font-size:24px;width:36px;height:36px;border-radius:50%;color:#fff}
+.lvq{background:rgba(255,255,255,.07);border-radius:14px;padding:14px;margin-bottom:10px}
+.lvq .tx{font-size:22px;line-height:1.5}
+.lvq .mt{font-size:13px;color:#a1a1a6;margin-top:6px}
+.lvq .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.lvq .bt button{background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:7px 12px;font-size:14px}
+.lvq .bt button.ok{background:#34C759;color:#000;font-weight:700}
+.lvq.seen{opacity:.45}
+#lvFind input{width:100%;font:inherit;font-size:22px;padding:12px 14px;border-radius:12px;border:0;outline:none;background:#fff;color:#000}
+#lvFind .r{padding:10px 12px;border-radius:10px;cursor:pointer;font-size:17px;display:flex;gap:10px}
+#lvFind .r b{color:#8e8e93;width:28px;text-align:right;flex:none}
+#lvFind .r.sel,#lvFind .r:hover{background:rgba(41,151,255,.25)}
+.pushbox{position:absolute;right:120px;top:150px;z-index:4;display:none;gap:12px;align-items:center}
+.pushbox.withans{right:420px}
+body.live .pushbox{display:flex}
+.pushbox button{font-size:26px;font-weight:600;padding:12px 26px;border-radius:999px;background:var(--acc);color:#fff}
+.s-dark .pushbox button,.s-black .pushbox button{color:#000}
+.pushbox button.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.pushbox button.on{background:#FF9F0A;color:#000}
+.pushbox .st2{font-size:24px;color:var(--mute);white-space:nowrap}
+.lv{display:none}
+body.live .scene.lvshow .lv{display:block}
+body.live .scene.lvshow span.lv{display:inline-block}
+.lvrow{display:flex;align-items:center;gap:14px;font-size:24px;color:var(--mute);margin-top:8px}
+.lvrow .bar{flex:1;height:14px;border-radius:7px;background:rgba(128,128,128,.25);overflow:hidden;min-width:120px}
+.lvrow .bar i{display:block;height:100%;background:var(--acc);border-radius:7px;transition:width .6s}
+.lvrow b{color:var(--fg)}
+`;
+document.head.appendChild(css);
+
+function mk(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
+
+/* ---------- 찾기 창 ---------- */
+let findSel = 0;
+function openFind() {
+  closeQ();
+  let box = $('#lvFind');
+  if (box) { box.remove(); return; }
+  box = mk('<div id="lvFind" class="ui"><h3>장면 찾기<button aria-label="닫기">×</button></h3><input placeholder="단어를 쳐 보세요 (예: 작용점, 단위, 풍선)"><div class="res" style="margin-top:10px"></div></div>');
+  document.body.appendChild(box);
+  const inp = $('input', box), res = $('.res', box);
+  function render() {
+    const q = inp.value.trim();
+    const list = q ? bestScenes(q, 8) : L.scenes.map((_, i) => ({ i }));
+    findSel = Math.min(findSel, Math.max(0, list.length - 1));
+    res.innerHTML = list.length ? list.map((x, k) => '<div class="r' + (k === findSel ? ' sel' : '') + '" data-i="' + x.i + '"><b>' + (x.i + 1) + '</b><span>' + esc(L.title(x.i)) + '</span></div>').join('') : '<div class="r">찾는 장면이 없어요</div>';
+  }
+  inp.addEventListener('input', () => { findSel = 0; render(); });
+  inp.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    const rs = $$('.r[data-i]', res);
+    if (e.key === 'ArrowDown') { findSel = Math.min(rs.length - 1, findSel + 1); render(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { findSel = Math.max(0, findSel - 1); render(); e.preventDefault(); }
+    else if (e.key === 'Enter') { const r = rs[findSel]; if (r) { L.show(+r.dataset.i, 0); box.remove(); } }
+    else if (e.key === 'Escape') box.remove();
+  });
+  res.addEventListener('click', (e) => { const r = e.target.closest('.r[data-i]'); if (r) { L.show(+r.dataset.i, 0); box.remove(); } });
+  $('h3 button', box).addEventListener('click', () => box.remove());
+  render(); setTimeout(() => inp.focus(), 30);
+}
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === '/' || e.key.toLowerCase() === 's') { e.preventDefault(); openFind(); }
+  if (e.key.toLowerCase() === 'q' && live) { e.preventDefault(); toggleQ(); }
+});
+
+/* ================= 실시간 연결 (선생님) ================= */
+let live = null; // { code, ref }
+let sess = null, members = [], answers = [], questions = [];
+let unsubs = [], lastCmd = null, pubT = 0, toastT = 0;
+
+function init() {
+  // 보내기 단추를 장면에 붙이기
+  L.scenes.forEach((sc) => {
+    const id = sc.dataset.push;
+    if (!id || !ITEMS[id]) return;
+    const pb = mk('<div class="pushbox nonav"><span class="st2"></span><button class="ghost pb-res">결과 보기</button><button class="pb-send">학생에게 보내기</button></div>');
+    if ($('.ansbtn', sc)) pb.classList.add('withans');
+    sc.appendChild(pb);
+    $('.pb-send', pb).addEventListener('click', (e) => { e.stopPropagation(); togglePush(id); e.target.blur(); });
+    $('.pb-res', pb).addEventListener('click', (e) => { e.stopPropagation(); sc.classList.toggle('lvshow'); paintScene(sc); e.target.blur(); });
+  });
+  const cb = mk('<button id="lvConnect" class="ui">수업 연결</button>');
+  document.body.appendChild(cb);
+  cb.addEventListener('click', connectClick);
+  onAuthStateChanged(auth, async (u) => {
+    if (live || !isTeacherUser(u)) return;
+    try { const s = await findMyActiveSession(u.uid); if (s) attach(s.id); } catch (e) { /* 규칙 설정 전이면 조용히 넘어감 */ }
+  });
+  L.onChange.push(onScene);
+  paintJoin();
+}
+
+async function connectClick() {
+  const cb = $('#lvConnect');
+  cb.textContent = '연결하는 중…';
+  try {
+    let u = auth.currentUser;
+    if (!isTeacherUser(u)) u = await teacherLogin();
+    const old = await findMyActiveSession(u.uid);
+    const code = old ? old.id : await createSession(u.uid, baseInfo());
+    attach(code);
+  } catch (e) { cb.textContent = '수업 연결'; alert(errMsg(e)); }
+}
+
+function baseInfo() {
+  const pushes = {};
+  L.scenes.forEach((sc, i) => { if (sc.dataset.push) pushes[i] = sc.dataset.push; });
+  return { lesson: LESSON_ID, lessonTitle: LESSON_TITLE, titles: L.scenes.map((_, i) => L.title(i)), pushes, scene: L.cur, step: L.step, sceneTitle: L.title(L.cur) };
+}
+
+function attach(code) {
+  unsubs.forEach((f) => f()); unsubs = [];
+  live = { code, ref: doc(db, 'sessions', code) };
+  document.body.classList.add('live');
+  const cb = $('#lvConnect'); if (cb) cb.remove();
+  lastCmd = null;
+  unsubs.push(onSnapshot(live.ref, (d) => {
+    sess = d.data();
+    if (!sess || !sess.active) { detach(); return; }
+    if (lastCmd === null) lastCmd = sess.cmd ? sess.cmd.seq : 0; // 연결 전에 쌓인 명령은 무시
+    else if (sess.cmd && sess.cmd.seq > lastCmd) { lastCmd = sess.cmd.seq; runCmd(sess.cmd); }
+    paintAll();
+  }));
+  unsubs.push(onSnapshot(collection(live.ref, 'members'), (qs) => { members = qs.docs.map((d) => ({ uid: d.id, ...d.data() })); paintAll(); }));
+  unsubs.push(onSnapshot(collection(live.ref, 'answers'), (qs) => { answers = qs.docs.map((d) => d.data()); paintAll(); }));
+  unsubs.push(onSnapshot(collection(live.ref, 'questions'), (qs) => {
+    const before = questions.length;
+    questions = qs.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ((a.at && a.at.toMillis()) || 0) - ((b.at && b.at.toMillis()) || 0));
+    if (questions.length > before && before) ding();
+    paintAll();
+  }));
+  publish(true);
+}
+
+function detach() {
+  unsubs.forEach((f) => f()); unsubs = [];
+  live = null; sess = null; members = []; answers = []; questions = [];
+  document.body.classList.remove('live');
+  ['#lvChip', '#lvMenu', '#lvAway', '#lvQ', '#lvToast'].forEach((s) => { const e = $(s); if (e) e.remove(); });
+  if (!$('#lvConnect')) { const cb = mk('<button id="lvConnect" class="ui">수업 연결</button>'); document.body.appendChild(cb); cb.addEventListener('click', connectClick); }
+  paintJoin();
+}
+
+function ding() { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 1320; g.gain.setValueAtTime(.08, a.currentTime); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + .4); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .45); } catch (e) {} }
+
+/* ---------- 리모컨 명령 ---------- */
+function runCmd(c) {
+  if (c.a === 'next') L.next();
+  else if (c.a === 'prev') L.prev();
+  else if (c.a === 'go') L.show(+c.i, 0);
+}
+
+/* ---------- 장면이 바뀔 때 ---------- */
+let prevScene = -1;
+function onScene(i, s) {
+  if (prevScene >= 0 && i > prevScene && L.scenes[prevScene].dataset.qcheck !== undefined) qNotice();
+  prevScene = i;
+  publish(false);
+  paintAll();
+}
+function publish(now) {
+  if (!live) return;
+  clearTimeout(pubT);
+  pubT = setTimeout(() => {
+    updateDoc(live.ref, { scene: L.cur, step: L.step, sceneTitle: L.title(L.cur), pushHere: L.scenes[L.cur].dataset.push || null }).catch(() => {});
+  }, now ? 0 : 200);
+}
+
+async function togglePush(id) {
+  if (!live) return;
+  const on = sess && sess.push && sess.push.id === id;
+  try { await updateDoc(live.ref, { push: on ? null : { id, seq: Date.now() } }); } catch (e) { alert(errMsg(e)); }
+}
+
+/* ================= 그리기 ================= */
+function paintAll() { if (!live) return; paintChip(); paintAway(); paintJoin(); L.scenes.forEach(paintScene); paintQ(); }
+
+function unseen() { return questions.filter((q) => !q.seen); }
+
+function paintChip() {
+  let c = $('#lvChip');
+  if (!c) {
+    c = mk('<div id="lvChip" class="ui"><span>코드 <b class="cd"></b></span><span class="mm"></span><button class="qn"></button><button class="mn" aria-label="메뉴">⋯</button></div>');
+    document.body.appendChild(c);
+    $('.qn', c).addEventListener('click', toggleQ);
+    $('.mn', c).addEventListener('click', toggleMenu);
+  }
+  $('.cd', c).textContent = live.code;
+  $('.mm', c).textContent = '· ' + members.length + '명';
+  const n = unseen().length, q = $('.qn', c);
+  q.textContent = '질문 ' + n; q.classList.toggle('zero', !n);
+}
+
+function toggleMenu() {
+  let m = $('#lvMenu'); if (m) { m.remove(); return; }
+  m = mk('<div id="lvMenu" class="ui"><div class="m">' + esc((auth.currentUser && auth.currentUser.email) || '') + '</div><button data-m="find">장면 찾기 (S)</button><button data-m="remote">휴대폰 리모컨 주소</button><button data-m="new">새 입장 코드 만들기</button><button data-m="end">수업 끝내기</button><button data-m="out">로그아웃</button></div>');
+  document.body.appendChild(m);
+  m.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-m]'); if (!b) return; m.remove();
+    const k = b.dataset.m;
+    if (k === 'find') openFind();
+    if (k === 'remote') alert('휴대폰에서 아래 주소를 열고 같은 구글 계정으로 로그인하세요.\n\n' + new URL('remote.html', location.href).href.split('?')[0]);
+    if (k === 'new' && confirm('지금 수업을 끝내고 새 입장 코드를 만들까요? 학생들은 새 코드로 다시 들어와야 해요.')) {
+      const u = auth.currentUser; await updateDoc(live.ref, { active: false }).catch(() => {});
+      const code = await createSession(u.uid, baseInfo()); attach(code);
+    }
+    if (k === 'end' && confirm('수업을 끝낼까요? 학생 화면에 「수업이 끝났어요」가 떠요.')) { await updateDoc(live.ref, { active: false, push: null }).catch(() => {}); }
+    if (k === 'out') { detach(); signOut(auth); }
+  });
+}
+
+function paintAway() {
+  const p = sess && sess.push;
+  const here = L.scenes[L.cur].dataset.push;
+  let a = $('#lvAway');
+  if (!p || p.id === here) { if (a) a.remove(); return; }
+  if (!a) {
+    a = mk('<div id="lvAway" class="ui"><span class="t"></span><button>회수</button></div>');
+    document.body.appendChild(a);
+    $('button', a).addEventListener('click', () => updateDoc(live.ref, { push: null }).catch(() => {}));
+  }
+  $('.t', a).textContent = '학생 화면: ' + ((ITEMS[p.id] && ITEMS[p.id].title) || p.id) + ' 진행 중';
+}
+
+function paintJoin() {
+  const sc = $('#sc-join'); if (!sc) return;
+  const url = studentUrl();
+  if (live) {
+    const full = url + '?c=' + live.code;
+    $('#joinCode', sc).textContent = live.code;
+    const img = $('#joinQr', sc);
+    const src = 'https://api.qrserver.com/v1/create-qr-code/?size=460x460&margin=0&data=' + encodeURIComponent(full);
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    img.style.visibility = 'visible';
+    $('#joinUrl', sc).textContent = url.replace(/^https?:\/\//, '');
+    $('#joinCount', sc).textContent = members.length;
+    $('#joinHint', sc).textContent = 'QR을 찍거나 주소에 들어가서 코드와 학번을 넣어요.';
+  } else {
+    $('#joinCode', sc).textContent = '----';
+    $('#joinQr', sc).style.visibility = 'hidden';
+    $('#joinUrl', sc).textContent = url.replace(/^https?:\/\//, '');
+    $('#joinCount', sc).textContent = 0;
+    $('#joinHint', sc).textContent = '선생님이 왼쪽 아래 「수업 연결」을 누르면 입장 코드가 나와요.';
+  }
+}
+
+/* ---------- 결과 집계 ---------- */
+function stats(id) {
+  const a = answers.filter((x) => x.pushId === id);
+  const ok = a.filter((x) => x.correct === true).length;
+  return { a, n: a.length, ok, pct: a.length ? Math.round(ok / a.length * 100) : 0 };
+}
+function bar(p) { return '<span class="bar"><i style="width:' + p + '%"></i></span>'; }
+function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+
+function paintScene(sc) {
+  const id = sc.dataset.push;
+  if (!id || !ITEMS[id] || !live) return;
+  const it = ITEMS[id], S = stats(id), pb = $('.pushbox', sc);
+  const on = sess && sess.push && sess.push.id === id;
+  if (pb) {
+    const b = $('.pb-send', pb); b.textContent = on ? '회수하기' : '학생에게 보내기'; b.classList.toggle('on', on);
+    $('.pb-res', pb).textContent = sc.classList.contains('lvshow') ? '결과 숨기기' : '결과 보기';
+    $('.st2', pb).textContent = (on || S.n) ? S.n + ' / ' + members.length + '명 제출' + (it.type === 'predict' ? '' : ' · 정답 ' + S.pct + '%') : '';
+  }
+  if (it.type === 'ox') {
+    const pre = id === 'ox-post' ? stats('ox-pre') : null;
+    $$('.lv[data-i]', sc).forEach((el) => {
+      const i = +el.dataset.i, st = it.statements[i];
+      const o = S.a.filter((x) => x.value && x.value[i] === true).length, xx = S.a.filter((x) => x.value && x.value[i] === false).length;
+      const right = st.a ? o : xx;
+      let h = '<div class="lvrow"><span>O <b>' + o + '</b></span><span>X <b>' + xx + '</b></span>' + bar(pct(right, S.n)) + '<span>정답 <b>' + pct(right, S.n) + '%</b></span>';
+      if (pre) { const pr = pre.a.filter((x) => x.value && x.value[i] === st.a).length; h += '<span>수업 전 <b>' + pct(pr, pre.n) + '%</b></span>'; }
+      el.innerHTML = h + '</div>';
+    });
+  } else if (it.type === 'predict') {
+    $$('.lv[data-k]', sc).forEach((el) => {
+      const k = el.dataset.k;
+      const m = S.a.filter((x) => x.value && (x.value[k] || []).includes('모양')).length;
+      const u = S.a.filter((x) => x.value && (x.value[k] || []).includes('운동')).length;
+      el.innerHTML = '<div class="lvrow" style="font-size:24px"><span>모양 <b>' + m + '</b></span><span>운동 <b>' + u + '</b></span></div>';
+    });
+  } else if (it.type === 'sim-arrow') {
+    $$('.lv[data-k="sum"]', sc).forEach((el) => {
+      el.innerHTML = '<div class="lvrow"><span>미션 「' + esc(it.target.text) + '」 성공 <b>' + S.ok + '</b> / ' + S.n + '명</span>' + bar(S.pct) + '</div>';
+    });
+  } else if (it.type === 'choice') {
+    $$('.lv[data-i]', sc).forEach((el) => {
+      const i = +el.dataset.i, c = S.a.filter((x) => x.value === i).length;
+      el.innerHTML = '<b>' + c + '명</b> (' + pct(c, S.n) + '%)';
+    });
+  } else if (it.type === 'numbers') {
+    $$('.lv[data-i]', sc).forEach((el) => {
+      const i = +el.dataset.i, f = it.fields[i];
+      const c = S.a.filter((x) => x.value && Number(x.value[i]) === f.a).length;
+      el.innerHTML = '<div class="lvrow"><span>' + esc(f.label) + ' 정답 <b>' + c + '</b> / ' + S.n + '명</span>' + bar(pct(c, S.n)) + '</div>';
+    });
+  }
+}
+
+/* ---------- 질문 ---------- */
+function closeQ() { const q = $('#lvQ'); if (q) q.remove(); }
+function toggleQ() { if ($('#lvQ')) { closeQ(); return; } const f = $('#lvFind'); if (f) f.remove(); const t = $('#lvToast'); if (t) t.remove(); document.body.appendChild(mk('<div id="lvQ" class="ui"></div>')); paintQ(); }
+function paintQ() {
+  const box = $('#lvQ'); if (!box) return;
+  const list = questions.slice().sort((a, b) => (a.seen - b.seen));
+  box.innerHTML = '<h3>학생 질문 <span style="font-size:14px;color:#a1a1a6">이름 없이 보여요</span><button aria-label="닫기">×</button></h3>' +
+    (list.length ? list.map((q) => {
+      const hits = bestScenes(q.text, 2);
+      return '<div class="lvq' + (q.seen ? ' seen' : '') + '"><div class="tx">' + esc(q.text) + '</div><div class="mt">' + (q.sceneTitle ? '보낸 때 · ' + esc(q.sceneTitle) : '') + '</div><div class="bt">' +
+        hits.map((h) => '<button data-go="' + h.i + '">→ ' + esc(L.title(h.i)) + '</button>').join('') +
+        (q.seen ? '' : '<button class="ok" data-ok="' + q.id + '">답했어요</button>') + '</div></div>';
+    }).join('') : '<p style="color:#a1a1a6">아직 들어온 질문이 없어요.</p>');
+  $('h3 button', box).onclick = closeQ;
+  box.onclick = (e) => {
+    const g = e.target.closest('button[data-go]'); if (g) { L.show(+g.dataset.go, 0); return; }
+    const o = e.target.closest('button[data-ok]'); if (o) updateDoc(doc(live.ref, 'questions', o.dataset.ok), { seen: true }).catch((er) => alert(errMsg(er)));
+  };
+}
+function qNotice() {
+  const n = unseen().length; if (!n) return;
+  let t = $('#lvToast'); if (t) t.remove();
+  t = mk('<div id="lvToast" class="ui"><span>질문이 ' + n + '개 들어와 있어요</span><button>열기 (Q)</button></div>');
+  document.body.appendChild(t);
+  $('button', t).addEventListener('click', () => { t.remove(); toggleQ(); });
+  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 8000);
+}
+
+/* ---------- 시작 (학생 복습판 ?s=1 에서는 실시간 기능을 쓰지 않음) ---------- */
+if (!STU) init();
