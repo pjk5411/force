@@ -333,7 +333,7 @@ const joinPh = (ps) => ps.map((p, i) => (i < ps.length - 1 ? p.replace(/함$/, '
 function compose(facts, memo, limit) {
   const S = [];   // { t, pri }
   const by = {}; facts.filter((f) => f.ax === 'std' && f.ph).forEach((f) => { const c = (f.std && f.std[0]) || '기타'; (by[c] = by[c] || []).push(f); });
-  Object.keys(by).sort().forEach((c) => { const L = by[c].sort((a, b) => b.pri - a.pri).slice(0, 3); S.push({ t: (STD_SHORT[c] ? STD_SHORT[c] + ' 학습에서 ' : '') + joinPh(L.map((f) => f.ph)), pri: 10 + Math.max(...L.map((f) => f.pri)) }); });
+  Object.keys(by).sort().forEach((c) => { const L = by[c].sort((a, b) => b.pri - a.pri).slice(0, 3); S.push({ t: (STD_SHORT[c] && !L.some((f) => /에서 /.test(f.ph)) ? STD_SHORT[c] + ' 학습에서 ' : '') + joinPh(L.map((f) => f.ph)), pri: 10 + Math.max(...L.map((f) => f.pri)) }); });
   const P = facts.filter((f) => f.ax === 'part'), nq = P.filter((f) => f.q).length, ns = P.filter((f) => f.scene).length;
   if (nq) S.push({ t: '수업 중 ' + (nq > 1 ? nq + '차례 ' : '') + '질문을 하며 궁금한 점을 적극적으로 확인함.', pri: 8 });
   if (ns) S.push({ t: '시뮬레이션을 직접 조작하며 탐구하는 활동에 ' + (ns > 1 ? ns + '차례 ' : '') + '참여함.', pri: 5 });
