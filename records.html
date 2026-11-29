@@ -47,6 +47,7 @@ select{font:inherit;border:1px solid var(--acc);border-radius:10px;padding:7px 1
 .adm input[type=date],.adm input[type=number]{font:inherit;border:1px solid #c7c7cc;border-radius:8px;padding:6px 8px}
 .warn{background:#fdecea;border:1px solid #f5b5ae;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.6}
 .ok2{color:var(--ok)}
+.std{font-size:12px;color:#5f6368;background:#eef1f5;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
 details summary{cursor:pointer;padding:4px 0}
 .fl{list-style:none;padding-left:4px}.fl label{cursor:pointer}.fl input{margin-right:6px;transform:scale(1.15)}.fl input:disabled+*{opacity:.6}
 @media (max-width:900px){.grid2{grid-template-columns:1fr}}
@@ -78,11 +79,11 @@ details summary{cursor:pointer;padding:4px 0}
 </div>
 </div>
 <script type="module">
-import { auth, db, collection, doc, getDocs, setDoc, deleteDoc, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129o';
+import { auth, db, collection, doc, getDocs, setDoc, deleteDoc, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129p';
 
 const $ = (s) => document.querySelector(s);
-const LESSONS = ['force-1', 'force-2', 'force-3', 'force-4', 'force-5', 'force-6', 'force-7'];
-const TOPIC = { 'force-1': '힘의 표현', 'force-2': '힘의 평형', 'force-3': '중력', 'force-4': '탄성력', 'force-5': '마찰력', 'force-6': '부력', 'force-7': '힘과 운동' };
+import { LESSON_IDS as LESSONS, topicOf, stdOf, STANDARDS, STD_SHORT, lessonOf } from './curriculum.js?v=20261129p';
+const TOPIC = new Proxy({}, { get: (o, k) => topicOf(k) });
 const LS = {};
 let uid = null, sessions = [], ALL = [], tab = 'stu';
 
@@ -143,7 +144,7 @@ async function cached(k, live, fetcher) {
 async function loadAll(force) {
   $('#bReload').disabled = true; FORCE = !!force;
   try {
-    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./' + l + '.items.js?v=20261129o'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
+    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./' + l + '.items.js?v=20261129p'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
     await loadTerms();
     const qs = await getDocs(query(collection(db, 'sessions'), where('owner', '==', uid)));
     ALL = qs.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
@@ -253,6 +254,7 @@ function factList(P) {
     else F.push({ id, html: esc(t) + ' : ' + esc(c), sent: sc ? (sc.ok === sc.total ? t + '을(를) 모두 맞힘.' : '') : x.correct === true ? t + '을(를) 맞힘.' : '', def: false });
   });
   P.q.forEach((q) => F.push({ id: 'q:' + q.sess + ':' + ms(q.at), html: '질문' + (q.sceneTitle ? ' (' + esc(q.sceneTitle.replace(/^\d+\s·\s/, '')) + ')' : '') + ' : 「' + esc(q.text) + '」', sent: '수업 중 「' + String(q.text).trim().replace(/[?？.!]+$/, '') + '」라는 질문을 함.', def: goodQ(q.text) }));
+  F.forEach((f) => { if (!f.std) { const it = f.id.split('|')[1]; f.std = f.id.startsWith('q:') ? [] : stdOf(P.l, it === 'oxdiff' ? 'ox-post' : it); } });
   return F;
 }
 const bytes = (t) => [...t].reduce((n, ch) => n + (ch === '\n' ? 2 : ch.charCodeAt(0) > 127 ? 3 : 1), 0);
@@ -286,10 +288,11 @@ async function showStu(sid) {
   const gr = ans.filter((x) => x.correct != null), ok = gr.filter((x) => x.correct === true).length, nA = PL.reduce((n, p) => n + p.A.length, 0);
   let h = '<div class="card"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 style="margin:0">' + esc(sid) + ' ' + esc(nameOf(sid)) + '</h2><span class="mute">' + clsName(clsOf(sid)) + '</span><span class="sp"></span><button class="noprint" id="pr">인쇄</button></div>' +
     '<div style="margin-top:8px"><span class="chip">수업 참여 <b>' + st.sess.size + '</b>회</span><span class="chip">제출한 활동 <b>' + nA + '</b>개</span>' + (gr.length ? '<span class="chip">채점 활동 정답 <b>' + Math.round(ok / gr.length * 100) + '%</b></span>' : '') + '<span class="chip">질문 <b>' + qs.length + '</b>개</span></div></div>';
+  h += stdCard(PL, FL);
   h += '<div class="grid2"><div class="card"><h3 style="margin-top:0">누적 기록 <span class="mute small">☑ 체크한 것만 초안에 들어가요</span></h3>' + PL.map((p, i) => {
     const F = FL[i];
     return '<details class="lsn"' + (i >= PL.length - 2 ? ' open' : '') + '><summary><b>' + nOf(p.l) + '차시 · ' + esc(TOPIC[p.l] || p.l) + '</b> <span class="mute small">' + p.dates.join(', ') + ' · 활동 ' + p.A.length + ' · 질문 ' + p.q.length + (p.a && p.b ? ' · 점검 ' + p.a.ok + '→' + p.b.ok : '') + '</span></summary><ul class="ev fl">' +
-      F.map((f) => '<li><label><input type="checkbox" data-f="' + esc(f.id) + '"' + (on(f) ? ' checked' : '') + (f.sent ? '' : ' disabled title="초안에 넣을 만한 내용이 아니에요"') + '> ' + f.html + '</label></li>').join('') + (F.length ? '' : '<li class="mute">제출한 활동이 없어요.</li>') + '</ul></details>';
+      F.map((f) => '<li><label><input type="checkbox" data-f="' + esc(f.id) + '"' + (on(f) ? ' checked' : '') + (f.sent ? '' : ' disabled title="초안에 넣을 만한 내용이 아니에요"') + '> ' + f.html + (f.std && f.std.length ? ' <span class="std">' + f.std.join(' ') + '</span>' : '') + '</label></li>').join('') + (F.length ? '' : '<li class="mute">제출한 활동이 없어요.</li>') + '</ul></details>';
   }).join('') + '</div>';
   h += '<div><div class="card"><h3 style="margin-top:0">근거 정리 초안</h3><p class="mute small" style="margin-top:-6px">체크한 기록을 정해진 문장 틀에 채운 글이에요. 그대로 쓰지 말고 선생님 관찰을 더해 고쳐 쓰세요.</p><textarea id="dft" rows="12"></textarea><div class="cnt" id="dcnt"></div>' +
     '<div style="display:flex;gap:8px;margin-top:8px;align-items:center" class="noprint"><button id="dCopy" class="pri">복사</button><button id="dRe">다시 만들기</button><span class="mute small" id="dHint"></span></div></div>' +
@@ -317,6 +320,20 @@ async function showStu(sid) {
   });
   $('#dCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#dft').value); $('#dCopy').textContent = '복사했어요'; setTimeout(() => ($('#dCopy').textContent = '복사'), 1500); } catch (e) { $('#dft').select(); } });
   fill(); window.scrollTo(0, 0);
+}
+
+/* 성취기준별 근거: 세특의 '성취기준에 따른 성취수준' 칸의 바탕 */
+function stdCard(PL, FL) {
+  const by = {};
+  PL.forEach((p, i) => {
+    p.A.forEach((x) => { stdOf(x.lesson, x.item).forEach((c) => { const b = (by[c] = by[c] || { n: 0, g: 0, ok: 0, fact: 0 }); b.n++; const sc = score(x); if (sc) { b.g += sc.total; b.ok += sc.ok; } else if (x.correct != null) { b.g++; if (x.correct === true) b.ok++; } }); });
+    FL[i].forEach((f) => (f.std || []).forEach((c) => { if (f.def) (by[c] = by[c] || { n: 0, g: 0, ok: 0, fact: 0 }).fact++; }));
+  });
+  const codes = Object.keys(by).sort();
+  if (!codes.length) return '';
+  return '<div class="card"><h3 style="margin-top:0">성취기준별 근거 <span class="mute small">세특의 「성취기준에 따른 성취수준」을 쓸 때 보세요</span></h3><table><tr><th>성취기준</th><th class="l">내용</th><th>활동</th><th>맞힌 문항</th><th>쓸 만한 근거</th></tr>' +
+    codes.map((c) => { const b = by[c]; return '<tr><td><b>[' + c + ']</b></td><td class="l small">' + esc(STANDARDS[c] || '') + '</td><td>' + b.n + '</td><td>' + (b.g ? b.ok + '/' + b.g + ' (' + Math.round(b.ok / b.g * 100) + '%)' : '<span class="mute">—</span>') + '</td><td>' + (b.fact || '<span class="mute">0</span>') + '</td></tr>'; }).join('') +
+    '</table><p class="mute small">성취수준(A~E)은 정답률만으로 정하지 말고, 수행평가와 선생님 관찰을 함께 보고 판단하세요.</p></div>';
 }
 
 /* ---------- 학급별 ---------- */

@@ -1,0 +1,47 @@
+// 교육과정 틀: 학년 · 단원 · 차시 · 성취기준 (2022 개정 과학과 교육과정, 교육부 고시 제2022-33호 [별책 9])
+// 새 단원을 만들면 여기에 단원과 차시를 더하면 수업 기록 · 세특 초안이 자동으로 따라와요.
+// 교과서 쪽수는 출판사가 정해지면 lessons[].pages 에 넣어요.
+
+export const STANDARDS = {
+  '9과05-01': '물체에 작용하는 힘을 화살표를 이용하여 나타내고, 힘의 평형을 이루는 조건을 설명할 수 있다.',
+  '9과05-02': '중력, 탄성력, 마찰력, 부력을 이해하고, 각 힘의 특징을 크기와 방향으로 설명할 수 있다.',
+  '9과05-03': '알짜힘이 0이 아닐 때 물체의 운동 상태가 변함을 알고, 그 예를 조사하여 분류할 수 있다.',
+  '9과05-04': '다양한 사례에서 작용하는 힘과 힘의 평형 관계를 설명하고, 일상생활에서 힘의 특징을 이용한 기구나 장치를 설계할 수 있다.',
+};
+// 세특 문장에 쓰는 짧은 이름
+export const STD_SHORT = {
+  '9과05-01': '힘의 표현과 평형',
+  '9과05-02': '여러 가지 힘의 특징',
+  '9과05-03': '알짜힘과 운동 상태 변화',
+  '9과05-04': '힘의 평형 관계와 장치 설계',
+};
+
+export const UNITS = [
+  {
+    id: 'force', grade: 1, course: '과학1', no: 5, title: '힘의 작용', area: '운동과 에너지',
+    standards: ['9과05-01', '9과05-02', '9과05-03', '9과05-04'],
+    lessons: [
+      { id: 'force-1', n: 1, title: '힘의 표현', std: ['9과05-01'] },
+      { id: 'force-2', n: 2, title: '힘의 평형', std: ['9과05-01'] },
+      { id: 'force-3', n: 3, title: '중력', std: ['9과05-02'] },
+      { id: 'force-4', n: 4, title: '탄성력', std: ['9과05-02'] },
+      { id: 'force-5', n: 5, title: '마찰력', std: ['9과05-02'] },
+      { id: 'force-6', n: 6, title: '부력', std: ['9과05-02'] },
+      { id: 'force-7', n: 7, title: '힘과 운동 · 단원 정리', std: ['9과05-03', '9과05-04'] },
+    ],
+  },
+];
+
+// 활동마다 따로 정할 때 (없으면 차시의 성취기준을 따라요)
+const ITEM_STD = {
+  'force-7|sim-motion': ['9과05-03'],
+  'force-7|predict-why': ['9과05-03'],
+};
+
+export const LESSONS = {};
+UNITS.forEach((u) => u.lessons.forEach((l) => { LESSONS[l.id] = { ...l, unit: u }; }));
+export const LESSON_IDS = Object.keys(LESSONS);
+
+export function lessonOf(id) { return LESSONS[id] || null; }
+export function topicOf(id) { const l = LESSONS[id]; return l ? l.title : ''; }
+export function stdOf(lesson, item) { return ITEM_STD[lesson + '|' + item] || (LESSONS[lesson] ? LESSONS[lesson].std : []); }

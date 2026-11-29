@@ -44,5 +44,15 @@ a.c .p{color:#a1a1a6;font-size:15px;margin-top:8px}
   </div>
   <p class="note">수업 화면에서 「수업 연결」을 누르면 입장 코드가 생겨요. 같은 시간에 다른 차시로 넘어가도 입장 코드는 그대로라 학생들은 다시 들어올 필요가 없어요.</p>
 </div>
+<script type="module">
+// 차시마다 성취기준 표시 (curriculum.js 와 자동으로 맞춰짐)
+import { LESSONS } from './curriculum.js?v=20261129p';
+document.querySelectorAll('a.c[href^="lesson"]').forEach((a) => {
+  const n = (a.getAttribute('href').match(/lesson(\d+)/) || [])[1], l = LESSONS['force-' + n];
+  if (!l) return;
+  const d = document.createElement('div'); d.className = 'p'; d.style.marginTop = '6px'; d.style.color = '#1a73e8';
+  d.textContent = l.std.map((c) => '[' + c + ']').join(' '); a.appendChild(d);
+});
+</script>
 </body>
 </html>
