@@ -7,10 +7,10 @@
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
-} from './live-common.js?v=20261129g';
+} from './live-common.js?v=20261129h';
 // 이 수업 화면의 차시 (예: <meta name="lesson" content="force-2">) → 그 차시 문항 파일을 불러옴
 const LESSON_META = (document.querySelector('meta[name="lesson"]') || {}).content || 'force-1';
-const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261129g');
+const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261129h');
 
 const L = window.LESSON;
 const STU = new URLSearchParams(location.search).get('s') === '1';
@@ -400,12 +400,22 @@ function stats(id) {
   const ok = a.filter((x) => x.correct === true).length;
   return { a, n: a.length, ok, pct: a.length ? Math.round(ok / a.length * 100) : 0 };
 }
+// 기회 수가 있는 장면(자 잡기)은 보낼 때마다 새 판: 이번 판 기록만 센다
+const lastRound = {};
+function roundStats(id) {
+  if (sess && sess.push && sess.push.id === id) lastRound[id] = sess.push.seq;
+  let r = lastRound[id];
+  const all = answers.filter((x) => x.pushId === id);
+  if (r == null) r = all.reduce((m, x) => Math.max(m, (x.value && x.value.round) || 0), 0) || null;
+  const a = all.filter((x) => x.value && x.value.round === r);
+  return { a, n: a.length, ok: 0, pct: 0 };
+}
 function bar(p) { return '<span class="bar"><i style="width:' + p + '%"></i></span>'; }
 function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
 
 function paintScene(sc) {
   if (sc.dataset.try && live) {
-    const id = tryId(L.scenes.indexOf(sc)), S = stats(id), pb = $('.pushbox', sc), on = sess && sess.push && sess.push.id === id;
+    const id = tryId(L.scenes.indexOf(sc)), S = sc.dataset.tries ? roundStats(id) : stats(id), pb = $('.pushbox', sc), on = sess && sess.push && sess.push.id === id;
     const lim = on && sess.push.tries ? ' · 기회 ' + sess.push.tries + '번' : '';
     if (pb) { const b = $('.pb-send', pb); b.textContent = on ? '회수하기' : '학생에게 보내기'; b.classList.toggle('on', on); $('.st2', pb).textContent = (on || S.n) ? S.n + ' / ' + members.length + (sc.dataset.tries ? '명 참여' : '명 해 봤어요') + lim : ''; }
     const bd = $('.lvb[data-k="board"]', sc);
