@@ -130,9 +130,9 @@ input[type=range]::-moz-range-thumb{width:38px;height:38px;border-radius:50%;bac
 <div id="toast"></div>
 
 <script type="module">
-import { auth, db, doc, getDoc, setDoc, onSnapshot, collection, addDoc, serverTimestamp, onAuthStateChanged, signInAnonymously, esc, errMsg } from './live-common.js?v=20261129m';
-import { SIMS } from './student-sims.js?v=20261129m';
-const V = '20261129m';
+import { auth, db, doc, getDoc, setDoc, onSnapshot, collection, addDoc, serverTimestamp, onAuthStateChanged, signInAnonymously, esc, errMsg } from './live-common.js?v=20261129n';
+import { SIMS } from './student-sims.js?v=20261129n';
+const V = '20261129n';
 let ITEMS = {}, grade = () => null, loadedLesson = null;
 // 수업마다 다른 문항 파일을 불러옴 (예: force-2 → force-2.items.js)
 async function loadLesson(id) {
@@ -349,7 +349,7 @@ $('#qSend').addEventListener('click', async () => {
   if (!t) { $('#eQ').textContent = '질문을 적어 주세요.'; return; }
   $('#qSend').disabled = true;
   try {
-    await addDoc(collection(db, 'sessions', code, 'questions'), { uid: me.uid, sid, text: t.slice(0, 300), sceneTitle: (session && session.sceneTitle) || '', scene: (session && session.scene) || 0, seen: false, at: serverTimestamp() });
+    await addDoc(collection(db, 'sessions', code, 'questions'), { uid: me.uid, sid, text: t.slice(0, 300), sceneTitle: (session && session.sceneTitle) || '', lesson: (session && session.lesson) || '', scene: (session && session.scene) || 0, seen: false, at: serverTimestamp() });
     $('#qText').value = ''; $('#sheet').classList.add('hide'); toast('질문을 보냈어요. 선생님이 알맞은 때에 답해 줄 거예요.');
   } catch (e) { $('#eQ').textContent = errMsg(e); } finally { $('#qSend').disabled = false; }
 });
