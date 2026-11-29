@@ -67,9 +67,11 @@ details summary::-webkit-details-marker{display:none}
     <h1>진행 중인 수업이 없어요</h1>
     <p class="mute" style="margin-top:6px">TV 수업 화면에서 「수업 연결」을 먼저 눌러 주세요. 연결되면 여기가 자동으로 바뀌어요.</p>
     <p class="mute small" style="margin-top:10px" id="nMe"></p>
+    <a class="btn" href="grade.html" style="display:block;text-align:center;margin-top:14px;text-decoration:none">수행평가 · 실험 채점하기</a>
   </section>
 
   <section id="vMain" class="hide">
+    <a href="grade.html" style="display:block;text-align:right;font-size:14px;color:#0066cc;margin:0 4px 8px">수행평가 · 실험 채점 →</a>
     <div class="card">
       <div class="top"><span class="mute small">입장 코드</span><span class="code" id="mCode"></span><span class="sp"></span><span class="pill" id="mCount"></span></div>
       <div class="mute small" style="margin-top:8px" id="mPos"></div>
@@ -109,8 +111,8 @@ details summary::-webkit-details-marker{display:none}
 </div>
 
 <script type="module">
-import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129q';
-const V = '20261129q';
+import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129r';
+const V = '20261129r';
 let ITEMS = {}, grade = () => null, score = () => null, loadedLesson = null;
 async function loadLesson(id) {
   if (!id || id === loadedLesson || !/^[a-z0-9-]+$/.test(id)) return;

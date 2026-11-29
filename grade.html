@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>수행평가 채점</title>
+<style>
+:root{--acc:#0066cc;--ok:#1e8e3e;--no:#d93025;--mute:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:#1d1d1f;font-size:16px}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:10px 12px}
+header .r{display:flex;gap:8px;align-items:center}
+h1{font-size:18px;margin:0}
+.sp{flex:1}
+select,button,input,textarea{font:inherit;color:inherit}
+select{border:1px solid #c7c7cc;border-radius:10px;padding:8px;background:#fff;width:100%}
+button{border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:10px;padding:8px 12px;cursor:pointer}
+button.pri,button.sel{background:var(--acc);color:#fff}
+.mute{color:var(--mute)}.small{font-size:13px}
+.sel2{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:8px}
+.info{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.5}
+.pal{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+.pal button{flex:0 0 auto;min-width:56px;font-weight:700;padding:10px 12px}
+.pal button.ab{border-color:#8e8e93;color:#3a3a3c}.pal button.ab.sel{background:#3a3a3c;color:#fff}
+.pal button.del{border-color:var(--no);color:var(--no)}.pal button.del.sel{background:var(--no);color:#fff}
+main{padding:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.t{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;min-height:74px;cursor:pointer;user-select:none}
+.t .n{font-weight:700}.t .nm{font-size:13px;color:var(--mute)}
+.t .s{margin-top:4px;font-weight:800;font-size:18px;color:var(--acc)}
+.t.done{border-color:var(--acc);background:#f2f7ff}
+.t.abs{border-color:#8e8e93;background:#f2f2f4}.t.abs .s{color:#6e6e73;font-size:14px}
+.t .tg{font-size:11px;color:var(--ok)}
+.flash{animation:fl .35s}
+@keyframes fl{from{transform:scale(.92)}to{transform:none}}
+.gcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+.gcard .gh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.gcard .gh button{flex:1;font-weight:700}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);padding:16px;z-index:20;max-height:80vh;overflow:auto}
+.sheet .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sheet .chips button{padding:6px 10px;font-size:14px}
+textarea{width:100%;border:1px solid #c7c7cc;border-radius:10px;padding:8px;min-height:70px}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:30}
+.empty{background:#fff;border-radius:14px;padding:18px;text-align:center;color:var(--mute);line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <div class="r"><h1>수행평가 채점</h1><span class="mute small" id="term"></span><span class="sp"></span><button id="bLogin" class="pri hide">구글 로그인</button><a href="records.html" class="small" style="color:var(--acc)">수업 기록</a></div>
+  <div class="sel2"><select id="sCls"></select><select id="sItem"></select></div>
+  <div class="info" id="info"></div>
+  <div class="pal" id="pal"></div>
+</header>
+<main id="main"><div class="empty">선생님 구글 계정으로 로그인하세요.</div></main>
+<div id="sheet" class="sheet hide"></div>
+<script type="module">
+import { auth, db, doc, getDoc, getDocs, setDoc, collection, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129r';
+
+const $ = (s) => document.querySelector(s);
+let uid = null, TERM = null, ITEMS = [], CLS = null, ITEM = null, SC = {}, GROUPS = null, mode = null, grouping = false;
+const codeOf = (r) => r.g + String(r.c).padStart(2, '0') + String(r.n).padStart(2, '0');
+const toast = (t) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1400); };
+const best = (o) => { const s = ((o && o.tries) || []).map((x) => x.s); return s.length ? Math.max(...s) : null; };
+
+$('#bLogin').onclick = () => teacherLogin().catch((e) => alert(errMsg(e)));
+onAuthStateChanged(auth, async (u) => {
+  if (!isTeacherUser(u)) { $('#bLogin').classList.remove('hide'); return; }
+  $('#bLogin').classList.add('hide'); uid = u.uid;
+  try { await loadTerm(); } catch (e) { $('#main').innerHTML = '<div class="empty">' + esc(errMsg(e)) + '</div>'; }
+});
+
+async function loadTerm() {
+  const qs = await getDocs(collection(db, 'teachers', uid, 'terms'));
+  const T = qs.docs.map((d) => ({ id: d.id, ...d.data() })), want = localStorage.getItem('sc.term'), now = Date.now();
+  TERM = T.find((x) => x.id === want) || T.find((x) => now >= Date.parse(x.start) && now < Date.parse(x.end) + 864e5) || T[0];
+  if (!TERM) { $('#main').innerHTML = '<div class="empty">학기가 없어요. 수업 기록 → 관리에서 학기와 명렬표, 평가 계획을 먼저 만들어 주세요.</div>'; return; }
+  $('#term').textContent = TERM.name;
+  const cls = [...new Set((TERM.roster || []).map((r) => r.g + '-' + r.c))].sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
+  if (!cls.length) { $('#main').innerHTML = '<div class="empty">명렬표가 없어요. 수업 기록 → 관리에서 명렬표를 올려 주세요.</div>'; return; }
+  $('#sCls').innerHTML = cls.map((c) => '<option value="' + c + '">' + c.replace('-', '학년 ') + '반</option>').join('');
+  $('#sCls').value = localStorage.getItem('sc.gcls') && cls.includes(localStorage.getItem('sc.gcls')) ? localStorage.getItem('sc.gcls') : cls[0];
+  onCls();
+}
+function itemsFor(g) {
+  const out = []; ((TERM.plan && TERM.plan.areas) || []).filter((a) => +a.grade === +g).forEach((a) => (a.items || []).forEach((it) => out.push({ ...it, area: a.name, max: Math.max(...it.levels.map((l) => l.s)) })));
+  return out;
+}
+$('#sCls').onchange = () => { localStorage.setItem('sc.gcls', $('#sCls').value); onCls(); };
+$('#sItem').onchange = () => { localStorage.setItem('sc.gitem', $('#sItem').value); onItem(); };
+async function onCls() {
+  CLS = $('#sCls').value; const g = +CLS.split('-')[0];
+  ITEMS = itemsFor(g);
+  if (!ITEMS.length) { $('#sItem').innerHTML = ''; $('#info').textContent = ''; $('#pal').innerHTML = ''; $('#main').innerHTML = '<div class="empty">' + g + '학년 평가 계획이 없어요.<br>수업 기록 → 관리 → 평가 계획에서 영역과 요소를 만들어 주세요.</div>'; return; }
+  $('#sItem').innerHTML = ITEMS.map((it) => '<option value="' + it.id + '">' + esc(it.area + ' · ' + it.name + ' (' + it.max + '점, ' + (it.unit === 'g' ? '모둠' : '개인') + ')') + '</option>').join('');
+  const w = localStorage.getItem('sc.gitem'); if (w && ITEMS.find((x) => x.id === w)) $('#sItem').value = w;
+  const gd = await getDoc(doc(db, 'teachers', uid, 'groups', TERM.id + '__' + CLS));
+  GROUPS = gd.exists() ? gd.data() : { map: {} };
+  onItem();
+}
+const students = () => (TERM.roster || []).filter((r) => r.g + '-' + r.c === CLS).sort((a, b) => a.n - b.n);
+const scoreRef = () => doc(db, 'teachers', uid, 'scores', TERM.id + '__' + CLS + '__' + ITEM.id);
+async function onItem() {
+  ITEM = ITEMS.find((x) => x.id === $('#sItem').value) || ITEMS[0]; mode = null; grouping = false;
+  const d = await getDoc(scoreRef()); SC = (d.exists() && d.data().data) || {};
+  $('#info').innerHTML = ITEM.levels.map((l) => '<b>' + l.s + '</b> ' + esc(l.d)).join(' · ') + (ITEM.unit === 'g' ? ' · <b>모둠 채점</b>: 모둠 단추로 모둠원 모두에게, 학생 칸으로 한 명만' : '');
+  palette(); render();
+}
+function palette() {
+  $('#pal').innerHTML = ITEM.levels.map((l) => '<button data-m="' + l.s + '" title="' + esc(l.d) + '">' + l.s + '</button>').join('') + '<button class="ab" data-m="abs">결시</button><button class="del" data-m="del">취소</button><button data-m="info">상세</button>';
+  $('#pal').querySelectorAll('[data-m]').forEach((b) => b.classList.toggle('sel', b.dataset.m === String(mode)));
+}
+$('#pal').onclick = (e) => { const b = e.target.closest('[data-m]'); if (!b) return; mode = mode === b.dataset.m ? null : b.dataset.m; palette(); if (mode && mode !== 'info') { const l = ITEM.levels.find((x) => String(x.s) === mode); toast(mode === 'abs' ? '결시로 표시할 학생을 누르세요' : mode === 'del' ? '마지막 점수를 지울 학생을 누르세요' : mode + '점 · ' + (l ? l.d : '')); } };
+
+function tile(r) {
+  const k = codeOf(r), o = SC[k] || {}, b = best(o);
+  return '<div class="t' + (o.absent ? ' abs' : b != null ? ' done' : '') + '" data-sid="' + k + '"><div class="n">' + r.n + '</div><div class="nm">' + esc(r.name) + '</div><div class="s">' + (o.absent ? '결시' : b != null ? b + ((o.tries || []).length > 1 ? '<span class="small mute"> ×' + o.tries.length + '</span>' : '') : '') + '</div>' + ((o.tags || []).length || o.memo ? '<div class="tg">● ' + esc([...(o.tags || []), o.memo ? '메모' : ''].filter(Boolean).join(', ')) + '</div>' : '') + '</div>';
+}
+function render() {
+  const S = students();
+  if (grouping) return renderGrouping(S);
+  const done = S.filter((r) => { const o = SC[codeOf(r)]; return o && (o.absent || best(o) != null); }).length;
+  let h = '<div class="mute small" style="margin-bottom:8px">' + done + ' / ' + S.length + '명 채점' + (mode ? '' : ' · 위에서 점수를 먼저 고르고 학생을 누르세요') + '</div>';
+  if (ITEM.unit === 'g') {
+    const gm = GROUPS.map || {}, nums = [...new Set(S.map((r) => gm[codeOf(r)]).filter(Boolean))].sort((a, b) => a - b);
+    h += '<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button id="bGrp">모둠 편성</button></div>';
+    if (!nums.length) h += '<div class="empty">아직 모둠이 없어요. 「모둠 편성」을 눌러 학생마다 모둠 번호를 정해 주세요.</div>';
+    nums.forEach((n) => { const M = S.filter((r) => gm[codeOf(r)] === n); h += '<div class="gcard"><div class="gh"><button data-g="' + n + '">' + n + '모둠 전체에 주기</button></div><div class="grid">' + M.map(tile).join('') + '</div></div>'; });
+    const none = S.filter((r) => !gm[codeOf(r)]);
+    if (none.length && nums.length) h += '<div class="gcard"><div class="gh"><b>모둠 없음</b></div><div class="grid">' + none.map(tile).join('') + '</div></div>';
+  } else h += '<div class="grid">' + S.map(tile).join('') + '</div>';
+  $('#main').innerHTML = h;
+  const bg = $('#bGrp'); if (bg) bg.onclick = () => { grouping = true; render(); };
+}
+$('#main').onclick = async (e) => {
+  if (grouping) return;
+  const g = e.target.closest('[data-g]');
+  if (g) { if (!mode || mode === 'info') { toast('위에서 점수를 먼저 골라 주세요'); return; } const M = students().filter((r) => (GROUPS.map || {})[codeOf(r)] === +g.dataset.g); await apply(M.map(codeOf), +g.dataset.g); return; }
+  const t = e.target.closest('.t[data-sid]'); if (!t) return;
+  if (!mode || mode === 'info') { detail(t.dataset.sid); return; }
+  await apply([t.dataset.sid]);
+};
+async function apply(sids, grp) {
+  const patch = {};
+  sids.forEach((k) => {
+    const o = JSON.parse(JSON.stringify(SC[k] || {})); o.tries = o.tries || [];
+    if (mode === 'abs') { o.absent = true; }
+    else if (mode === 'del') { o.tries.pop(); if (!o.tries.length) delete o.absent; }
+    else {
+      const last = o.tries[o.tries.length - 1], today = new Date().toDateString();
+      // 모둠 점수를 준 날 같은 학생에게 개인 점수를 다시 주면 '개인 조정'으로 보고 모둠 점수를 바꿈
+      if (!grp && last && last.grp && new Date(last.at).toDateString() === today) o.tries[o.tries.length - 1] = { s: +mode, at: Date.now(), adj: last.grp };
+      else o.tries.push({ s: +mode, at: Date.now(), ...(grp ? { grp } : {}) });
+      o.absent = false;
+    }
+    SC[k] = o; patch[k] = o;
+  });
+  render(); sids.forEach((k) => { const el = document.querySelector('.t[data-sid="' + k + '"]'); if (el) el.classList.add('flash'); });
+  try { await setDoc(scoreRef(), { term: TERM.id, cls: CLS, item: ITEM.id, data: patch }, { merge: true }); } catch (e) { alert('저장하지 못했어요: ' + errMsg(e)); }
+}
+function detail(k) {
+  const r = students().find((x) => codeOf(x) === k), o = JSON.parse(JSON.stringify(SC[k] || {})); o.tags = o.tags || [];
+  const tags = TERM.tags || [];
+  const lv = (s) => (ITEM.levels.find((l) => l.s === s) || {}).d || '';
+  $('#sheet').innerHTML = '<div style="display:flex;align-items:center;gap:8px"><b style="font-size:18px">' + r.n + '번 ' + esc(r.name) + '</b><span class="sp"></span><button id="dClose">닫기</button></div>' +
+    '<div class="small mute" style="margin-top:6px">' + esc(ITEM.area + ' · ' + ITEM.name) + '</div>' +
+    '<div style="margin-top:10px">' + ((o.tries || []).length ? o.tries.map((x) => '<div class="small">' + new Date(x.at).toLocaleDateString('ko-KR') + ' · <b>' + x.s + '점</b> ' + esc(lv(x.s)) + (x.grp ? ' (모둠)' : x.adj ? ' (모둠 점수를 개인 조정)' : '') + '</div>').join('') : '<span class="small mute">아직 점수가 없어요.</span>') + (o.absent ? '<div class="small" style="color:#6e6e73">결시</div>' : '') + '</div>' +
+    (tags.length ? '<div style="margin-top:12px;font-weight:700">관찰 태그</div><div class="chips">' + tags.map((t) => '<button data-t="' + esc(t) + '" class="' + (o.tags.includes(t) ? 'sel' : '') + '">' + esc(t) + '</button>').join('') + '</div>' : '<div class="small mute" style="margin-top:12px">관찰 태그는 수업 기록 → 관리 → 평가 계획에서 만들 수 있어요.</div>') +
+    '<div style="margin-top:12px;font-weight:700">메모</div><textarea id="dMemo" maxlength="300" placeholder="예) 측정값이 모둠마다 다르자 다시 재 보자고 제안함.">' + esc(o.memo || '') + '</textarea>' +
+    '<div style="display:flex;gap:8px;margin-top:10px"><button id="dAbs">' + (o.absent ? '결시 해제' : '결시로 표시') + '</button><span class="sp"></span><button class="pri" id="dSave">저장</button></div>';
+  $('#sheet').classList.remove('hide');
+  $('#sheet').querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { const t = b.dataset.t; o.tags = o.tags.includes(t) ? o.tags.filter((x) => x !== t) : [...o.tags, t]; b.classList.toggle('sel'); }; });
+  $('#dClose').onclick = () => $('#sheet').classList.add('hide');
+  $('#dAbs').onclick = () => { o.absent = !o.absent; $('#dAbs').textContent = o.absent ? '결시 해제' : '결시로 표시'; };
+  $('#dSave').onclick = async () => {
+    o.memo = $('#dMemo').value.trim(); SC[k] = o;
+    try { await setDoc(scoreRef(), { term: TERM.id, cls: CLS, item: ITEM.id, data: { [k]: o } }, { merge: true }); $('#sheet').classList.add('hide'); render(); toast('저장했어요'); } catch (e) { alert(errMsg(e)); }
+  };
+}
+
+/* 모둠 편성: 학생을 누를 때마다 모둠 번호가 1 → 2 → … → 8 → 없음 */
+function renderGrouping(S) {
+  const gm = GROUPS.map || (GROUPS.map = {});
+  $('#main').innerHTML = '<div class="empty" style="text-align:left;margin-bottom:10px">학생을 누를 때마다 모둠 번호가 1 → 2 → … → 8 → 없음으로 바뀌어요. 다 정했으면 저장하세요. 이 반의 모든 모둠 평가에 같이 쓰여요.</div>' +
+    '<div class="grid">' + S.map((r) => { const k = codeOf(r), n = gm[k]; return '<div class="t' + (n ? ' done' : '') + '" data-k="' + k + '"><div class="n">' + r.n + '</div><div class="nm">' + esc(r.name) + '</div><div class="s">' + (n ? n + '모둠' : '') + '</div></div>'; }).join('') + '</div>' +
+    '<div style="display:flex;gap:8px;margin-top:12px"><button id="gCancel">취소</button><span class="sp"></span><button class="pri" id="gSave">모둠 저장</button></div>';
+  $('#main').querySelectorAll('[data-k]').forEach((el) => { el.onclick = () => { const k = el.dataset.k; gm[k] = ((gm[k] || 0) + 1) % 9 || undefined; if (!gm[k]) delete gm[k]; renderGrouping(S); }; });
+  $('#gCancel').onclick = async () => { grouping = false; const gd = await getDoc(doc(db, 'teachers', uid, 'groups', TERM.id + '__' + CLS)); GROUPS = gd.exists() ? gd.data() : { map: {} }; render(); };
+  $('#gSave').onclick = async () => {
+    try { await setDoc(doc(db, 'teachers', uid, 'groups', TERM.id + '__' + CLS), { map: gm, at: Date.now() }); grouping = false; render(); toast('모둠을 저장했어요'); } catch (e) { alert(errMsg(e)); }
+  };
+}
+</script>
+</body>
+</html>
