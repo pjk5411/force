@@ -4,7 +4,7 @@
 원본의 사진(base64)·시뮬레이션·엔진은 그대로 쓰고, 학생에게 보낼 활동(data-push)과 결과 칸(.lv)을 더한다."""
 import json, re, sys
 
-SRC, OUTDIR, V = sys.argv[1], sys.argv[2], sys.argv[3]
+SRC, OUTDIR, V = (sys.argv[1:4] + ['', '', ''])[:3] if __name__ == '__main__' else (__import__('os').environ['FORCE_SRC'], '', '')
 s = open(SRC, encoding='utf-8').read()
 COPY = '<div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
 ESC = lambda t: t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
@@ -466,21 +466,24 @@ def items_js(L):
     out.append('export const score = makeScore(ITEMS);')
     return '\n'.join(out) + '\n'
 
-for L in LESSONS:
-    I = L['items']
-    scenes = [cover(L), join(), ox(L, False), goal(L)] + L['body'](I) + [write(L), ox(L, True), end(L)]
-    # 원본 장면 번호(data-sec)는 그대로 두고, 오른쪽 위 표시에는 이 차시 이름만
-    eng = engine.replace("var SECT={1:'힘의 표현',2:'힘의 평형',3:'중력',4:'탄성력',5:'마찰력',6:'부력',7:'힘과 운동'};",
-                         "var SECT={%d:'%s'};" % (L['n'], L['sect']))
-    assert "var SECT={%d:" % L['n'] in eng
-    title = '힘의 작용 %d차시 · %s' % (L['n'], L['name'])
-    h = head.replace('<title>힘의 작용 · 여러 가지 힘</title>', '<title>%s</title>\n<meta name="lesson" content="force-%d">' % (title, L['n']))
-    assert 'name="lesson"' in h
-    html = (h + '</style>\n</head>\n' + pre_stage + '\n\n' + '\n\n'.join(scenes) + '\n\n' + chrome + eng + safe_blocks + start +
-            '\n<script type="module" src="live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
-    pushes = re.findall(r'data-push="([^"]+)"', html)
-    missing = [p for p in pushes if p not in I and p not in ('ox-pre', 'ox-post')]
-    assert not missing, (L['n'], missing)
-    open('%s/lesson%d.html' % (OUTDIR, L['n']), 'w', encoding='utf-8').write(html)
-    open('%s/force-%d.items.js' % (OUTDIR, L['n']), 'w', encoding='utf-8').write(items_js(L))
-    print('%d차시 %s: 장면 %d개, 학생 활동 %s, %dKB' % (L['n'], L['name'], len(scenes), ', '.join(pushes), len(html) // 1024))
+if __name__ == '__main__':
+    for L in LESSONS:
+        I = L['items']
+        scenes = [cover(L), join(), ox(L, False), goal(L)] + L['body'](I) + [write(L), ox(L, True), end(L)]
+        # 원본 장면 번호(data-sec)는 그대로 두고, 오른쪽 위 표시에는 이 차시 이름만
+        eng = engine.replace("var SECT={1:'힘의 표현',2:'힘의 평형',3:'중력',4:'탄성력',5:'마찰력',6:'부력',7:'힘과 운동'};",
+                             "var SECT={%d:'%s'};" % (L['n'], L['sect']))
+        assert "var SECT={%d:" % L['n'] in eng
+        title = '힘의 작용 %d차시 · %s' % (L['n'], L['name'])
+        h = head.replace('<title>힘의 작용 · 여러 가지 힘</title>', '<title>%s</title>\n<meta name="lesson" content="force-%d">' % (title, L['n']))
+        assert 'name="lesson"' in h
+        html = (h + '</style>\n</head>\n' + pre_stage + '\n\n' + '\n\n'.join(scenes) + '\n\n' + chrome + eng + safe_blocks + start +
+                '\n<script type="module" src="live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
+        import solo_patch
+        html = solo_patch.apply(html)
+        pushes = re.findall(r'data-push="([^"]+)"', html)
+        missing = [p for p in pushes if p not in I and p not in ('ox-pre', 'ox-post')]
+        assert not missing, (L['n'], missing)
+        open('%s/lesson%d.html' % (OUTDIR, L['n']), 'w', encoding='utf-8').write(html)
+        open('%s/force-%d.items.js' % (OUTDIR, L['n']), 'w', encoding='utf-8').write(items_js(L))
+        print('%d차시 %s: 장면 %d개, 학생 활동 %s, %dKB' % (L['n'], L['name'], len(scenes), ', '.join(pushes), len(html) // 1024))

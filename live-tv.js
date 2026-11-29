@@ -7,13 +7,19 @@
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
-} from './live-common.js?v=20261129d';
+} from './live-common.js?v=20261129e';
 // 이 수업 화면의 차시 (예: <meta name="lesson" content="force-2">) → 그 차시 문항 파일을 불러옴
 const LESSON_META = (document.querySelector('meta[name="lesson"]') || {}).content || 'force-1';
-const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261129d');
+const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261129e');
 
 const L = window.LESSON;
 const STU = new URLSearchParams(location.search).get('s') === '1';
+const SOLO = new URLSearchParams(location.search).get('solo') === '1';
+// 학생이 직접 조작할 수 있는 장면 (슬라이더 · 단추 · 눌러서 확인하기 카드 · 눌러서 움직이는 그림)
+const TRY_SEL = 'input[type=range], button:not(.ansbtn), .rvc, svg [data-p], svg [data-i], [data-mv], [data-pick]';
+const tryId = (i) => 'scene-' + i;
+const pushIdOf = (i) => L.scenes[i].dataset.push || (L.scenes[i].dataset.try ? tryId(i) : null);
+const titleOfPush = (id) => (ITEMS[id] && ITEMS[id].title) || (id && id.startsWith('scene-') ? '직접 해 보기 · ' + L.title(+id.slice(6)) : id);
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
@@ -75,6 +81,10 @@ body.live .pushbox{display:flex}
 .pushbox button.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
 .pushbox button.on{background:#FF9F0A;color:#000}
 .pushbox .st2{font-size:24px;color:var(--mute);white-space:nowrap}
+.pbmenu{position:absolute;right:0;top:76px;z-index:6;display:flex;flex-direction:column;gap:8px;background:rgba(22,22,24,.97);border-radius:20px;padding:12px;min-width:520px}
+.pushbox .pbmenu button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:rgba(255,255,255,.08);color:#fff;border-radius:14px;padding:16px 20px;font-size:26px}
+.pushbox .pbmenu button span{font-size:19px;color:#a1a1a6;font-weight:400}
+.pushbox .pbmenu button:hover{background:rgba(41,151,255,.3)}
 .lv{display:none}
 body.live .scene.lvshow .lv{display:block}
 body.live .scene.lvshow span.lv{display:inline-block}
@@ -122,7 +132,7 @@ function openFind() {
   $('h3 button', box).addEventListener('click', () => box.remove());
   render(); setTimeout(() => inp.focus(), 30);
 }
-addEventListener('keydown', (e) => {
+if (!SOLO) addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.key === '/' || e.key.toLowerCase() === 's') { e.preventDefault(); openFind(); }
@@ -138,14 +148,23 @@ let unsubs = [], lastCmd = null, pubT = 0, toastT = 0;
 
 function init() {
   // 보내기 단추를 장면에 붙이기
-  L.scenes.forEach((sc) => {
-    const id = sc.dataset.push;
-    if (!id || !ITEMS[id]) return;
-    const pb = mk('<div class="pushbox nonav"><span class="st2"></span><button class="ghost pb-res">결과 보기</button><button class="pb-send">학생에게 보내기</button></div>');
+  L.scenes.forEach((sc, i) => {
+    if (!sc.dataset.push && sc.id !== 'sc-join' && sc.querySelector(TRY_SEL)) sc.dataset.try = '1';
+    // 미션 활동이 있으면서 화면 자체도 조작할 수 있는 장면 → 두 가지 중 골라 보내기
+    if (sc.dataset.push && ITEMS[sc.dataset.push] && /^(sim-|predict)/.test(ITEMS[sc.dataset.push].type) && sc.querySelector(TRY_SEL)) sc.dataset.dual = '1';
+    const id = pushIdOf(i);
+    if (!id || (!ITEMS[id] && !sc.dataset.try)) return;
+    const pb = mk('<div class="pushbox nonav"><span class="st2"></span>' + (sc.dataset.try ? '' : '<button class="ghost pb-res">결과 보기</button>') + '<button class="pb-send">학생에게 보내기</button></div>');
     if ($('.ansbtn', sc)) pb.classList.add('withans');
     sc.appendChild(pb);
-    $('.pb-send', pb).addEventListener('click', (e) => { e.stopPropagation(); togglePush(id); e.target.blur(); });
-    $('.pb-res', pb).addEventListener('click', (e) => { e.stopPropagation(); sc.classList.toggle('lvshow'); paintScene(sc); e.target.blur(); });
+    $('.pb-send', pb).addEventListener('click', (e) => {
+      e.stopPropagation(); e.target.blur();
+      const cur = sess && sess.push && sess.push.id;
+      if (sc.dataset.dual && cur !== id && cur !== tryId(i)) { dualMenu(pb, id, tryId(i)); return; }
+      togglePush(cur === tryId(i) ? tryId(i) : id);
+    });
+    const rb = $('.pb-res', pb);
+    if (rb) rb.addEventListener('click', (e) => { e.stopPropagation(); sc.classList.toggle('lvshow'); paintScene(sc); e.target.blur(); });
   });
   const cb = mk('<button id="lvConnect" class="ui">수업 연결</button>');
   document.body.appendChild(cb);
@@ -172,8 +191,8 @@ async function connectClick() {
 
 function baseInfo() {
   const pushes = {};
-  L.scenes.forEach((sc, i) => { if (sc.dataset.push) pushes[i] = sc.dataset.push; });
-  return { joinMode: (sess && sess.joinMode) || 'sid', lesson: LESSON_ID, lessonTitle: LESSON_TITLE, titles: L.scenes.map((_, i) => L.title(i)), pushes, scene: L.cur, step: L.step, sceneTitle: L.title(L.cur) };
+  L.scenes.forEach((sc, i) => { const id = pushIdOf(i); if (id) pushes[i] = id; });
+  return { page: location.pathname.split('/').pop() || 'lesson1.html', tryTitles: Object.fromEntries(L.scenes.map((sc, i) => [i, sc.dataset.try ? L.title(i) : null]).filter((x) => x[1])), joinMode: (sess && sess.joinMode) || 'sid', lesson: LESSON_ID, lessonTitle: LESSON_TITLE, titles: L.scenes.map((_, i) => L.title(i)), pushes, scene: L.cur, step: L.step, sceneTitle: L.title(L.cur) };
 }
 
 function attach(code) {
@@ -235,14 +254,16 @@ function publish(now) {
   if (!live) return;
   clearTimeout(pubT);
   pubT = setTimeout(() => {
-    updateDoc(live.ref, { scene: L.cur, sceneTitle: L.title(L.cur), pushHere: L.scenes[L.cur].dataset.push || null }).catch(() => {});
+    updateDoc(live.ref, { scene: L.cur, sceneTitle: L.title(L.cur), pushHere: pushIdOf(L.cur), pushHereTry: L.scenes[L.cur].dataset.dual ? tryId(L.cur) : null, step: L.step }).catch(() => {});
   }, now ? 0 : 200);
 }
 
 async function togglePush(id) {
   if (!live) return;
   const on = sess && sess.push && sess.push.id === id;
-  try { await updateDoc(live.ref, { push: on ? null : { id, seq: Date.now() } }); } catch (e) { alert(errMsg(e)); }
+  const p = { id, seq: Date.now() };
+  if (id.startsWith('scene-')) { p.scene = +id.slice(6); p.step = L.cur === p.scene ? L.step : 0; p.title = L.title(p.scene); }
+  try { await updateDoc(live.ref, { push: on ? null : p }); } catch (e) { alert(errMsg(e)); }
 }
 
 /* ================= 그리기 ================= */
@@ -287,15 +308,15 @@ function toggleMenu() {
 
 function paintAway() {
   const p = sess && sess.push;
-  const here = L.scenes[L.cur].dataset.push;
+  const here = pushIdOf(L.cur);
   let a = $('#lvAway');
-  if (!p || p.id === here) { if (a) a.remove(); return; }
+  if (!p || p.id === here || (L.scenes[L.cur].dataset.dual && p.id === tryId(L.cur))) { if (a) a.remove(); return; }
   if (!a) {
     a = mk('<div id="lvAway" class="ui"><span class="t"></span><button>회수</button></div>');
     document.body.appendChild(a);
     $('button', a).addEventListener('click', () => updateDoc(live.ref, { push: null }).catch(() => {}));
   }
-  $('.t', a).textContent = '학생 화면: ' + ((ITEMS[p.id] && ITEMS[p.id].title) || p.id) + ' 진행 중';
+  $('.t', a).textContent = '학생 화면: ' + titleOfPush(p.id) + ' 진행 중';
 }
 
 function paintJoin() {
@@ -343,6 +364,14 @@ function remoteQr() {
   o.addEventListener('click', () => o.remove());
 }
 
+/* ---------- 두 가지 보내기 고르기 ---------- */
+function dualMenu(pb, id, tid) {
+  const old = $('.pbmenu', pb); if (old) { old.remove(); return; }
+  const m = mk('<div class="pbmenu nonav"><button data-k="a"><b>미션 활동</b><span>' + esc(titleOfPush(id)) + ' · 제출하면 채점돼요</span></button><button data-k="b"><b>이 장면 그대로</b><span>화면 속 실험을 학생이 직접 조작해요</span></button></div>');
+  pb.appendChild(m);
+  m.addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; m.remove(); togglePush(b.dataset.k === 'a' ? id : tid); });
+}
+
 /* ---------- 결과 집계 ---------- */
 function stats(id) {
   const a = answers.filter((x) => x.pushId === id);
@@ -353,11 +382,20 @@ function bar(p) { return '<span class="bar"><i style="width:' + p + '%"></i></sp
 function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
 
 function paintScene(sc) {
+  if (sc.dataset.try && live) {
+    const id = tryId(L.scenes.indexOf(sc)), S = stats(id), pb = $('.pushbox', sc), on = sess && sess.push && sess.push.id === id;
+    if (pb) { const b = $('.pb-send', pb); b.textContent = on ? '회수하기' : '학생에게 보내기'; b.classList.toggle('on', on); $('.st2', pb).textContent = (on || S.n) ? S.n + ' / ' + members.length + '명 해 봤어요' : ''; }
+    return;
+  }
   const id = sc.dataset.push;
   if (!id || !ITEMS[id] || !live) return;
   const it = ITEMS[id], S = stats(id), pb = $('.pushbox', sc);
-  const on = sess && sess.push && sess.push.id === id;
-  if (pb) {
+  const tid = tryId(L.scenes.indexOf(sc)), onTry = !!(sc.dataset.dual && sess && sess.push && sess.push.id === tid);
+  const on = (sess && sess.push && sess.push.id === id) || onTry;
+  if (pb && onTry) {
+    const b = $('.pb-send', pb); b.textContent = '회수하기'; b.classList.add('on');
+    $('.st2', pb).textContent = '장면 그대로 · ' + stats(tid).n + ' / ' + members.length + '명 해 봤어요';
+  } else if (pb) {
     const b = $('.pb-send', pb); b.textContent = on ? '회수하기' : '학생에게 보내기'; b.classList.toggle('on', on);
     $('.pb-res', pb).textContent = sc.classList.contains('lvshow') ? '결과 숨기기' : '결과 보기';
     $('.st2', pb).textContent = (on || S.n) ? S.n + ' / ' + members.length + '명 제출' + (it.type === 'predict' ? '' : ' · ' + (it.type.startsWith('sim-') ? '미션 성공 ' : '정답 ') + S.pct + '%') : '';

@@ -3,6 +3,9 @@
 import re, sys
 
 SRC, OUT = sys.argv[1], sys.argv[2]
+V = sys.argv[3] if len(sys.argv) > 3 else 'dev'
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import solo_patch
 s = open(SRC, encoding='utf-8').read()
 
 COPY = '<div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
@@ -239,8 +242,9 @@ assert 'window.LESSON=' in start
 new_script = engine + keep + new_js + start
 
 # ---------- 합치기 ----------
-title_fix = head.replace('<title>힘의 작용 · 여러 가지 힘</title>', '<title>힘의 작용 1차시 · 힘의 표현</title>')
+title_fix = head.replace('<title>힘의 작용 · 여러 가지 힘</title>', '<title>힘의 작용 1차시 · 힘의 표현</title>\n<meta name="lesson" content="force-1">')
 out = (title_fix + '</style>\n</head>\n' + pre_stage + '\n\n' + '\n\n'.join(scenes) + '\n\n' + chrome + new_script +
-       '\n<script type="module" src="live-tv.js"></script>\n</body>\n</html>\n')
+       '\n<script type="module" src="live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
+out = solo_patch.apply(out)
 open(OUT, 'w', encoding='utf-8').write(out)
 print('장면', len(scenes), '개 ·', round(len(out) / 1024), 'KB')

@@ -15,6 +15,13 @@ button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 .hide{display:none!important}
 .wrap{max-width:720px;margin:0 auto;padding:16px 16px 120px}
+body.wide .wrap{max-width:1280px}
+.try{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin-top:12px}
+.try iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.row3{display:flex;gap:10px;flex-wrap:wrap}
+.row3 .btn{flex:1;min-width:160px}
+.rotate{display:none}
+@media (orientation:portrait) and (max-width:600px){.rotate{display:block}}
 .top{position:sticky;top:0;z-index:5;background:rgba(245,245,247,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #e5e5ea}
 .top .in{max-width:720px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;font-size:15px;color:#6e6e73}
 .top b{color:#1d1d1f}
@@ -123,9 +130,9 @@ input[type=range]::-moz-range-thumb{width:38px;height:38px;border-radius:50%;bac
 <div id="toast"></div>
 
 <script type="module">
-import { auth, db, doc, getDoc, setDoc, onSnapshot, collection, addDoc, serverTimestamp, onAuthStateChanged, signInAnonymously, esc, errMsg } from './live-common.js?v=20261129d';
-import { SIMS } from './student-sims.js?v=20261129d';
-const V = '20261129d';
+import { auth, db, doc, getDoc, setDoc, onSnapshot, collection, addDoc, serverTimestamp, onAuthStateChanged, signInAnonymously, esc, errMsg } from './live-common.js?v=20261129e';
+import { SIMS } from './student-sims.js?v=20261129e';
+const V = '20261129e';
 let ITEMS = {}, grade = () => null, loadedLesson = null;
 // 수업마다 다른 문항 파일을 불러옴 (예: force-2 → force-2.items.js)
 async function loadLesson(id) {
@@ -223,12 +230,38 @@ function listen() {
     const key = p ? p.id + '#' + p.seq : '';
     if (key === shownPush) return; // 같은 활동이면 다시 그리지 않음 (입력 중인 답 보존)
     shownPush = key;
+    document.body.classList.toggle('wide', !!(p && String(p.id).startsWith('scene-')));
+    if (p && String(p.id).startsWith('scene-')) { renderTry(p); return; }
     if (!p || !ITEMS[p.id]) { view('vWait'); return; }
     renderActivity(p.id);
   }, (e) => { view('vJoin'); $('#eJoin').textContent = errMsg(e); });
 }
 
 /* ---------- 활동 그리기 ---------- */
+/* 수업 장면을 그대로 띄워서 직접 조작하기 (슬라이더 · 단추 · 카드) */
+async function renderTry(p) {
+  const id = p.id, page = (session && session.page) || 'lesson1.html';
+  if (!/^lesson\d+\.html$/.test(page)) { view('vWait'); return; }
+  let done = false;
+  try { const a = await getDoc(doc(db, 'sessions', code, 'answers', id + '__' + me.uid)); done = a.exists(); } catch (e) {}
+  const box = $('#vAct');
+  box.innerHTML = '<div class="card"><h1>직접 해 보기</h1><p class="mute" style="margin-top:4px">' + esc(p.title || '') + '</p>' +
+    '<p class="mute small" style="margin-top:6px">화면 속 슬라이더와 단추를 직접 움직여 보세요. 다 해 봤으면 아래 「다 해 봤어요」를 눌러요.</p>' +
+    '<p class="small rotate" style="margin-top:6px;color:#b26a00">휴대폰은 가로로 돌리면 더 크게 보여요.</p>' +
+    '<div class="try"><iframe id="tryF" title="직접 해 보기" allow="fullscreen" src="' + page + '?s=1&solo=1#' + ((p.scene | 0) + 1) + '.' + (p.step | 0) + '"></iframe></div>' +
+    '<div class="row3"><button class="btn ghost" id="tryBig">크게 보기</button><button class="btn" id="tryDone">다 해 봤어요</button></div>' +
+    '<div class="err" id="eA"></div><div class="ok' + (done ? '' : ' hide') + '" id="aOk">✓ 선생님께 알렸어요. 계속 더 해 봐도 돼요.</div></div>';
+  $('#tryBig').addEventListener('click', () => { const f = $('#tryF'); (f.requestFullscreen || f.webkitRequestFullscreen || (() => {})).call(f); });
+  $('#tryDone').addEventListener('click', async () => {
+    $('#tryDone').disabled = true;
+    try {
+      await setDoc(doc(db, 'sessions', code, 'answers', id + '__' + me.uid), { uid: me.uid, sid, pushId: id, value: { done: true }, correct: null, at: serverTimestamp() });
+      $('#aOk').classList.remove('hide'); toast('선생님께 알렸어요');
+    } catch (e) { $('#eA').textContent = errMsg(e); } finally { $('#tryDone').disabled = false; }
+  });
+  view('vAct'); window.scrollTo(0, 0);
+}
+
 async function renderActivity(id) {
   const it = ITEMS[id], box = $('#vAct');
   let prev = null;

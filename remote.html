@@ -76,6 +76,7 @@ details summary::-webkit-details-marker{display:none}
       <div class="now" id="mNow"></div>
       <div class="nav"><button id="bPrev">◀ 이전</button><button class="next" id="bNext">다음 ▶</button></div>
       <div class="push hide" id="mPush"><button id="bPush"></button></div>
+      <div class="push hide" id="mPushT"><button id="bPushT" class="off"></button></div>
       <div class="push hide" id="mAway"><button class="off" id="bRecall"></button></div>
     </div>
 
@@ -108,8 +109,8 @@ details summary::-webkit-details-marker{display:none}
 </div>
 
 <script type="module">
-import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129d';
-const V = '20261129d';
+import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129e';
+const V = '20261129e';
 let ITEMS = {}, grade = () => null, score = () => null, loadedLesson = null;
 async function loadLesson(id) {
   if (!id || id === loadedLesson || !/^[a-z0-9-]+$/.test(id)) return;
@@ -160,6 +161,10 @@ $('#bPush').addEventListener('click', () => {
   const id = sess.pushHere, on = sess.push && sess.push.id === id;
   updateDoc(ref, { push: on ? null : { id, seq: Date.now() } }).catch((e) => alert(errMsg(e)));
 });
+$('#bPushT').addEventListener('click', () => {
+  const id = sess.pushHereTry, on = sess.push && sess.push.id === id;
+  updateDoc(ref, { push: on ? null : { id, seq: Date.now(), scene: +id.slice(6), step: sess.step || 0, title: (sess.titles || [])[+id.slice(6)] || '' } }).catch((e) => alert(errMsg(e)));
+});
 $('#bRecall').addEventListener('click', () => updateDoc(ref, { push: null }).catch((e) => alert(errMsg(e))));
 $('#mSid').addEventListener('click', () => updateDoc(ref, { joinMode: 'sid' }).catch((e) => alert(errMsg(e))));
 $('#mName').addEventListener('click', () => updateDoc(ref, { joinMode: 'name' }).catch((e) => alert(errMsg(e))));
@@ -170,6 +175,7 @@ $('#qList').addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]'); if (g) cmd('go', +g.dataset.go);
 });
 
+const titleOf = (id) => (ITEMS[id] && ITEMS[id].title) || (id && id.startsWith('scene-') ? '직접 해 보기 · ' + ((sess.titles || [])[+id.slice(6)] || '') : id);
 const sidOf = (uid) => { const m = members.find((x) => x.uid === uid); return m ? m.sid : '?'; };
 function paint() {
   if (!sess) return;
@@ -185,23 +191,29 @@ function paint() {
   // 보내기 단추
   const here = sess.pushHere, p = sess.push;
   $('#mPush').classList.toggle('hide', !here);
-  if (here) { const on = p && p.id === here; $('#bPush').textContent = on ? '학생 화면에서 회수하기' : '「' + ((ITEMS[here] && ITEMS[here].title) || here) + '」 학생에게 보내기'; $('#bPush').classList.toggle('off', !!on); }
-  $('#mAway').classList.toggle('hide', !(p && p.id !== here));
-  if (p && p.id !== here) $('#bRecall').textContent = '학생 화면: ' + ((ITEMS[p.id] && ITEMS[p.id].title) || p.id) + ' · 회수';
+  if (here) { const on = p && p.id === here; $('#bPush').textContent = on ? '학생 화면에서 회수하기' : '「' + titleOf(here) + '」 학생에게 보내기'; $('#bPush').classList.toggle('off', !!on); }
+  const hereT = sess.pushHereTry;
+  $('#mPushT').classList.toggle('hide', !hereT);
+  if (hereT) { const onT = p && p.id === hereT; $('#bPushT').textContent = onT ? '장면 그대로 · 회수하기' : '이 장면 그대로 보내기 (직접 조작)'; }
+  if (hereT && p && p.id === hereT) $('#mPush').classList.add('hide');
+  $('#mAway').classList.toggle('hide', !(p && p.id !== here && p.id !== hereT));
+  if (p && p.id !== here) $('#bRecall').textContent = '학생 화면: ' + titleOf(p.id) + ' · 회수';
 
   // 제출 현황 (지금 보낸 활동, 없으면 이 장면의 활동)
   const id = (p && p.id) || here;
-  $('#cRes').classList.toggle('hide', !id || !ITEMS[id]);
-  if (id && ITEMS[id]) {
-    const it = ITEMS[id], a = answers.filter((x) => x.pushId === id), byUid = {};
+  const isTry = !!(id && id.startsWith('scene-'));
+  $('#cRes').classList.toggle('hide', !id || (!ITEMS[id] && !isTry));
+  if (id && (ITEMS[id] || isTry)) {
+    const it = ITEMS[id] || { title: titleOf(id), type: 'try' }, a = answers.filter((x) => x.pushId === id), byUid = {};
     a.forEach((x) => { byUid[x.uid] = x; });
     const ok = a.filter((x) => grade(id, x.value) === true).length;
     $('#rTitle').textContent = it.title;
-    $('#rSum').textContent = a.length + ' / ' + members.length + '명 제출' + (a.length ? ' · 모두 맞음 ' + Math.round(ok / a.length * 100) + '%' : '');
+    $('#rSum').textContent = a.length + ' / ' + members.length + (isTry ? '명 해 봤어요' : '명 제출' + (a.length ? ' · 모두 맞음 ' + Math.round(ok / a.length * 100) + '%' : ''));
     $('#rBar').style.width = (members.length ? a.length / members.length * 100 : 0) + '%';
     $('#rWho').innerHTML = members.slice().sort((x, y) => String(x.sid).localeCompare(String(y.sid))).map((m) => {
       const x = byUid[m.uid];
       if (!x) return '<span class="wait">' + esc(m.sid) + '</span>';
+      if (isTry) return '<span class="ok">' + esc(m.sid) + '</span>';
       const g = grade(id, x.value), sc = score(id, x.value);
       return '<span class="' + (g ? 'ok' : 'no') + '">' + esc(m.sid) + (sc ? ' <b>' + sc.ok + '/' + sc.total + '</b>' : '') + '</span>';
     }).join('') || '<span class="wait">아직 들어온 학생이 없어요</span>';
