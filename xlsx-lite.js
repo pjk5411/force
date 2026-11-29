@@ -8,19 +8,23 @@ export const colName = (i) => { let s = ''; i++; while (i) { const m = (i - 1) %
 
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
-function zip(files) {   // 압축 없이(stored) 묶기
+async function deflate(data) {   // 브라우저에 있는 압축 기능 (없으면 압축 없이)
+  if (typeof CompressionStream === 'undefined') return null;
+  try { const cs = new CompressionStream('deflate-raw'); const out = new Response(new Blob([data]).stream().pipeThrough(cs)); return new Uint8Array(await out.arrayBuffer()); } catch (e) { return null; }
+}
+async function zip(files) {
   const parts = [], central = []; let off = 0;
-  files.forEach(({ name, data }) => {
-    const nb = enc.encode(name), crc = crc32(data), h = new DataView(new ArrayBuffer(30));
-    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
-    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nb.length, true);
-    parts.push(new Uint8Array(h.buffer), nb, data);
+  for (const { name, data } of files) {
+    const nb = enc.encode(name), crc = crc32(data), z = await deflate(data), body = z || data, meth = z ? 8 : 0, h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, meth, true);
+    h.setUint32(14, crc, true); h.setUint32(18, body.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nb.length, true);
+    parts.push(new Uint8Array(h.buffer), nb, body);
     const c = new DataView(new ArrayBuffer(46));
-    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
-    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, meth, true);
+    c.setUint32(16, crc, true); c.setUint32(20, body.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
     central.push(new Uint8Array(c.buffer), nb);
-    off += 30 + nb.length + data.length;
-  });
+    off += 30 + nb.length + body.length;
+  }
   const cs = central.reduce((n, p) => n + p.length, 0), e = new DataView(new ArrayBuffer(22));
   e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
   return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -58,7 +62,7 @@ function sheetXml(sh) {
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' + pane + '<sheetFormatPr defaultRowHeight="17"/>' + (cols ? '<cols>' + cols + '</cols>' : '') + '<sheetData>' + rows + '</sheetData>' + merges + '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
 }
 
-export function makeXlsx(sheets) {
+export async function makeXlsx(sheets) {   // Promise<Blob>
   const used = {};
   const names = sheets.map((s) => { let n = String(s.name || 'Sheet').replace(/[\[\]:*?/\\]/g, ' ').slice(0, 31) || 'Sheet'; while (used[n]) n = n.slice(0, 28) + '_' + (Object.keys(used).length + 1); used[n] = 1; return n; });
   const files = [
@@ -69,7 +73,7 @@ export function makeXlsx(sheets) {
     { name: 'xl/styles.xml', x: STYLES },
     ...sheets.map((s, i) => ({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', x: sheetXml(s) })),
   ];
-  return zip(files.map((f) => ({ name: f.name, data: enc.encode(f.x) })));
+  return await zip(files.map((f) => ({ name: f.name, data: enc.encode(f.x) })));
 }
 
 // 머리글 글자 길이로 줄 수 짐작 (한글 1자 ≈ 너비 1.9)
