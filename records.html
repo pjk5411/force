@@ -47,6 +47,7 @@ select{font:inherit;border:1px solid var(--acc);border-radius:10px;padding:7px 1
 .adm input[type=date],.adm input[type=number]{font:inherit;border:1px solid #c7c7cc;border-radius:8px;padding:6px 8px}
 .warn{background:#fdecea;border:1px solid #f5b5ae;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.6}
 .ok2{color:var(--ok)}
+.st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}.st-ok{background:#e6f4ea;color:#1e8e3e}.st-mid{background:#fef7e0;color:#b06000}.st-low{background:#fce8e6;color:#c5221f}
 .ax{font-size:11px;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}.ax-std{background:#e8f0fe;color:#1a73e8}.ax-part{background:#e6f4ea;color:#1e8e3e}.ax-grow{background:#fef7e0;color:#b06000}
 .std{font-size:12px;color:#5f6368;background:#eef1f5;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
 details summary{cursor:pointer;padding:4px 0}
@@ -81,10 +82,10 @@ details summary{cursor:pointer;padding:4px 0}
 </div>
 </div>
 <script type="module">
-import { auth, db, collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129t';
+import { auth, db, collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129u';
 
 const $ = (s) => document.querySelector(s);
-import { LESSON_IDS as LESSONS, topicOf, stdOf, STANDARDS, STD_SHORT, lessonOf } from './curriculum.js?v=20261129t';
+import { LESSON_IDS as LESSONS, topicOf, stdOf, STANDARDS, STD_SHORT, lessonOf } from './curriculum.js?v=20261129u';
 const TOPIC = new Proxy({}, { get: (o, k) => topicOf(k) });
 const LS = {};
 let uid = null, sessions = [], ALL = [], tab = 'stu';
@@ -146,8 +147,8 @@ async function cached(k, live, fetcher) {
 async function loadAll(force) {
   $('#bReload').disabled = true; FORCE = !!force;
   try {
-    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./' + l + '.items.js?v=20261129t'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
-    await loadTerms(); PLAN = null; Object.keys(SCACHE).forEach((k) => delete SCACHE[k]);
+    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./' + l + '.items.js?v=20261129u'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
+    await loadTerms(); PLAN = null; Object.keys(SCACHE).forEach((k) => delete SCACHE[k]); Object.keys(NOTES).forEach((k) => delete NOTES[k]);
     const qs = await getDocs(query(collection(db, 'sessions'), where('owner', '==', uid)));
     ALL = qs.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
     sessions = ALL.filter(inTerm);
@@ -325,6 +326,10 @@ function annotate(F, P) {
     else if (f.html.includes(' cm')) { f.ax = 'part'; f.ph = '반응 시간을 측정하는 활동에 참여함'; f.pri = 2; }
     else { f.ax = 'std'; f.ph = (f.sent || '').replace(/\.$/, ''); f.pri = 7; }
     if (!f.std || !f.std.length) f.std = P ? stdOf(P.l, it === 'oxdiff' ? 'ox-post' : it) : [];
+    if (f.at == null) {
+      if (id.startsWith('q:')) f.at = +id.split(':')[2] || 0;
+      else if (P) { const key = id.split('|').slice(0, 2).join('|').replace('|oxdiff', '|ox-post'), x = P.A.find((y) => y.key === key); f.at = x ? ms(x.at) : 0; f.l = P.l; }
+    }
   });
   return F;
 }
@@ -381,12 +386,14 @@ function neisCheck(t, limit) {
 
 /* ---------- 학생별 저장 (메모 · 체크 · 최종본) : Firebase 선생님 계정 · 다른 컴퓨터에서도 보임 ---------- */
 const stuRef = (sid) => doc(db, 'teachers', uid, 'stu', TERM.id + '__' + sid);
+const NOTES = {};
 async function loadNote(sid) {
+  if (NOTES[sid]) return NOTES[sid];
   let n = {};
   if (TERM) { try { const d = await getDoc(stuRef(sid)); if (d.exists()) n = d.data(); } catch (e) {} }
   if (!n.memo && localStorage.getItem('sc.memo.' + sid)) n.memo = localStorage.getItem('sc.memo.' + sid);   // 예전에 이 컴퓨터에 적은 메모 옮기기
   if (!n.picks) { try { n.picks = JSON.parse(localStorage.getItem('sc.pick.' + sid) || '{}'); } catch (e) { n.picks = {}; } }
-  return n;
+  return (NOTES[sid] = n);
 }
 const saveT = {};
 function saveNote(sid, n) {
@@ -417,9 +424,11 @@ async function showStu(sid) {
   let h = '<div class="card"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 style="margin:0">' + esc(sid) + ' ' + esc(nameOf(sid)) + '</h2><span class="mute">' + clsName(clsOf(sid)) + '</span><span class="sp"></span><button class="noprint" id="pr">인쇄</button></div>' +
     '<div style="margin-top:8px"><span class="chip">수업 참여 <b>' + st.sess.size + '</b>회</span><span class="chip">제출한 활동 <b>' + nA + '</b>개</span>' + (gr.length ? '<span class="chip">채점 활동 정답 <b>' + Math.round(ok / gr.length * 100) + '%</b></span>' : '') + '<span class="chip">질문 <b>' + qs.length + '</b>개</span></div></div>';
   h += stdCard(PL, FL) + EV.html;
-  h += '<div class="grid2"><div class="card"><h3 style="margin-top:0">누적 기록 <span class="mute small">☑ 체크한 것만 초안과 요청문에 들어가요</span></h3>' +
+  const byDate = localStorage.getItem('sc.view') === 'date';
+  const dateView = () => { const A = G.all().slice().sort((a, b) => (a.at || 0) - (b.at || 0)); let last = '', o = ''; A.forEach((f) => { const d = f.at ? dstr(f.at) : '날짜 없음'; if (d !== last) { o += (last ? '</ul>' : '') + '<div class="lsn"><b>' + d + '</b>' + (f.l ? ' <span class="mute small">' + nOf(f.l) + '차시 · ' + esc(TOPIC[f.l] || '') + '</span>' : '') + '</div><ul class="ev fl">'; last = d; } o += li(f); }); return o + (A.length ? '</ul>' : '<p class="mute">기록이 없어요.</p>'); };
+  h += '<div class="grid2"><div class="card"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">누적 기록</h3><span class="mute small">☑ 체크한 것만 초안과 요청문에 들어가요</span><span class="sp"></span><button data-view="lesson" class="' + (byDate ? '' : 'sel') + '" style="padding:4px 10px;font-size:13px">차시별</button><button data-view="date" class="' + (byDate ? 'sel' : '') + '" style="padding:4px 10px;font-size:13px">날짜순</button></div>' + (byDate ? dateView() + '</div>' : '') + (byDate ? '' :
     PL.map((p, i) => '<details class="lsn"' + (i >= PL.length - 2 ? ' open' : '') + '><summary><b>' + nOf(p.l) + '차시 · ' + esc(TOPIC[p.l] || p.l) + '</b> <span class="mute small">' + p.dates.join(', ') + ' · 활동 ' + p.A.length + ' · 질문 ' + p.q.length + (p.a && p.b ? ' · 점검 ' + p.a.ok + '→' + p.b.ok : '') + '</span></summary><ul class="ev fl">' + FL[i].map(li).join('') + (FL[i].length ? '' : '<li class="mute">제출한 활동이 없어요.</li>') + '</ul></details>').join('') +
-    (EV.facts.length ? '<details class="lsn" open><summary><b>수행평가 · 관찰</b> <span class="mute small">점수 기준 · 태그 · 메모</span></summary><ul class="ev fl">' + EV.facts.map(li).join('') + '</ul></details>' : '') + '</div>';
+    (EV.facts.length ? '<details class="lsn" open><summary><b>수행평가 · 관찰</b> <span class="mute small">점수 기준 · 태그 · 메모</span></summary><ul class="ev fl">' + EV.facts.map(li).join('') + '</ul></details>' : '') + '</div>');
   h += '<div>' +
     '<div class="card"><h3 style="margin-top:0">① 근거 정리 초안 <span class="mute small">체크한 기록을 세 기준(성취수준 · 참여도 · 변화와 성장) 순서로 정리</span></h3><div class="row" style="margin-top:0"><span class="mute small">글자 수 한도</span><input type="number" id="lim" value="' + LIMIT() + '" min="100" max="1500" step="50" style="width:80px;font:inherit;border:1px solid #c7c7cc;border-radius:8px;padding:4px 6px">자</div><textarea id="dft" rows="9" readonly style="background:#fafafa;margin-top:8px"></textarea><div class="cnt" id="dcnt"></div></div>' +
     '<div class="card noprint"><h3 style="margin-top:0">② Claude로 다듬기 <span class="mute small">이름 · 학번 없이 체크한 기록만 들어가요</span></h3><p class="mute small" style="margin-top:-4px">「요청문 복사」를 누르고 claude.ai 대화창에 붙여 넣으세요. 받은 글을 아래 ③에 붙여 넣고 선생님이 고쳐 쓰면 돼요.</p><div class="row" style="margin-top:4px"><button id="cCopy" class="pri">요청문 복사</button><a href="https://claude.ai/new" target="_blank" rel="noopener" style="color:var(--acc);font-size:14px">claude.ai 열기</a></div></div>' +
@@ -431,6 +440,7 @@ async function showStu(sid) {
   const fillDraft = () => { const r = compose(checked(), note.memo, LIMIT()); $('#dft').value = r.text; $('#dcnt').innerHTML = r.text.length + '자 · ' + bytes(r.text) + '바이트' + (r.cut ? ' · <span class="mute">한도에 맞추느라 덜 중요한 문장 ' + r.cut + '개를 뺐어요</span>' : ''); };
   const fcnt = () => { const t = $('#fin').value; $('#fcnt').innerHTML = t.length + '자 / ' + LIMIT() + '자 · ' + bytes(t) + '바이트 · ' + (t ? neisCheck(t, LIMIT()) : ''); };
   $('#pr').onclick = () => print();
+  document.querySelectorAll('#stuPage [data-view]').forEach((b) => { b.onclick = () => { localStorage.setItem('sc.view', b.dataset.view); showStu(sid); }; });
   $('#memo').value = note.memo || ''; $('#fin').value = note.final || '';
   $('#memo').oninput = () => { note.memo = $('#memo').value; saveNote(sid, note); fillDraft(); };
   $('#fin').oninput = () => { note.final = $('#fin').value; saveNote(sid, note); fcnt(); };
@@ -463,7 +473,7 @@ async function pasteResults(cls, text) {
     if (!r || !body) continue;
     const sid = codesOf(r)[0], note = await loadNote(sid);
     if (note.final && note.final.trim() && note.final.trim() !== body) note.prevFinal = note.final;
-    note.final = body; await setDoc(stuRef(sid), { ...note, at: Date.now() }); out.push(n);
+    note.final = body; await setDoc(stuRef(sid), { ...note, at: Date.now() }); NOTES[sid] = note; out.push(n);
   }
   return out;
 }
@@ -497,20 +507,42 @@ async function renderCls(pick) {
   const allA = ids.flatMap((id) => SES[id].full.ans), allQ = ids.flatMap((id) => SES[id].full.q);
   const sentOf = (sid) => (l) => { const s = new Set(); ((STU[sid] || {}).sess || new Set()).forEach((id) => { const f = SES[id].full; if (f && f.sent[l]) f.sent[l].forEach((x) => s.add(x)); }); return s.size; };
   const L = LESSONS.filter((l) => allA.some((x) => x.lesson === l));
-  h += '<div class="card"><div class="tblwrap"><table><tr><th class="l">학번</th><th class="l">이름</th>' + L.map((l) => '<th>' + nOf(l) + '차시<br><span class="mute small">' + TOPIC[l] + '</span></th>').join('') + '<th>질문</th><th>세특</th></tr>';
-  S.forEach((sid) => {
+  /* 학생마다: 차시별 참여 · 수행평가 총점 · 세 기준 근거 수 · 근거 상태 · 세특 */
+  const clsStr = Math.floor(k / 100) + '-' + (k % 100), items = k === 9999 ? [] : planItems(Math.floor(k / 100));
+  let SC = {}; if (items.length) { try { SC = await scoresOf(clsStr); } catch (e) {} }
+  const data = [];
+  for (const sid of S) {
     const PL = perLesson(sid, allA.filter((x) => x.sid === sid), allQ.filter((x) => x.sid === sid), sentOf(sid));
-    h += '<tr class="' + (STU[sid] ? 'click' : '') + '" data-sid="' + esc(sid) + '"><td class="l"><b>' + esc(sid) + '</b></td><td class="l">' + esc(nameOf(sid)) + '</td>' + (STU[sid] ? '' : '<td class="mute" colspan="' + (L.length + 1) + '">아직 기록 없음</td><td class="fin"></td></tr>') + (STU[sid] ? '' : '<!--') + L.map((l) => { const p = PL.find((y) => y.l === l); if (!p || !p.A.length) return '<td class="mute">—</td>'; return '<td>' + p.A.length + '/' + p.sent + (p.a && p.b ? '<br><span class="' + (p.b.ok > p.a.ok ? 'up' : 'mute') + '">' + p.a.ok + '→' + p.b.ok + '</span>' : '') + '</td>'; }).join('') + '<td>' + allQ.filter((x) => x.sid === sid).length + '</td><td class="fin"></td></tr>' + (STU[sid] ? '' : '-->');
+    const note = TERM ? await loadNote(sid) : { picks: {} };
+    const F = PL.flatMap((p) => annotate(factList(p), p)).concat(annotate((await evalFacts(sid)).facts, null));
+    const on = (f) => (f.id in (note.picks || {}) ? note.picks[f.id] : f.def) && !!f.sent;
+    const n = { std: 0, part: 0, grow: 0 }; F.filter(on).forEach((f) => { n[f.ax]++; });
+    const tot = n.std + n.part + n.grow, axes = ['std', 'part', 'grow'].filter((a) => n[a]).length;
+    let ev = null; if (items.length) { let t = 0, any = false; items.forEach((it) => { const b = bestOf((SC[it.id] || {})[sid]); if (b != null) { t += b; any = true; } }); ev = any ? t : null; }
+    const state = !STU[sid] && !tot && ev == null ? 'none' : tot >= 5 && axes === 3 ? 'ok' : tot <= 1 || axes <= 1 ? 'low' : 'mid';
+    data.push({ sid, PL, n, state, ev, fin: note.final || '' });
+  }
+  const evMax = items.reduce((m, it) => m + it.max, 0);
+  const ST = { ok: '<span class="st st-ok">충분</span>', mid: '<span class="st st-mid">보통</span>', low: '<span class="st st-low">부족</span>', none: '<span class="mute small">기록 없음</span>' };
+  const cnt = { ok: 0, mid: 0, low: 0, none: 0 }; data.forEach((d) => cnt[d.state]++);
+  h += '<div class="card"><div class="row" style="margin-top:0"><b>근거 상태</b><span class="st st-ok">충분 ' + cnt.ok + '</span><span class="st st-mid">보통 ' + cnt.mid + '</span><span class="st st-low">부족 ' + cnt.low + '</span>' + (cnt.none ? '<span class="mute small">기록 없음 ' + cnt.none + '</span>' : '') + '<span class="sp"></span><label class="small"><input type="checkbox" id="onlyLow"' + (localStorage.getItem('sc.onlylow') === '1' ? ' checked' : '') + '> 부족 · 기록 없음만 보기</label></div>' +
+    '<div class="tblwrap" style="margin-top:10px"><table id="clsT"><tr><th class="l">학번</th><th class="l">이름</th>' + L.map((l) => '<th>' + nOf(l) + '차시<br><span class="mute small">' + TOPIC[l] + '</span></th>').join('') + (items.length ? '<th>수행평가<br><span class="mute small">' + evMax + '점</span></th>' : '') + '<th>세특 근거<br><span class="mute small">성취 · 참여 · 성장</span></th><th>근거 상태</th><th>세특</th></tr>';
+  data.forEach((d) => {
+    const lessonCells = L.map((l) => { const p = d.PL.find((y) => y.l === l); if (!p || !p.A.length) return '<td class="mute">—</td>'; return '<td>' + p.A.length + '/' + p.sent + (p.a && p.b ? '<br><span class="' + (p.b.ok > p.a.ok ? 'up' : 'mute') + '">' + p.a.ok + '→' + p.b.ok + '</span>' : '') + '</td>'; }).join('');
+    h += '<tr class="click" data-sid="' + esc(d.sid) + '" data-st="' + d.state + '"><td class="l"><b>' + esc(d.sid) + '</b></td><td class="l">' + esc(nameOf(d.sid)) + '</td>' + lessonCells +
+      (items.length ? '<td>' + (d.ev == null ? '<span class="mute">—</span>' : '<b>' + d.ev + '</b>') + '</td>' : '') +
+      '<td><span class="ax ax-std">' + d.n.std + '</span> <span class="ax ax-part">' + d.n.part + '</span> <span class="ax ax-grow">' + d.n.grow + '</span></td><td>' + ST[d.state] + '</td><td>' + (d.fin ? '<span class="ok2">' + d.fin.length + '자</span>' : '<span class="mute">—</span>') + '</td></tr>';
   });
-  h += '</table></div><p class="mute small">칸 = 참여한 활동 / 보낸 활동, 아래 숫자 = 수업 전 → 수업 후 생각 점검 점수, 세특 = 최종 세특 글자 수. 학생을 누르면 누적 기록이 열려요.</p></div>';
+  h += '</table></div><p class="mute small">차시 칸 = 참여한 활동 / 보낸 활동, 아래 숫자 = 수업 전 → 수업 후 생각 점검. 세특 근거 = 초안에 들어가는(체크된) 근거 수. 근거 상태: <b>충분</b> 세 기준 모두 있고 5개 이상 · <b>부족</b> 1개 이하이거나 한 기준뿐 · 나머지 <b>보통</b>. 학생을 누르면 누적 기록이 열려요.</p></div>';
   if (k !== 9999) h += '<div class="card noprint"><h3 style="margin-top:0">반 전체 세특 Claude로 다듬기</h3><p class="mute small">① 「반 전체 요청문 복사」 → claude.ai에 붙여 넣기 → ② Claude가 쓴 답을 통째로 아래 칸에 붙여 넣고 「결과 나눠 넣기」를 누르면, 「■ 번호 N」마다 그 학생의 최종 세특 칸에 들어가요. 이름과 학번은 보내지 않고 번호만 보내요. 이미 쓴 최종본은 덮어쓰기 전에 따로 보관해요.</p>' +
     '<div class="row"><button class="pri" id="cAll">반 전체 요청문 복사</button><a href="https://claude.ai/new" target="_blank" rel="noopener" style="color:var(--acc);font-size:14px">claude.ai 열기</a></div><textarea id="cPaste" rows="5" style="margin-top:10px" placeholder="■ 번호 1&#10;힘의 표현과 평형 학습에서 …함.&#10;&#10;■ 번호 2&#10;…"></textarea><div class="row"><span class="mute small" id="cMsg"></span><span class="sp"></span><button id="cPut">결과 나눠 넣기</button></div></div>';
   $('#vCls').innerHTML = h;
   if (k !== 9999) {
     $('#cAll').onclick = async (e) => { e.stopPropagation(); const b = $('#cAll'); b.disabled = true; try { const t = await classPrompt(S.filter((x) => STU[x] || rOf(x)), b); try { await navigator.clipboard.writeText(t); } catch (er) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } b.textContent = '복사했어요 · claude.ai에 붙여 넣으세요'; } catch (er) { alert(errMsg(er)); b.textContent = '반 전체 요청문 복사'; } b.disabled = false; };
     $('#cPut').onclick = async (e) => { e.stopPropagation(); const t = $('#cPaste').value; if (!/■\s*번호/.test(t)) { $('#cMsg').textContent = '「■ 번호 N」 줄이 있는 답을 붙여 넣어 주세요.'; return; } const ns = await pasteResults(Math.floor(k / 100) + '-' + (k % 100), t); await renderCls(k); $('#cMsg').innerHTML = ns.length ? '<span class="ok2">번호 ' + ns.join(', ') + ' 학생의 최종 세특에 넣었어요. 학생을 눌러 확인하고 고쳐 쓰세요.</span>' : '<span class="x">넣은 학생이 없어요. 번호가 명렬표와 맞는지 확인해 주세요.</span>'; };
-    S.forEach(async (sid) => { const n = await loadNote(sid); const td = document.querySelector('#vCls tr[data-sid="' + sid + '"] td.fin'); if (td) td.innerHTML = n.final ? '<span class="ok2">' + n.final.length + '자</span>' : '<span class="mute">—</span>'; });
   }
+  const fl = () => { const on = $('#onlyLow').checked; localStorage.setItem('sc.onlylow', on ? '1' : '0'); document.querySelectorAll('#clsT tr[data-st]').forEach((tr) => { tr.style.display = on && !['low', 'none'].includes(tr.dataset.st) ? 'none' : ''; }); };
+  $('#onlyLow').onchange = fl; fl();
 }
 
 /* ---------- 수업별 (반 → 날짜) ---------- */
@@ -648,7 +680,7 @@ async function renderEval(pick) {
   $('#vEval').innerHTML = h;
   $('#eCsv').onclick = async (e) => {
     e.stopPropagation();
-    const { makeXlsx, colName, linesFor } = await import('./xlsx-lite.js?v=20261129t');
+    const { makeXlsx, colName, linesFor } = await import('./xlsx-lite.js?v=20261129u');
     const [g, cn] = c.split('-').map(Number), W = 13;
     const sheetFor = (A, ai) => {
       const max = A.items.reduce((n, x) => n + x.max, 0), nc = 4 + A.items.length + 1;
@@ -683,9 +715,10 @@ async function evalFacts(sid) {
     const b = bestOf(o), lv = it.levels.find((l) => l.s === b), d = lv ? lv.d : '';
     rows.push('<tr><td class="l small">' + esc(it.area) + '</td><td class="l">' + esc(it.name) + '</td><td>' + (b == null ? (o.absent ? '결시' : '') : '<b>' + b + '</b> / ' + it.max) + '</td><td class="l small">' + esc(d) + '</td><td class="l small">' + esc((o.tags || []).join(', ')) + (o.memo ? (o.tags && o.tags.length ? ' · ' : '') + esc(o.memo) : '') + '</td></tr>');
     const end = (t) => (/[함음임됨]\.?$/.test(t.trim()) ? t.trim().replace(/\.?$/, '.') : t.trim() + '.');
-    if (b != null && d) F.push({ id: 'ev|' + it.id, html: '수행평가 ' + esc(it.area + ' · ' + it.name) + ' ' + b + '/' + it.max + ' : ' + esc(d), sent: it.name + ' 활동에서 ' + end(d), def: b === it.max, std: it.std ? [it.std] : [] });
-    (o.tags || []).forEach((t) => F.push({ id: 'ev|' + it.id + '|t|' + t, html: '관찰 태그 (' + esc(it.name) + ') : ' + esc(t), sent: it.name + ' 활동에서 ' + end(t), def: true, std: it.std ? [it.std] : [] }));
-    if (o.memo) F.push({ id: 'ev|' + it.id + '|m', html: '관찰 메모 (' + esc(it.name) + ') : ' + esc(o.memo), sent: end(o.memo), def: true, std: it.std ? [it.std] : [] });
+    const lastAt = Math.max(0, ...(o.tries || []).map((x) => x.at || 0));
+    if (b != null && d) F.push({ at: lastAt, id: 'ev|' + it.id, html: '수행평가 ' + esc(it.area + ' · ' + it.name) + ' ' + b + '/' + it.max + ' : ' + esc(d), sent: it.name + ' 활동에서 ' + end(d), def: b === it.max, std: it.std ? [it.std] : [] });
+    (o.tags || []).forEach((t) => F.push({ at: lastAt, id: 'ev|' + it.id + '|t|' + t, html: '관찰 태그 (' + esc(it.name) + ') : ' + esc(t), sent: it.name + ' 활동에서 ' + end(t), def: true, std: it.std ? [it.std] : [] }));
+    if (o.memo) F.push({ at: lastAt, id: 'ev|' + it.id + '|m', html: '관찰 메모 (' + esc(it.name) + ') : ' + esc(o.memo), sent: end(o.memo), def: true, std: it.std ? [it.std] : [] });
   });
   if (!rows.length) return { html: '', facts: [] };
   return { html: '<div class="card"><h3 style="margin-top:0">수행평가 · 관찰 <span class="mute small">채점 화면에서 남긴 점수와 관찰</span></h3><table><tr><th class="l">영역</th><th class="l">요소</th><th>점수</th><th class="l">기준</th><th class="l">관찰 태그 · 메모</th></tr>' + rows.join('') + '</table></div>', facts: F };
