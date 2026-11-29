@@ -32,6 +32,46 @@ body = script[script.index('/* 0. 풍선 */'):script.index('/* ---------- 시작
 blocks = re.split(r'(?m)^(?=/\* [0-9A-Za-z])', body)
 # 장면이 없는 시뮬레이션이 오류를 내도 나머지는 돌아가도록 블록마다 감쌈
 safe_blocks = ''.join('try{\n%s\n}catch(e){console.warn("sim block skipped",e&&e.message)}\n' % b for b in blocks if b.strip())
+MOTION_JS = r"""/* 7. 힘과 운동 · 힘을 계속 받는 공 (실시간) */
+(function(){
+  var sv=$('#motionSvg'),mode='none',rf=0,P=null;
+  var V0=220, X0=70, Y0=430, DT=0.25;
+  /* 힘 크기에 따른 가속도(px/s²) · same/opp/obl은 바람 방향이 일정, perp는 항상 운동 방향과 수직 */
+  var A={none:0,same:120,opp:90,perp:285,obl:150};
+  var INFO={none:'힘이 없으면 점 사이 간격이 일정해요 → 같은 빠르기로 같은 방향으로 계속 운동해요.',
+    same:'힘이 운동 방향으로 계속 작용 → 점 사이 간격이 점점 넓어져요. 속력이 빨라지고 방향은 그대로.',
+    opp:'힘이 운동 반대 방향으로 계속 작용 → 간격이 점점 좁아지다 멈춰요. 속력이 느려지고 방향은 그대로.',
+    perp:'힘이 항상 운동 방향과 수직으로 작용 → 점 사이 간격은 일정하고 운동 방향만 계속 휘어져요.',
+    obl:'힘이 운동 방향과 비스듬히 계속 작용 → 간격도 넓어지고 방향도 휘어져요. 속력과 운동 방향이 모두 변해요.'};
+  function acc(b){var a=A[mode];if(!a)return [0,0];
+    if(mode==='same')return [a,0]; if(mode==='opp')return [-a,0];
+    if(mode==='obl')return [a*Math.SQRT1_2,-a*Math.SQRT1_2];
+    var sp=Math.hypot(b.vx,b.vy)||1;return [a*b.vy/sp,-a*b.vx/sp]}
+  function draw(){var s='';
+    s+=AR(60,590,240,590,G,6)+TX(256,600,'처음 운동 방향',G,26,'start');
+    if(!P){sv.innerHTML=s;return}
+    P.pts.forEach(function(p,i){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="16" fill="#FF9F43" opacity=".45"/>'});
+    var b=P.b,a=acc(b),am=Math.hypot(a[0],a[1]);
+    s+='<circle cx="'+b.x+'" cy="'+b.y+'" r="22" fill="#FF9F43"/>';
+    var sp=Math.hypot(b.vx,b.vy);
+    if(sp>1)s+=AR(b.x+b.vx/sp*26,b.y+b.vy/sp*26,b.x+b.vx/sp*26+b.vx*.45,b.y+b.vy/sp*26+b.vy*.45,G,5);
+    if(am>0&&!P.stop){var ux=a[0]/am,uy=a[1]/am,L=110,x2=b.x-ux*28,y2=b.y-uy*28,x1=x2-ux*L,y1=y2-uy*L;
+      s+=AR(x1,y1,x2,y2,B,9)+TX(x1-ux*14+(uy?0:0),y1-uy*14+(ux&&!uy?-14:0),'바람(힘)',B,26)}
+    sv.innerHTML=s}
+  function step(dt){var b=P.b;var n=8,h=dt/n;
+    for(var k=0;k<n;k++){if(P.stop)break;var a=acc(b);b.vx+=a[0]*h;b.vy+=a[1]*h;
+      if(mode==='opp'&&b.vx<=0){b.vx=0;b.vy=0;P.stop=true}
+      b.x+=b.vx*h;b.y+=b.vy*h;b.t+=h;
+      if(mode==='perp'){var th=Math.atan2(-b.vy,b.vx);P.turn=Math.max(P.turn,th<0?th+2*Math.PI:th)}
+      if(b.t-P.last>=DT-1e-9){P.last=b.t;P.pts.push([b.x,b.y])}}}
+  function loop(t){var dt=Math.min(.05,(t-(P.lt||t))/1000);P.lt=t;step(dt);draw();var b=P.b;
+    var end=P.stop||b.x>1070||b.x<20||b.y<24||b.y>560||(mode==='perp'&&P.turn>4.9)||b.t>7;
+    if(!end)rf=requestAnimationFrame(loop);else{rf=0;$('#motionRes').textContent=INFO[mode]}}
+  function run(){cancelAnimationFrame(rf);var x0=mode==='perp'?400:X0;P={b:{x:x0,y:Y0,vx:V0,vy:0,t:0},pts:[[x0,Y0]],last:0,stop:false,turn:0,lt:0};
+    $('#motionRes').textContent='공이 움직이는 중… 점은 0.25초마다 찍은 공의 위치예요.';rf=requestAnimationFrame(loop)}
+  $('#mBtns').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$$('button',$('#mBtns')).forEach(function(x){x.classList.toggle('sel',x===b)});run()});
+  reg('sc-motion',{enter:function(){P=null;draw();$('#motionRes').textContent='단추를 눌러 공에 바람(힘)을 계속 보내 보세요.'},leave:function(){cancelAnimationFrame(rf);rf=0}});
+})();"""
 RULER = [("if(st==='wait'){reset();res.textContent='반칙! 미리 움찔했어요.'}", "if(st==='wait'){reset();res.textContent='반칙! 미리 움찔했어요. (기회 1번 사용)';window.__rulerResult&&window.__rulerResult(null)}"),
          ("$('#gameBtn').addEventListener('click',function(){reset();", "$('#gameBtn').addEventListener('click',function(){if(window.__rulerBlock&&window.__rulerBlock())return;reset();"),
          ("else if(st==='fall'){st='idle';res.textContent='놓쳤어요! 30 cm로 기록.'}", "else if(st==='fall'){st='idle';res.textContent='놓쳤어요! 30 cm로 기록.';window.__rulerResult&&window.__rulerResult(30)}"),
@@ -40,6 +80,9 @@ RULER = [("if(st==='wait'){reset();res.textContent='반칙! 미리 움찔했어�
 for a, b in RULER:
     assert a in safe_blocks, a[:60]
     safe_blocks = safe_blocks.replace(a, b, 1)
+# 7차시 힘과 운동: 바람(힘)을 '계속' 받는 공의 운동을 실시간으로 (다중 섬광 점)
+_ms = safe_blocks.index('/* 7. 힘과 운동 */'); _me = safe_blocks.index("reg('sc-motion',{enter:draw});\n})();", _ms) + len("reg('sc-motion',{enter:draw});\n})();")
+safe_blocks = safe_blocks[:_ms] + MOTION_JS + safe_blocks[_me:]
 start = script[script.index('/* ---------- 시작'):]
 start = start.replace('var m=location.hash', "window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};\nvar m=location.hash")
 assert 'window.LESSON=' in start

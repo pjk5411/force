@@ -1,6 +1,6 @@
 // 학생 기기에서 직접 조작하는 시뮬레이션 모음
 // 각 함수는 (문항, 그릴 곳, 지난번 답)을 받아서 화면을 그리고, 「제출」 때 보낼 값을 돌려주는 함수를 돌려줍니다.
-import { esc } from './live-common.js?v=20261129j';
+import { esc } from './live-common.js?v=20261129k';
 
 const SVGW = 600;
 function mission(it) { return '<div class="mission">미션 : ' + esc(it.target.text) + '</div>'; }
@@ -181,33 +181,55 @@ function simMotion(it, el, prev) {
     '<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">' + opts.map((o) => '<button class="chip" data-o="' + o + '">' + o + '</button>').join('') + '</div>' +
     '<div class="card" style="padding:12px 16px;margin-top:12px;background:#f5f5f7" id="res"></div>';
   const sv = el.querySelector('#sv');
-  function path() {
-    const pts = []; let x = 40, y = 230, vx = 34, vy = 0;
-    const f = { '힘 없음': [0, 0], '운동 방향과 같은 방향': [5, 0], '운동 방향과 반대 방향': [-4, 0], '운동 방향과 수직': null, '운동 방향과 비스듬히': [3, -5] }[st.dir];
-    for (let i = 0; i < 13; i++) {
-      pts.push([x, y]);
-      if (f === null) { const a = Math.atan2(vy, vx) - 0.2; vx = 34 * Math.cos(a); vy = 34 * Math.sin(a); }
-      else { vx += f[0]; vy += f[1]; if (vx < 2 && f[0] < 0) vx = 2; }
-      x += vx; y += vy;
-    }
-    return pts.filter((p) => p[0] < 590 && p[1] > 10 && p[0] > 0);
+  // 바람(힘)을 계속 받는 공 · 같은/반대/비스듬히는 힘의 방향이 일정, 수직은 항상 운동 방향과 수직
+  const A = { '힘 없음': 0, '운동 방향과 같은 방향': 60, '운동 방향과 반대 방향': 45, '운동 방향과 수직': 125, '운동 방향과 비스듬히': 70 };
+  const V0 = 110, DT = 0.25;
+  let P = null, rf = 0;
+  function acc(b) {
+    const a = A[st.dir]; if (!a) return [0, 0];
+    if (st.dir === '운동 방향과 같은 방향') return [a, 0];
+    if (st.dir === '운동 방향과 반대 방향') return [-a, 0];
+    if (st.dir === '운동 방향과 비스듬히') return [a * Math.SQRT1_2, -a * Math.SQRT1_2];
+    const sp = Math.hypot(b.vx, b.vy) || 1; return [a * b.vy / sp, -a * b.vx / sp];
   }
   function draw() {
-    const pts = path();
-    let g = '<line x1="20" y1="260" x2="580" y2="260" stroke="#c7c7cc" stroke-width="4"/>';
-    pts.forEach((p, i) => { g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i === pts.length - 1 ? 13 : 8) + '" fill="' + (i === pts.length - 1 ? '#FF9F0A' : '#ffcc80') + '"/>'; });
-    if (st.dir !== '힘 없음') {
-      const fa = { '운동 방향과 같은 방향': [1, 0], '운동 방향과 반대 방향': [-1, 0], '운동 방향과 수직': [0, -1], '운동 방향과 비스듬히': [.6, -.8] }[st.dir];
-      g += arrow(70, 100, 70 + fa[0] * 70, 100 + fa[1] * 70, R) + text(70, 70, '힘', R, 20);
+    let g = '<line x1="20" y1="285" x2="580" y2="285" stroke="#e5e5ea" stroke-width="3"/>';
+    if (P) {
+      P.pts.forEach((p) => { g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="#ffcc80"/>'; });
+      const b = P.b, a = acc(b), am = Math.hypot(a[0], a[1]), sp = Math.hypot(b.vx, b.vy);
+      g += '<circle cx="' + b.x + '" cy="' + b.y + '" r="12" fill="#FF9F0A"/>';
+      if (sp > 1) g += arrow(b.x + b.vx / sp * 15, b.y + b.vy / sp * 15, b.x + b.vx / sp * 15 + b.vx * .4, b.y + b.vy / sp * 15 + b.vy * .4, '#28A745', 3);
+      if (am > 0 && !P.stop) { const ux = a[0] / am, uy = a[1] / am, x2 = b.x - ux * 16, y2 = b.y - uy * 16; g += arrow(x2 - ux * 55, y2 - uy * 55, x2, y2, R) + text(x2 - ux * 66, y2 - uy * 66 - 4, '힘', R, 18); }
     }
     sv.innerHTML = g;
-    const sp = { '힘 없음': '그대로', '운동 방향과 같은 방향': '빨라짐', '운동 방향과 반대 방향': '느려짐', '운동 방향과 수직': '그대로', '운동 방향과 비스듬히': '변함' }[st.dir];
-    const dr = ['운동 방향과 수직', '운동 방향과 비스듬히'].includes(st.dir) ? '변함' : '그대로';
-    el.querySelector('#res').innerHTML = '속력 : <b>' + sp + '</b> &nbsp; 운동 방향 : <b>' + dr + '</b><br><span class="mute small">점은 같은 시간 간격마다 찍은 공의 위치</span>';
     el.querySelectorAll('.chip').forEach((b) => b.classList.toggle('sel', b.dataset.o === st.dir));
   }
-  el.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; st.dir = b.dataset.o; draw(); });
-  draw();
+  function result() {
+    const sp = { '힘 없음': '그대로', '운동 방향과 같은 방향': '빨라짐', '운동 방향과 반대 방향': '느려짐', '운동 방향과 수직': '그대로', '운동 방향과 비스듬히': '변함' }[st.dir];
+    const dr = ['운동 방향과 수직', '운동 방향과 비스듬히'].includes(st.dir) ? '변함' : '그대로';
+    el.querySelector('#res').innerHTML = '속력 : <b>' + sp + '</b> &nbsp; 운동 방향 : <b>' + dr + '</b><br><span class="mute small">점은 0.25초마다 찍은 공의 위치 · 힘은 계속 작용해요</span>';
+  }
+  function loop(t) {
+    const dt = Math.min(.05, (t - (P.lt || t)) / 1000); P.lt = t; const b = P.b;
+    for (let k = 0; k < 8 && !P.stop; k++) {
+      const h = dt / 8, a = acc(b); b.vx += a[0] * h; b.vy += a[1] * h;
+      if (st.dir === '운동 방향과 반대 방향' && b.vx <= 0) { b.vx = 0; b.vy = 0; P.stop = true; }
+      b.x += b.vx * h; b.y += b.vy * h; b.t += h;
+      if (st.dir === '운동 방향과 수직') { const th = Math.atan2(-b.vy, b.vx); P.turn = Math.max(P.turn, th < 0 ? th + 2 * Math.PI : th); }
+      if (b.t - P.last >= DT - 1e-9) { P.last = b.t; P.pts.push([b.x, b.y]); }
+    }
+    draw();
+    const end = P.stop || b.x > 585 || b.x < 10 || b.y < 12 || b.y > 280 || (st.dir === '운동 방향과 수직' && P.turn > 4.9) || b.t > 7 || !sv.isConnected;
+    if (!end) rf = requestAnimationFrame(loop); else { rf = 0; result(); }
+  }
+  function run() {
+    cancelAnimationFrame(rf);
+    const x0 = st.dir === '운동 방향과 수직' ? 200 : 40;
+    P = { b: { x: x0, y: 230, vx: V0, vy: 0, t: 0 }, pts: [[x0, 230]], last: 0, stop: false, turn: 0, lt: 0 };
+    el.querySelector('#res').innerHTML = '<span class="mute">공이 움직이는 중…</span>'; rf = requestAnimationFrame(loop);
+  }
+  el.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; st.dir = b.dataset.o; run(); });
+  draw(); el.querySelector('#res').innerHTML = '<span class="mute">단추를 눌러 공에 힘(바람)을 계속 줘 보세요.</span>';
   return () => ({ dir: st.dir });
 }
 
