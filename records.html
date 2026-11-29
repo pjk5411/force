@@ -80,10 +80,10 @@ details summary{cursor:pointer;padding:4px 0}
 </div>
 </div>
 <script type="module">
-import { auth, db, collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129r';
+import { auth, db, collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129s';
 
 const $ = (s) => document.querySelector(s);
-import { LESSON_IDS as LESSONS, topicOf, stdOf, STANDARDS, STD_SHORT, lessonOf } from './curriculum.js?v=20261129r';
+import { LESSON_IDS as LESSONS, topicOf, stdOf, STANDARDS, STD_SHORT, lessonOf } from './curriculum.js?v=20261129s';
 const TOPIC = new Proxy({}, { get: (o, k) => topicOf(k) });
 const LS = {};
 let uid = null, sessions = [], ALL = [], tab = 'stu';
@@ -145,7 +145,7 @@ async function cached(k, live, fetcher) {
 async function loadAll(force) {
   $('#bReload').disabled = true; FORCE = !!force;
   try {
-    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./' + l + '.items.js?v=20261129r'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
+    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./' + l + '.items.js?v=20261129s'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
     await loadTerms(); PLAN = null; Object.keys(SCACHE).forEach((k) => delete SCACHE[k]);
     const qs = await getDocs(query(collection(db, 'sessions'), where('owner', '==', uid)));
     ALL = qs.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
@@ -521,14 +521,31 @@ async function renderEval(pick) {
   h += '<div class="card"><div class="tblwrap"><table><tr><th rowspan="2">번호</th><th rowspan="2" class="l">이름</th>' + areas.map((A) => '<th colspan="' + (A.items.length + 1) + '">' + esc(A.name) + '</th>').join('') + '<th rowspan="2">총점</th></tr><tr>' +
     areas.map((A) => A.items.map((it) => '<th class="small">' + esc(it.name) + '<br><span class="mute">' + it.max + '점 · ' + (it.unit === 'g' ? '모둠' : '개인') + '</span></th>').join('') + '<th class="small">소계<br><span class="mute">' + A.items.reduce((n, x) => n + x.max, 0) + '점</span></th>').join('') + '</tr>' +
     rows.map((x) => '<tr class="click" data-sid="' + x.k + '"><td>' + x.r.n + '</td><td class="l">' + esc(x.r.name) + '</td>' + x.cells.map((A) => A.cs.map((c2) => '<td>' + c2.h + '</td>').join('') + '<td><b>' + A.sub + '</b></td>').join('') + '<td><b>' + (x.total || '') + '</b>' + (x.abs ? ' <span class="mute small">결시 있음</span>' : '') + '</td></tr>').join('') +
-    '</table></div><p class="mute small">여러 번 채점한 요소는 가장 높은 점수예요(×횟수). 결시는 학교 성적관리규정에 따라 인정점 등을 따로 처리하세요. 학생을 누르면 누적 기록이 열려요.</p><div class="row"><span class="sp"></span><button id="eCsv">엑셀(CSV)로 받기</button></div></div>';
+    '</table></div><p class="mute small">여러 번 채점한 요소는 가장 높은 점수예요(×횟수). 결시는 학교 성적관리규정에 따라 인정점 등을 따로 처리하세요. 학생을 누르면 누적 기록이 열려요.</p><div class="row"><span class="sp"></span><button id="eCsv" class="pri">엑셀로 받기</button></div></div>';
   $('#vEval').innerHTML = h;
-  $('#eCsv').onclick = (e) => {
+  $('#eCsv').onclick = async (e) => {
     e.stopPropagation();
-    const q = (t) => '"' + String(t == null ? '' : t).replace(/"/g, '""') + '"';
-    const head = ['학번', '번호', '이름', ...areas.flatMap((A) => [...A.items.map((it) => A.name + '-' + it.name + '(' + it.max + ')'), A.name + ' 소계']), '총점'];
-    const lines = [head.map(q).join(',')].concat(rows.map((x) => [x.k, x.r.n, x.r.name, ...x.cells.flatMap((A) => [...A.cs.map((c2) => c2.t), A.sub]), x.total || ''].map(q).join(',')));
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = '수행평가_' + TERM.name + '_' + c + '.csv'; a.click();
+    const { makeXlsx, colName, linesFor } = await import('./xlsx-lite.js?v=20261129s');
+    const [g, cn] = c.split('-').map(Number), W = 13;
+    const sheetFor = (A, ai) => {
+      const max = A.items.reduce((n, x) => n + x.max, 0), nc = 4 + A.items.length + 1;
+      const heads = A.items.map((it) => it.name + '\n(' + it.max + '점 · ' + (it.unit === 'g' ? '모둠' : '개인') + ')');
+      const hh = Math.max(2, ...heads.map((t) => linesFor(t, W))) * 16 + 6;
+      const rowsX = rows.map((x) => ({ cells: [{ v: g, s: 3 }, { v: cn, s: 3 }, { v: x.r.n, s: 3 }, { v: x.r.name, s: 4 }, ...x.cells[ai].cs.map((c2) => ({ v: c2.t === '' ? '' : (isNaN(+c2.t) ? c2.t : +c2.t), s: 3 })), { v: x.cells[ai].sub === '' ? '' : x.cells[ai].sub, s: 5 }] }));
+      return { name: A.name, cols: [6, 5, 6, 11, ...A.items.map(() => W), 9], freeze: 'A3', merges: ['A1:' + colName(nc - 1) + '1'],
+        rows: [{ h: 26, cells: [{ v: TERM.name + '  ' + g + '학년 ' + cn + '반  ' + A.name + ' (' + max + '점)', s: 1 }] },
+          { h: hh, cells: [{ v: '학년', s: 2 }, { v: '반', s: 2 }, { v: '번호', s: 2 }, { v: '이름', s: 2 }, ...heads.map((t) => ({ v: t, s: 2 })), { v: '합계\n(' + max + '점)', s: 2 }] }, ...rowsX] };
+    };
+    const sheets = areas.map(sheetFor);
+    if (areas.length > 1) {   // 영역이 둘 이상이면 영역 합계와 총점 시트도
+      const tot = areas.reduce((n, A) => n + A.items.reduce((m, x) => m + x.max, 0), 0), nc = 4 + areas.length + 1;
+      const heads = areas.map((A) => A.name + '\n(' + A.items.reduce((m, x) => m + x.max, 0) + '점)');
+      sheets.push({ name: '총점', cols: [6, 5, 6, 11, ...areas.map(() => W), 9], freeze: 'A3', merges: ['A1:' + colName(nc - 1) + '1'],
+        rows: [{ h: 26, cells: [{ v: TERM.name + '  ' + g + '학년 ' + cn + '반  수행평가 총점 (' + tot + '점)', s: 1 }] },
+          { h: Math.max(2, ...heads.map((t) => linesFor(t, W))) * 16 + 6, cells: [{ v: '학년', s: 2 }, { v: '반', s: 2 }, { v: '번호', s: 2 }, { v: '이름', s: 2 }, ...heads.map((t) => ({ v: t, s: 2 })), { v: '총점\n(' + tot + '점)', s: 2 }] },
+          ...rows.map((x) => ({ cells: [{ v: g, s: 3 }, { v: cn, s: 3 }, { v: x.r.n, s: 3 }, { v: x.r.name, s: 4 }, ...x.cells.map((A) => ({ v: A.sub === '' ? '' : A.sub, s: 3 })), { v: x.total || '', s: 5 }] }))] });
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(makeXlsx(sheets)); a.download = '수행평가_' + TERM.name + '_' + g + '학년' + cn + '반.xlsx'; a.click();
   };
 }
 
