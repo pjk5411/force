@@ -13,6 +13,11 @@ service cloud.firestore {
     function owns(code) { return isTeacher() && sess(code).owner == request.auth.uid; }
     function open(code) { return sess(code).active == true; }
 
+    // 선생님 전용 자료 (학기 · 명렬표) : 선생님 본인만 읽고 씀
+    match /teachers/{tid}/{rest=**} {
+      allow read, write: if isTeacher() && request.auth.uid == tid;
+    }
+
     match /sessions/{code} {
       // 입장 코드를 아는 학생은 지금 화면·보낸 활동만 읽을 수 있음
       allow read: if request.auth != null;
@@ -22,6 +27,7 @@ service cloud.firestore {
       // 입장한 학생 (학번)
       match /members/{uid} {
         allow read: if owns(code) || (request.auth != null && request.auth.uid == uid);
+        allow delete: if owns(code);
         allow create, update: if request.auth != null && request.auth.uid == uid && open(code)
           && request.resource.data.sid is string && request.resource.data.sid.size() <= 10;
       }
@@ -29,6 +35,7 @@ service cloud.firestore {
       // 학생 답 : 자기 답만 쓰고 자기 답만 읽음. 선생님은 전부 읽음
       match /answers/{aid} {
         allow read: if owns(code) || (request.auth != null && resource.data.uid == request.auth.uid);
+        allow delete: if owns(code);
         allow create, update: if request.auth != null && open(code)
           && request.resource.data.uid == request.auth.uid
           && aid == request.resource.data.pushId + '__' + request.auth.uid;
