@@ -58,6 +58,65 @@ for old, sit, res in [('A 알루미늄 캔이 찌그러진다.', 'A 알루미늄
 p4 = p4.replace('top:250px;width:1680px;display:grid', 'top:300px;width:1680px;display:grid').replace('height:740px;', 'height:690px;')
 
 define = define.replace('data-sec="1">', 'data-sec="1" data-qcheck>', 1)
+# 운동 상태 시뮬레이션: 빠르기·운동 방향이 바뀌는 것을 공의 다중 섬광 사진처럼 눈으로 확인
+define = define.replace('<section class="scene s-light"', '<section class="scene s-light" id="sc-define"', 1)
+_i = define.index('<div class="abs card st" data-s="3" style="left:120px;top:560px;width:800px">')
+_j = define.index('<div class="copy">')
+define = define[:_i] + """<div class="abs card st" data-s="3" style="left:120px;top:470px;width:520px;height:520px">
+    <div class="mute mid">운동 상태란?</div>
+    <div class="big" style="margin-top:10px">빠르기 + 운동 방향</div>
+    <div class="mid" style="margin-top:26px;line-height:1.6">빠르기만 바뀌어도,<br>방향만 바뀌어도<br><b>운동 상태가 변한 것</b>이에요.</div>
+    <div class="mid mute" style="margin-top:22px;line-height:1.5;font-size:26px">예) 공을 차면 빠르기와 방향이 바뀐다.<br>캔을 세게 쥐면 모양이 바뀐다.</div>
+  </div>
+  <div class="abs card nonav" style="left:680px;top:470px;width:1120px;height:520px;padding:20px 28px">
+    <div style="display:flex;gap:8px" id="msBtns">
+      <button class="btn ghost" style="font-size:26px;padding:8px 18px" data-m="0">힘 없음</button><button class="btn ghost" style="font-size:26px;padding:8px 18px" data-m="1">뒤에서 밀기</button><button class="btn ghost" style="font-size:26px;padding:8px 18px" data-m="2">앞에서 막기</button><button class="btn ghost" style="font-size:26px;padding:8px 18px" data-m="3">옆에서 치기</button><button class="btn ghost" style="font-size:26px;padding:8px 18px" data-m="4">비스듬히 세게</button>
+    </div>
+    <svg id="msSvg" viewBox="0 0 1064 320" width="1064" height="320" style="margin-top:12px;background:#fff;border-radius:14px"></svg>
+    <div id="msOut" class="mid" style="margin-top:12px;min-height:44px;display:flex;gap:14px;flex-wrap:wrap;align-items:center"><span class="mute">단추를 눌러 공에 힘을 줘 보세요. 점 사이 간격 = 빠르기</span></div>
+  </div>
+  """ + define[_j:]
+define = define.replace('빠르기만 바뀌어도, 방향만 바뀌어도 운동 상태가 변한 거예요.', '빠르기만 바뀌어도, 방향만 바뀌어도 운동 상태가 변한 거예요. 시뮬레이션으로 확인해 볼까요? 점 사이 간격이 넓어지면 빨라진 것, 좁아지면 느려진 것, 줄이 꺾이면 방향이 바뀐 거예요.')
+MS_JS = r"""
+/* 1b. 운동 상태 시뮬레이션 */
+(function(){
+  var sv=document.getElementById('msSvg'); if(!sv)return;
+  var V0=190, X0=40, Y0=235, HIT=430, rf=0, t0=0, mode=-1, pts=[], ball=null, done=false, hitT=-1;
+  /* [빠르기 배율, 방향 변화(도, 위쪽+), 힘 방향(도), 빠르기 글, 방향 글] */
+  var M=[[1,0,null,'그대로','그대로'],[1.9,0,0,'빨라짐','그대로'],[0.4,0,180,'느려짐','그대로'],[1,38,90,'그대로','바뀜'],[1.7,34,58,'빨라짐','바뀜']];
+  function ar(x1,y1,x2,y2,c,w){var a=Math.atan2(y2-y1,x2-x1),h=16;return '<line x1="'+x1+'" y1="'+y1+'" x2="'+(x2-Math.cos(a)*h*.8)+'" y2="'+(y2-Math.sin(a)*h*.8)+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/><polygon points="'+x2+','+y2+' '+(x2-h*Math.cos(a-.45))+','+(y2-h*Math.sin(a-.45))+' '+(x2-h*Math.cos(a+.45))+','+(y2-h*Math.sin(a+.45))+'" fill="'+c+'"/>'}
+  function draw(){
+    var s='<line x1="0" y1="'+(Y0+26)+'" x2="1064" y2="'+(Y0+26)+'" stroke="#e5e5ea" stroke-width="2" stroke-dasharray="8 8"/>';
+    pts.forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="9" fill="#2F7CF6" opacity=".35"/>'});
+    if(ball){
+      var t=performance.now()/1000-t0;
+      if(hitT>=0&&M[mode][2]!=null){var op=t-hitT<0.8?1:.4;s+='<g opacity="'+op+'">';var fa=M[mode][2]*Math.PI/180,hz=Math.abs(Math.sin(fa))<.1,fx=HIT,fy=hz?Y0-48:Y0,L=hz?100:62,gp=hz?18:22,bx=fx-Math.cos(fa)*(L+gp),by=fy+Math.sin(fa)*(L+gp);
+        s+=ar(bx,by,bx+Math.cos(fa)*L,by-Math.sin(fa)*L,'#FF3B30',8)+'<text x="'+(hz?bx+Math.cos(fa)*L/2:bx-24)+'" y="'+(hz?by-16:by-26)+'" font-size="26" font-weight="700" fill="#FF3B30" text-anchor="middle">힘</text></g>'}
+      s+='<circle cx="'+ball.x+'" cy="'+ball.y+'" r="16" fill="#2F7CF6"/>';
+      var sp=Math.hypot(ball.vx,ball.vy),k=0.42;
+      s+=ar(ball.x+ball.vx/sp*22,ball.y+ball.vy/sp*22,ball.x+ball.vx/sp*22+ball.vx*k,ball.y+ball.vy/sp*22+ball.vy*k,'#28A745',5);
+    }
+    sv.innerHTML=s;
+  }
+  function out(){var m=M[mode],ch=m[3]!=='그대로'||m[4]!=='그대로';
+    document.getElementById('msOut').innerHTML='<span>빠르기 <b style="color:'+(m[3]==='그대로'?'#8e8e93':'#FF3B30')+'">'+m[3]+'</b></span><span>운동 방향 <b style="color:'+(m[4]==='그대로'?'#8e8e93':'#FF3B30')+'">'+m[4]+'</b></span><span>→ 운동 상태 <b style="color:'+(ch?'#FF3B30':'#2F7CF6')+'">'+(ch?'변했어요':'변하지 않았어요')+'</b></span>'}
+  function loop(){
+    var t=performance.now()/1000-t0;
+    var dt=1/60; /* 섬광 간격 0.2초 */
+    while(ball.t+dt<=t){ball.t+=dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+      if(hitT<0&&ball.x>=HIT){hitT=ball.t;var m=M[mode],a=-m[1]*Math.PI/180,v=V0*m[0];ball.vx=v*Math.cos(a);ball.vy=v*Math.sin(a);out()}
+      if(ball.t-ball.last>=0.2-1e-9){ball.last=ball.t;pts.push([ball.x,ball.y])}}
+    draw();
+    if(ball.x<1040&&ball.y>20&&t<9)rf=requestAnimationFrame(loop);else rf=0;
+  }
+  function run(m){cancelAnimationFrame(rf);mode=m;pts=[[X0,Y0]];hitT=-1;ball={x:X0,y:Y0,vx:V0,vy:0,t:0,last:0};t0=performance.now()/1000;
+    document.getElementById('msOut').innerHTML='<span class="mute">공이 움직이는 중… 점 사이 간격과 줄의 방향을 보세요.</span>';
+    Array.prototype.forEach.call(document.querySelectorAll('#msBtns .btn'),function(b){b.classList.toggle('sel',+b.dataset.m===m)});rf=requestAnimationFrame(loop)}
+  document.getElementById('msBtns').addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(b){run(+b.dataset.m);b.blur()}});
+  reg('sc-define',{enter:function(){pts=[];ball=null;draw()},leave:function(){cancelAnimationFrame(rf);rf=0}});
+})();
+"""
+
 
 arrow = arrow.replace('data-sec="1">', 'data-sec="1" data-push="sim-arrow">', 1)
 arrow = arrow.replace(COPY, '<div class="abs lv" data-k="sum" style="left:1200px;top:930px;width:600px"></div>\n  ' + COPY, 1)
@@ -252,6 +311,7 @@ new_script = engine + keep + new_js + start
 title_fix = head.replace('<title>힘의 작용 · 여러 가지 힘</title>', '<title>힘의 작용 1차시 · 힘의 표현</title>\n<meta name="lesson" content="force-1">')
 out = (title_fix + '</style>\n</head>\n' + pre_stage + '\n\n' + '\n\n'.join(scenes) + '\n\n' + chrome + new_script +
        '\n<script type="module" src="live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
+out = out.replace('/* ---------- 시작', MS_JS + '\n/* ---------- 시작', 1)
 out = solo_patch.apply(out)
 open(OUT, 'w', encoding='utf-8').write(out)
 print('장면', len(scenes), '개 ·', round(len(out) / 1024), 'KB')
