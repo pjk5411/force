@@ -32,7 +32,8 @@ body = script[script.index('/* 0. 풍선 */'):script.index('/* ---------- 시작
 blocks = re.split(r'(?m)^(?=/\* [0-9A-Za-z])', body)
 # 장면이 없는 시뮬레이션이 오류를 내도 나머지는 돌아가도록 블록마다 감쌈
 safe_blocks = ''.join('try{\n%s\n}catch(e){console.warn("sim block skipped",e&&e.message)}\n' % b for b in blocks if b.strip())
-RULER = [("$('#gameBtn').addEventListener('click',function(){reset();", "$('#gameBtn').addEventListener('click',function(){if(window.__rulerBlock&&window.__rulerBlock())return;reset();"),
+RULER = [("if(st==='wait'){reset();res.textContent='반칙! 미리 움찔했어요.'}", "if(st==='wait'){reset();res.textContent='반칙! 미리 움찔했어요. (기회 1번 사용)';window.__rulerResult&&window.__rulerResult(null)}"),
+         ("$('#gameBtn').addEventListener('click',function(){reset();", "$('#gameBtn').addEventListener('click',function(){if(window.__rulerBlock&&window.__rulerBlock())return;reset();"),
          ("else if(st==='fall'){st='idle';res.textContent='놓쳤어요! 30 cm로 기록.'}", "else if(st==='fall'){st='idle';res.textContent='놓쳤어요! 30 cm로 기록.';window.__rulerResult&&window.__rulerResult(30)}"),
          ("res.innerHTML=d>30?'놓쳤어요! 30 cm로 기록.':'잡았다! <span style=\"color:var(--ang)\">'+d.toFixed(1)+' cm</span> · 반응 시간 약 '+s.toFixed(2)+'초'}});",
           "res.innerHTML=d>30?'놓쳤어요! 30 cm로 기록.':'잡았다! <span style=\"color:var(--ang)\">'+d.toFixed(1)+' cm</span> · 반응 시간 약 '+s.toFixed(2)+'초';window.__rulerResult&&window.__rulerResult(Math.min(30,+d.toFixed(1)))}});")]
@@ -167,53 +168,120 @@ def numbers_scene(L, qid, it):
 '''
 
 def one_newton_scene(L):
-    btns = ''.join('<button class="btn ghost" data-ob="%d">%s <span class="mute">%s g</span></button>' % (i, n, g) for i, (n, g) in enumerate(OBJS))
+    rows = ''.join('<div class="onrow"><span class="nm">%s</span><button class="btn ghost" data-dn="%d" aria-label="%s 빼기">−</button><span class="cnt" id="onC%d">0</span><button class="btn ghost" data-up="%d" aria-label="%s 더하기">+</button></div>' % (n, i, n, i, i, n) for i, (n, g) in enumerate(OBJS))
     return f'''<!-- ============ 1 N 만들어 보기 ============ -->
-<section class="scene s-light" id="sc-1n" data-title="3 · 1 N 만들어 보기" data-sec="3">
-  <div class="head"><div class="tag">3 중력 · 미션 시뮬레이션</div><h1>물건을 골라 1 N을 만들어 봐요</h1></div>
-  <svg id="onSvg" class="abs" style="left:120px;top:240px" width="700" height="760" viewBox="0 0 700 760"></svg>
-  <div class="abs card nonav" style="left:880px;top:250px;width:920px;padding:30px 40px">
-    <div class="mid">물건을 눌러 용수철저울에 매달아요. 매단 물건을 누르면 빠져요.</div>
-    <div id="onBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px">{btns}</div>
-    <div id="onList" class="mid" style="margin-top:22px;min-height:50px;display:flex;flex-wrap:wrap;gap:10px"></div>
-    <div class="big" style="margin-top:16px">질량 <span id="onG" class="acc">0 g</span> &nbsp; 무게 <span id="onN" style="color:var(--f1)">0.00 N</span></div>
-    <div id="onMsg" class="mid" style="margin-top:12px;min-height:44px">아직 아무것도 매달지 않았어요.</div>
-    <button class="btn ghost" id="onReset" style="margin-top:14px">모두 빼기</button>
+<style>
+#sc-1n .onrow{{display:grid;grid-template-columns:1fr 76px 70px 76px;align-items:center;gap:10px;margin-top:10px;font-size:34px}}
+#sc-1n .onrow .btn{{padding:4px 0;font-size:38px;line-height:1.1}}
+#sc-1n .onrow .cnt{{text-align:center;font-weight:700;font-size:38px}}
+#sc-1n #onIn{{width:170px;font-size:38px;padding:6px 12px;border-radius:12px;border:2px solid var(--mute);background:transparent;color:var(--fg);text-align:center}}
+</style>
+<section class="scene s-dark" id="sc-1n" data-title="3 · 1 N 만들어 보기" data-sec="3">
+  <div class="head"><div class="tag">3 중력 · 미션 시뮬레이션</div><h1>용수철저울로 1 N을 만들어 봐요</h1></div>
+  <svg id="onSvg" class="abs nonav" style="left:100px;top:200px" width="860" height="840" viewBox="0 0 860 840"></svg>
+  <div class="abs card nonav" style="left:1000px;top:230px;width:800px;padding:26px 40px">
+    <div class="mid">물건을 바구니에 담아 매달아요. 용수철이 멈추면 <b>눈금</b>을 읽어 보세요.</div>
+    <div id="onRows" style="margin-top:8px">{rows}</div>
+    <div class="mid" style="margin-top:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">내가 읽은 눈금 <input id="onIn" type="number" inputmode="decimal" step="0.01" min="0" max="2" placeholder="0.00"> N <button class="btn" id="onChk">확인</button></div>
+    <div id="onMsg" class="mid" style="margin-top:14px;min-height:96px;line-height:1.5"></div>
+    <button class="btn ghost" id="onReset" style="margin-top:6px">모두 빼기</button>
   </div>
-  <div class="abs mid mute st" data-s="1" style="left:880px;top:900px;width:920px">1 N은 질량 약 102 g인 물체의 무게예요. (100 g → 0.98 N)</div>
+  <div class="abs mid mute st" data-s="1" style="left:1000px;top:985px;width:800px">눈금 한 칸은 0.1 N · 1 N은 질량 약 102 g인 물체의 무게예요.</div>
   {COPY}
-  <div class="script">미션 전에 화면으로 먼저 연습해 봐요. 지우개, 딱풀, 볼펜, 동전 같은 물건을 하나씩 매달면서 저울 눈금이 1 N에 가까워지게 만들어 보세요. (1단계) 1 N은 질량 약 102 g인 물체의 무게예요. 지우개 4개면 100 g, 0.98 N으로 거의 1 N이죠.</div>
+  <div class="script">미션 전에 화면으로 먼저 연습해 봐요. 지우개, 가위, 펜, 딱풀, 자를 바구니에 담으면 용수철이 늘어나요. 출렁이다가 멈추면 눈금을 읽어서 써 보세요. 1 N에 맞춰 볼까요? (1단계) 눈금 한 칸은 0.1 N이에요. 1 N은 질량 약 102 g인 물체의 무게예요.</div>
 </section>
 '''
 
-OBJS = [('지우개', 25), ('딱풀', 20), ('볼펜', 10), ('연필', 5), ('100원 동전', 5), ('클립', 1)]
+# 물건 질량(g)은 화면에 나오지 않는다. 눈금으로만 읽게 한다.
+OBJS = [('지우개', 20), ('가위', 45), ('펜', 10), ('딱풀', 25), ('자', 15)]
 ONE_N_JS = r"""
-/* 3b. 1 N 만들어 보기 */
+/* 3b. 1 N 만들어 보기 · 용수철 진동(감쇠)으로 실제처럼 늘어남 */
 (function(){
   var sv=$('#onSvg'); if(!sv)return;
-  var O=%s, list=[];
-  function g(){return list.reduce(function(a,i){return a+O[i][1]},0)}
+  var O=%s, C=O.map(function(){return 0}), MAXC=9;
+  var K=20, G=9.8, M0=0.03, ZETA=0.14, PXM=2400, XMAX=0.106;   /* 20 N/m · 0.1 N = 12 px */
+  var x=0, v=0, rf=0, last=0, cx=330, Z0=130, msgT='';
+  function mass(){return C.reduce(function(a,c,i){return a+c*O[i][1]},0)/1000}
+  function N(){return mass()*G}
+  function ext(){return Math.min(x,XMAX)*PXM}
+  function scale(){ /* 눈금판 + 지시침 */
+    var s='', e=ext();
+    s+='<rect x="'+(cx-34)+'" y="96" width="68" height="300" rx="12" fill="url(#onTube)" stroke="#8e8e93"/>';
+    var coil='M'+cx+' 104';for(var j=0;j<16;j++)coil+=' L'+(cx+(j%%2?-15:15))+' '+(108+(j+1)*(Z0-112+e)/16);
+    s+='<path d="'+coil+'" stroke="#C7C7CC" stroke-width="3" fill="none"/>';
+    for(var k=0;k<=20;k++){var y=Z0+k*12,mj=k%%5===0;s+='<line x1="'+(cx+14)+'" y1="'+y+'" x2="'+(cx+(mj?34:26))+'" y2="'+y+'" stroke="#222" stroke-width="'+(mj?2.4:1.4)+'"/>';
+      if(mj)s+='<text x="'+(cx+42)+'" y="'+(y+8)+'" font-size="22" fill="#e5e5ea" font-weight="600">'+(k/10).toFixed(1)+'</text>'}
+    s+='<text x="'+(cx+42)+'" y="'+(Z0-22)+'" font-size="18" fill="#a1a1a6">N</text>';
+    var py=Z0+e;
+    s+='<rect x="'+(cx-7)+'" y="'+py+'" width="14" height="'+(392-Z0)+'" fill="url(#onBrass)"/>';
+    s+='<polygon points="'+(cx-22)+','+(py-3)+' '+(cx+34)+','+(py-3)+' '+(cx+34)+','+(py+3)+' '+(cx-22)+','+(py+3)+'" fill="#FF453A"/>';
+    return s}
+  function item(i,x0,y0){ /* 바구니 속 물건 그림 (질량·이름 숫자 없음) */
+    if(i===0)return '<rect x="'+x0+'" y="'+(y0-22)+'" width="40" height="22" rx="4" fill="#fafafa" stroke="#bbb"/><rect x="'+(x0+16)+'" y="'+(y0-23)+'" width="24" height="24" rx="2" fill="#2F7CF6"/>';
+    if(i===1)return '<circle cx="'+(x0+10)+'" cy="'+(y0-12)+'" r="9" fill="none" stroke="#FF6A3D" stroke-width="5"/><circle cx="'+(x0+30)+'" cy="'+(y0-12)+'" r="9" fill="none" stroke="#FF6A3D" stroke-width="5"/><path d="M'+(x0+14)+' '+(y0-20)+' L'+(x0+26)+' '+(y0-72)+' L'+(x0+22)+' '+(y0-20)+'z M'+(x0+26)+' '+(y0-20)+' L'+(x0+14)+' '+(y0-72)+' L'+(x0+18)+' '+(y0-20)+'z" fill="#d2d2d7" stroke="#8e8e93"/>';
+    if(i===2)return '<rect x="'+(x0+15)+'" y="'+(y0-78)+'" width="10" height="78" rx="4" fill="#E5E5EA" stroke="#8e8e93"/><rect x="'+(x0+15)+'" y="'+(y0-78)+'" width="10" height="20" rx="3" fill="#2F7CF6"/>';
+    if(i===3)return '<rect x="'+(x0+6)+'" y="'+(y0-50)+'" width="28" height="50" rx="5" fill="#FFD60A"/><rect x="'+(x0+6)+'" y="'+(y0-62)+'" width="28" height="15" rx="4" fill="#E53935"/>';
+    return '<rect x="'+(x0+12)+'" y="'+(y0-96)+'" width="16" height="96" rx="2" fill="#B9E3F5" stroke="#5aa9c9"/>'+[1,2,3,4,5,6,7].map(function(q){return '<line x1="'+(x0+12)+'" y1="'+(y0-96+q*12)+'" x2="'+(x0+(q%%2?20:22))+'" y2="'+(y0-96+q*12)+'" stroke="#2a6f8f" stroke-width="1.5"/>'}).join('')}
   function draw(){
-    var m=g(), N=m/1000*9.8, ext=Math.min(N,2)*150, cx=330;
-    var s='<rect x="'+(cx-90)+'" y="20" width="180" height="18" rx="6" fill="#8E8E93"/><line x1="'+cx+'" y1="38" x2="'+cx+'" y2="70" stroke="#5f6368" stroke-width="4"/>';
-    s+='<rect x="'+(cx-55)+'" y="70" width="110" height="'+(380)+'" rx="18" fill="#e8eaed" stroke="#9aa0a6" stroke-width="3"/>';
-    for(var k=0;k<=20;k++){var y=110+k*15;s+='<line x1="'+(cx+20)+'" y1="'+y+'" x2="'+(cx+(k%%5?36:48))+'" y2="'+y+'" stroke="#5f6368" stroke-width="2"/>';if(k%%5===0)s+=TX(cx+90,y+8,(k/10).toFixed(1),'#5f6368',22,'start')}
-    var coil='M'+cx+' 90';for(var j=0;j<14;j++)coil+=' L'+(cx+(j%%2?-18:18))+' '+(90+(j+1)*(20+ext)/14);
-    s+='<path d="'+coil+'" fill="none" stroke="#5f6368" stroke-width="4"/>';
-    var py=110+20+ext; s+='<polygon points="'+(cx-30)+','+py+' '+(cx+18)+','+(py-7)+' '+(cx+18)+','+(py+7)+'" fill="#d93025"/>';
-    s+=TX(cx+120,py+10,N.toFixed(2)+' N','#d93025',30,'start');
-    s+='<line x1="'+cx+'" y1="450" x2="'+cx+'" y2="490" stroke="#5f6368" stroke-width="4"/><path d="M'+(cx-110)+' 490 L'+(cx+110)+' 490 L'+(cx+80)+' 520 L'+(cx-80)+' 520 Z" fill="#bdc1c6"/>';
-    list.forEach(function(i,n){var col=n%%5,row=Math.floor(n/5);s+='<rect x="'+(cx-108+col*44)+'" y="'+(452-row*34)+'" width="40" height="32" rx="6" fill="#E8B878" stroke="#a46a2a" stroke-width="1.5"/>'+TX(cx-88+col*44,474-row*34,O[i][0].slice(0,1),'#6a3f10',18)});
+    var e=ext(), s='', hy=410+e;
+    s+='<defs><linearGradient id="onTube" x1="0" x2="1"><stop offset="0" stop-color="#9a9aa0"/><stop offset=".25" stop-color="#f4f4f6"/><stop offset=".55" stop-color="#d9d9de"/><stop offset="1" stop-color="#8e8e93"/></linearGradient>'+
+      '<linearGradient id="onBrass" x1="0" x2="1"><stop offset="0" stop-color="#A95F12"/><stop offset=".45" stop-color="#E9A23B"/><stop offset="1" stop-color="#8A4E10"/></linearGradient>'+
+      '<linearGradient id="onMetal" x1="0" x2="1"><stop offset="0" stop-color="#6B6E73"/><stop offset=".4" stop-color="#D5D8DC"/><stop offset=".7" stop-color="#A2A6AB"/><stop offset="1" stop-color="#5C5F63"/></linearGradient>'+
+      '<clipPath id="onLens"><circle cx="690" cy="300" r="125"/></clipPath></defs>';
+    /* 스탠드 */
+    s+='<rect x="600" y="20" width="22" height="800" fill="url(#onMetal)"/><rect x="520" y="808" width="220" height="22" rx="6" fill="#3a3a3c"/>';
+    s+='<rect x="'+(cx-6)+'" y="30" width="'+(620-cx)+'" height="14" rx="4" fill="url(#onMetal)"/><rect x="592" y="20" width="38" height="34" rx="6" fill="#48484A"/>';
+    s+='<path d="M'+cx+' 44 v26" stroke="#8e8e93" stroke-width="5"/><circle cx="'+cx+'" cy="80" r="10" fill="none" stroke="#a1a1a6" stroke-width="5"/>';
+    s+=scale();
+    s+='<rect x="'+(cx-30)+'" y="'+(392+e)+'" width="60" height="16" rx="5" fill="url(#onBrass)"/>';
+    /* 고리 · 바구니 */
+    s+='<path d="M'+cx+' '+(hy)+' c-20 0 -20 20 0 20 c20 0 20 20 0 20" stroke="#a1a1a6" stroke-width="5" fill="none"/>';
+    var by=hy+110, bw=260;
+    s+='<line x1="'+cx+'" y1="'+(hy+40)+'" x2="'+(cx-bw/2)+'" y2="'+by+'" stroke="#d2d2d7" stroke-width="2.5"/><line x1="'+cx+'" y1="'+(hy+40)+'" x2="'+(cx+bw/2)+'" y2="'+by+'" stroke="#d2d2d7" stroke-width="2.5"/>';
+    /* 물건: 종류별로 칸을 나눠 세우고 겹쳐 담기 */
+    var col=bw/5;
+    s+='<path d="M'+(cx-bw/2)+' '+by+' L'+(cx+bw/2)+' '+by+' L'+(cx+bw/2-14)+' '+(by+34)+' L'+(cx-bw/2+14)+' '+(by+34)+'z" fill="#8E6B3F" stroke="#5c4326" stroke-width="2"/>';
+    for(var q=1;q<6;q++)s+='<line x1="'+(cx-bw/2+q*bw/6)+'" y1="'+by+'" x2="'+(cx-bw/2+14+q*(bw-28)/6)+'" y2="'+(by+34)+'" stroke="#5c4326" stroke-width="1.5"/>';
+    /* 바구니에 담긴 물건 (종류별 칸 · 겹쳐 쌓기) */
+    var it='';C.forEach(function(c,i){for(var k=0;k<c;k++){var ox=(i*col+(col-40)/2)/1.35+(k%%3-1)*9, oy=-(i===0?k*16:i===3?k*12:k*5);it+=item(i,ox,oy)}});
+    s+='<g transform="translate('+(cx-bw/2)+' '+(by+14)+') scale(1.35)">'+it+'</g>';
+    /* 돋보기: 지시침 근처 눈금 크게 */
+    var py=Z0+e, sc=2.3;
+    s+='<g clip-path="url(#onLens)"><rect x="560" y="170" width="260" height="260" fill="#2c2c2e"/><g transform="translate('+(630-sc*cx)+' '+(300-sc*py)+') scale('+sc+')">'+scale()+'</g></g>';
+    s+='<circle cx="690" cy="300" r="125" fill="none" stroke="#d2d2d7" stroke-width="8"/><line x1="'+(690-88)+'" y1="'+(300+88)+'" x2="'+(690-130)+'" y2="'+(300+130)+'" stroke="#d2d2d7" stroke-width="14" stroke-linecap="round"/>';
+    s+='<line x1="'+(cx+36)+'" y1="'+py+'" x2="'+(690-125)+'" y2="300" stroke="#d2d2d7" stroke-width="1.5" stroke-dasharray="5 5" opacity=".6"/>';
     sv.innerHTML=s;
-    $('#onG').textContent=m+' g'; $('#onN').textContent=N.toFixed(2)+' N';
-    $('#onList').innerHTML=list.map(function(i,n){return '<button class="btn ghost" data-rm="'+n+'" style="font-size:24px;padding:6px 14px">'+O[i][0]+' ✕</button>'}).join('');
-    var msg=!list.length?'아직 아무것도 매달지 않았어요.':Math.abs(N-1)<=0.05?'<b style="color:var(--ok,#1e8e3e)">1 N 완성! 약 '+m+' g이 '+N.toFixed(2)+' N이에요.</b>':N<1?'조금 더 매달아 봐요. ('+(1-N).toFixed(2)+' N 부족)':'조금 빼 봐요. ('+(N-1).toFixed(2)+' N 넘침)';
-    $('#onMsg').innerHTML=msg;
   }
-  $('#onBtns').addEventListener('click',function(e){var b=e.target.closest('[data-ob]');if(!b||list.length>=30)return;list.push(+b.dataset.ob);draw();b.blur()});
-  $('#onList').addEventListener('click',function(e){var b=e.target.closest('[data-rm]');if(!b)return;list.splice(+b.dataset.rm,1);draw()});
-  $('#onReset').addEventListener('click',function(){list=[];draw()});
-  reg('sc-1n',{enter:draw});
+  function moving(){return Math.abs(v)>0.01||Math.abs(x-Math.min(mass()*G/K,XMAX))>0.0006}
+  function tick(t){
+    var dt=Math.min(0.033,(t-(last||t))/1000);last=t;
+    var m=mass()+M0, w=Math.sqrt(K/m);
+    for(var n=0;n<8;n++){var h=dt/8, a=(mass()*G-K*x)/m-2*ZETA*w*v; v+=a*h; x+=v*h;
+      if(x>XMAX){x=XMAX;v=0} if(x<0){x=0;v=Math.max(0,v)}}
+    draw();
+    if(moving())rf=requestAnimationFrame(tick); else {x=Math.min(mass()*G/K,XMAX);v=0;draw();rf=0;last=0}
+  }
+  function go(){if(!rf){last=0;rf=requestAnimationFrame(tick)}}
+  function counts(){C.forEach(function(c,i){$('#onC'+i).textContent=c})}
+  function changed(){counts();$('#onIn').value='';
+    $('#onMsg').innerHTML=mass()*G>2.1?'<span style="color:#FF9F0A">지시침이 끝까지 내려갔어요. 이 저울로 잴 수 있는 범위(2 N)를 넘었어요. 조금 빼 보세요.</span>':'';go()}
+  $('#onRows').addEventListener('click',function(e){var b=e.target.closest('[data-up],[data-dn]');if(!b)return;
+    if(b.dataset.up!=null){var i=+b.dataset.up;if(C[i]>=MAXC)return;C[i]++}else{var i=+b.dataset.dn;if(!C[i])return;C[i]--}
+    changed()});
+  $('#onReset').addEventListener('click',function(){C=C.map(function(){return 0});changed()});
+  function check(){
+    var r=parseFloat($('#onIn').value), F=N(), msg=$('#onMsg');
+    if(rf){msg.innerHTML='용수철이 멈춘 뒤에 읽어요.';return}
+    if(isNaN(r)){msg.innerHTML='읽은 눈금을 숫자로 써 주세요.';return}
+    if(F>2.1){msg.innerHTML='<span style="color:#FF9F0A">범위를 넘어서 정확히 읽을 수 없어요. 조금 빼 보세요.</span>';return}
+    if(Math.abs(r-F)<=0.05){
+      var one=Math.abs(F-1)<=0.05;
+      msg.innerHTML='<b style="color:#34C759">잘 읽었어요! 눈금은 약 '+F.toFixed(2)+' N이에요.</b><br>'+(one?'<b style="color:#FFD60A">🎉 1 N 완성!</b>':F<1?'1 N이 되려면 조금 더 담아 봐요.':'1 N보다 커요. 조금 빼 봐요.');
+    } else msg.innerHTML='<span style="color:#FF9F0A">다시 읽어 보세요. 지시침이 가리키는 곳을 돋보기로 확인해요. (한 칸 = 0.1 N)</span>';
+  }
+  $('#onChk').addEventListener('click',check);
+  $('#onIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();check()}});
+  reg('sc-1n',{enter:function(){draw();counts()},leave:function(){if(rf)cancelAnimationFrame(rf);rf=0;x=Math.min(mass()*G/K,XMAX);v=0}});
 })();
 """ % json.dumps(OBJS, ensure_ascii=False)
 

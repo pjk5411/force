@@ -12,6 +12,10 @@ def apply(html):
                         "STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';\nif(SOLO) document.body.classList.add('solo');", 1)
     html = html.replace("function next(){", "function next(){ if(SOLO)return;", 1)
     html = html.replace("function prev(){", "function prev(){ if(SOLO)return;", 1)
+    # 글자 입력 칸에서 누른 키(Backspace·Enter 등)로 화면이 넘어가지 않게
+    k = "var tg=e.target&&e.target.tagName, key=e.key;"
+    assert k in html
+    html = html.replace(k, k + "if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;", 1)
     k = "addEventListener('keydown',function(e){\n  if(e.ctrlKey||e.metaKey||e.altKey)return;"
     assert k in html
     html = html.replace(k, k + "\n  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;", 1)
