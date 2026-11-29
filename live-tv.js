@@ -7,10 +7,10 @@
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
-} from './live-common.js?v=20261129e';
+} from './live-common.js?v=20261129f';
 // 이 수업 화면의 차시 (예: <meta name="lesson" content="force-2">) → 그 차시 문항 파일을 불러옴
 const LESSON_META = (document.querySelector('meta[name="lesson"]') || {}).content || 'force-1';
-const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261129e');
+const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261129f');
 
 const L = window.LESSON;
 const STU = new URLSearchParams(location.search).get('s') === '1';
@@ -75,6 +75,12 @@ css.textContent = `
 #lvFind .r.sel,#lvFind .r:hover{background:rgba(41,151,255,.25)}
 .pushbox{position:absolute;right:120px;top:150px;z-index:4;display:none;gap:12px;align-items:center}
 .pushbox.withans{right:420px}
+.pushbox.low{top:968px}
+.lvb{display:none}
+body.live .lvb.on{display:block}
+.board{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:rgba(255,214,10,.14);border-radius:18px;padding:16px 24px;font-size:28px}
+.board b{color:#FFD60A}
+.board .rk{background:rgba(255,255,255,.1);border-radius:999px;padding:6px 16px}
 body.live .pushbox{display:flex}
 .pushbox button{font-size:26px;font-weight:600;padding:12px 26px;border-radius:999px;background:var(--acc);color:#fff}
 .s-dark .pushbox button,.s-black .pushbox button{color:#000}
@@ -156,11 +162,19 @@ function init() {
     if (!id || (!ITEMS[id] && !sc.dataset.try)) return;
     const pb = mk('<div class="pushbox nonav"><span class="st2"></span>' + (sc.dataset.try ? '' : '<button class="ghost pb-res">결과 보기</button>') + '<button class="pb-send">학생에게 보내기</button></div>');
     if ($('.ansbtn', sc)) pb.classList.add('withans');
+    // 장면 오른쪽 위에 이미 단추가 있으면(예: 지구에서/달에서) 보내기 단추는 아래쪽으로
+    const clash = $$('.abs', sc).some((el) => {
+      if (el.querySelector('.ansbtn')) return false;
+      const t = parseFloat(el.style.top), l = parseFloat(el.style.left);
+      return t <= 215 && l >= 900 && !el.closest('.head');
+    });
+    if (clash) pb.classList.add('low');
     sc.appendChild(pb);
     $('.pb-send', pb).addEventListener('click', (e) => {
       e.stopPropagation(); e.target.blur();
       const cur = sess && sess.push && sess.push.id;
       if (sc.dataset.dual && cur !== id && cur !== tryId(i)) { dualMenu(pb, id, tryId(i)); return; }
+      if (sc.dataset.tries && cur !== id) { triesMenu(pb, id, sc.dataset.tries.split(',').map(Number)); return; }
       togglePush(cur === tryId(i) ? tryId(i) : id);
     });
     const rb = $('.pb-res', pb);
@@ -254,15 +268,15 @@ function publish(now) {
   if (!live) return;
   clearTimeout(pubT);
   pubT = setTimeout(() => {
-    updateDoc(live.ref, { scene: L.cur, sceneTitle: L.title(L.cur), pushHere: pushIdOf(L.cur), pushHereTry: L.scenes[L.cur].dataset.dual ? tryId(L.cur) : null, step: L.step }).catch(() => {});
+    updateDoc(live.ref, { scene: L.cur, sceneTitle: L.title(L.cur), pushHere: pushIdOf(L.cur), triesHere: L.scenes[L.cur].dataset.tries || null, pushHereTry: L.scenes[L.cur].dataset.dual ? tryId(L.cur) : null, step: L.step }).catch(() => {});
   }, now ? 0 : 200);
 }
 
-async function togglePush(id) {
+async function togglePush(id, tries) {
   if (!live) return;
   const on = sess && sess.push && sess.push.id === id;
   const p = { id, seq: Date.now() };
-  if (id.startsWith('scene-')) { p.scene = +id.slice(6); p.step = L.cur === p.scene ? L.step : 0; p.title = L.title(p.scene); }
+  if (id.startsWith('scene-')) { p.scene = +id.slice(6); p.step = L.cur === p.scene ? L.step : 0; p.title = L.title(p.scene); if (tries) p.tries = tries; }
   try { await updateDoc(live.ref, { push: on ? null : p }); } catch (e) { alert(errMsg(e)); }
 }
 
@@ -372,6 +386,14 @@ function dualMenu(pb, id, tid) {
   m.addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; m.remove(); togglePush(b.dataset.k === 'a' ? id : tid); });
 }
 
+/* ---------- 기회 수 고르기 (자 잡기 등) ---------- */
+function triesMenu(pb, id, opts) {
+  const old = $('.pbmenu', pb); if (old) { old.remove(); return; }
+  const m = mk('<div class="pbmenu nonav">' + opts.map((n) => '<button data-n="' + n + '"><b>기회 ' + n + '번</b><span>학생마다 ' + n + '번까지 할 수 있어요</span></button>').join('') + '<button data-n="0"><b>제한 없이</b><span>몇 번이든 할 수 있어요</span></button></div>');
+  pb.appendChild(m);
+  m.addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; m.remove(); togglePush(id, +b.dataset.n || null); });
+}
+
 /* ---------- 결과 집계 ---------- */
 function stats(id) {
   const a = answers.filter((x) => x.pushId === id);
@@ -384,7 +406,14 @@ function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
 function paintScene(sc) {
   if (sc.dataset.try && live) {
     const id = tryId(L.scenes.indexOf(sc)), S = stats(id), pb = $('.pushbox', sc), on = sess && sess.push && sess.push.id === id;
-    if (pb) { const b = $('.pb-send', pb); b.textContent = on ? '회수하기' : '학생에게 보내기'; b.classList.toggle('on', on); $('.st2', pb).textContent = (on || S.n) ? S.n + ' / ' + members.length + '명 해 봤어요' : ''; }
+    const lim = on && sess.push.tries ? ' · 기회 ' + sess.push.tries + '번' : '';
+    if (pb) { const b = $('.pb-send', pb); b.textContent = on ? '회수하기' : '학생에게 보내기'; b.classList.toggle('on', on); $('.st2', pb).textContent = (on || S.n) ? S.n + ' / ' + members.length + (sc.dataset.tries ? '명 참여' : '명 해 봤어요') + lim : ''; }
+    const bd = $('.lvb[data-k="board"]', sc);
+    if (bd) {
+      const rec = S.a.filter((x) => x.value && typeof x.value.best === 'number').sort((a, b) => a.value.best - b.value.best);
+      bd.classList.toggle('on', rec.length > 0);
+      bd.innerHTML = rec.length ? '<div class="board"><span>🏆 최고 기록</span>' + rec.slice(0, 5).map((x, k) => '<span class="rk">' + (k + 1) + '위 <b>' + esc(x.sid) + '</b> ' + x.value.best.toFixed(1) + ' cm</span>').join('') + '</div>' : '';
+    }
     return;
   }
   const id = sc.dataset.push;

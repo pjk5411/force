@@ -908,12 +908,21 @@ function SP(svg,e){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return
     s+='<circle cx="100" cy="275" r="9" fill="'+G+'"/>'+AR(100,275,100+6*C,275,B,10)+TX(70,285,'B',B,36,'end');
     av.innerHTML=s}});
 })();
+
+/* 학생 혼자 해 보기 · 자 잡기 기회 */
+(function(){ if(!SOLO)return;
+  var lim=Q.has('tries'), T=+Q.get('tries')||0, used=0, recs=[];
+  function btn(){var b=$('#gameBtn');if(!b||!lim)return;b.textContent=used>=T?'기회를 다 썼어요':(used?'다시 (남은 기회 '+(T-used)+'번)':'준비 (기회 '+T+'번)');b.disabled=used>=T}
+  window.__rulerBlock=function(){return lim&&used>=T};
+  window.__rulerResult=function(cm){used++;recs.push(cm);try{parent.postMessage({type:'ruler',cm:cm},'*')}catch(e){}btn()};
+  btn();
+})();
 /* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
 window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
 var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script type="module" src="live-tv.js?v=20261129e"></script>
+<script type="module" src="live-tv.js?v=20261129f"></script>
 </body>
 </html>

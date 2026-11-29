@@ -18,4 +18,19 @@ def apply(html):
     c = "  var go=t.closest('[data-go]'); if(go){"
     assert c in html
     html = html.replace(c, "  if(SOLO&&t.closest('[data-go],[data-act]'))return;\n" + c, 1)
+    m = "/* ---------- 시작"
+    assert m in html
+    html = html.replace(m, RULER_SOLO + m, 1)
     return html
+
+# 자 잡기: 학생 기기에서 기회 수 제한 + 기록을 학생 화면(부모 창)에 알림
+RULER_SOLO = r"""
+/* 학생 혼자 해 보기 · 자 잡기 기회 */
+(function(){ if(!SOLO)return;
+  var lim=Q.has('tries'), T=+Q.get('tries')||0, used=0, recs=[];
+  function btn(){var b=$('#gameBtn');if(!b||!lim)return;b.textContent=used>=T?'기회를 다 썼어요':(used?'다시 (남은 기회 '+(T-used)+'번)':'준비 (기회 '+T+'번)');b.disabled=used>=T}
+  window.__rulerBlock=function(){return lim&&used>=T};
+  window.__rulerResult=function(cm){used++;recs.push(cm);try{parent.postMessage({type:'ruler',cm:cm},'*')}catch(e){}btn()};
+  btn();
+})();
+"""

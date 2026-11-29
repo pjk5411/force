@@ -1,6 +1,6 @@
 // 학생 기기에서 직접 조작하는 시뮬레이션 모음
 // 각 함수는 (문항, 그릴 곳, 지난번 답)을 받아서 화면을 그리고, 「제출」 때 보낼 값을 돌려주는 함수를 돌려줍니다.
-import { esc } from './live-common.js?v=20261129e';
+import { esc } from './live-common.js?v=20261129f';
 
 const SVGW = 600;
 function mission(it) { return '<div class="mission">미션 : ' + esc(it.target.text) + '</div>'; }
@@ -158,7 +158,7 @@ function simBuoy(it, el, prev) {
     st.p = +sp.value;
     const buoy = full * st.p / 100, rd = W - buoy, top = 210 - 0, wy = 200, ch = 90, wtop = wy + ch * (1 - st.p / 100) - ch;
     let g = '<rect x="380" y="20" width="60" height="36" rx="6" fill="#8e8e93"/>' + text(410, 46, '저울', '#fff', 16);
-    const yObj = 120 + (st.p / 100) * ch;
+    const yObj = 200 - ch + (st.p / 100) * ch;
     g += '<line x1="410" y1="56" x2="410" y2="' + yObj + '" stroke="#5f6368" stroke-width="3"/>';
     g += '<rect x="250" y="200" width="320" height="160" rx="10" fill="#e3f2fd" stroke="#90caf9" stroke-width="3"/><rect x="253" y="200" width="314" height="157" fill="#90caf9" fill-opacity=".45"/>';
     g += '<rect x="370" y="' + yObj + '" width="80" height="' + ch + '" rx="8" fill="#9e9e9e" stroke="#616161" stroke-width="2"/>';

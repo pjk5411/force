@@ -339,7 +339,7 @@ body.stu .stu-only{display:block}
 </section>
 
 <!-- ============ 3. 미션 자 잡기 ============ -->
-<section class="scene s-dark" id="sc-ruler" data-title="3 · 미션 30 cm 자 잡기" data-sec="3">
+<section class="scene s-dark" id="sc-ruler" data-title="3 · 미션 30 cm 자 잡기" data-sec="3" data-tries="3,5">
   <div class="head"><div class="tag">3 중력 · 미션</div><h1><span class="mtag">MISSION</span>30 cm 자 잡기</h1></div>
   <div id="game" class="abs nonav" style="left:120px;top:240px;width:640px;height:740px;border-radius:18px;background:var(--card);overflow:hidden">
     <div id="ruler" style="position:absolute;left:290px;top:30px;width:60px;height:600px;border-radius:6px;border:3px solid #7a5a00;background:repeating-linear-gradient(#F6C453 0 19px,#7a5a00 19px 20px)"></div>
@@ -350,6 +350,7 @@ body.stu .stu-only{display:block}
     <div class="seg" style="margin-top:20px"><button class="btn" id="gameBtn">준비</button></div>
     <div id="gameRes" class="readout" style="margin-top:20px;font-size:38px">준비를 누르면 시작해요.</div>
   </div>
+  <div class="abs lvb" data-k="board" style="left:820px;top:548px;width:980px"></div>
   <div class="abs card st" data-s="1" style="left:820px;top:640px;width:980px;padding:26px 44px">
     <div class="mid" style="font-size:28px;line-height:1.6">교실에서 : A가 자 위쪽 끝을 잡고 예고 없이 놓으면, B가 주먹 하나 간격으로 벌린 손으로 잡는다. 잡은 곳까지 떨어진 거리를 기록(놓치면 30 cm).<br><span class="mute">자 대신 종이로도 해 보자. 종이는 공기의 저항을 크게 받아 흔들리며 천천히 떨어진다.</span></div>
   </div>
@@ -375,6 +376,24 @@ body.stu .stu-only{display:block}
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
   <div class="script">용수철저울로 1 N을 만들어 봅시다. 먼저 영점부터 맞추세요. (1단계) 1 N이 대략 사과 하나 정도, 약 102 g인 물체의 무게라는 감각을 가져가면 좋아요.</div>
 </section>
+
+<!-- ============ 1 N 만들어 보기 ============ -->
+<section class="scene s-light" id="sc-1n" data-title="3 · 1 N 만들어 보기" data-sec="3">
+  <div class="head"><div class="tag">3 중력 · 미션 시뮬레이션</div><h1>물건을 골라 1 N을 만들어 봐요</h1></div>
+  <svg id="onSvg" class="abs" style="left:120px;top:240px" width="700" height="760" viewBox="0 0 700 760"></svg>
+  <div class="abs card nonav" style="left:880px;top:250px;width:920px;padding:30px 40px">
+    <div class="mid">물건을 눌러 용수철저울에 매달아요. 매단 물건을 누르면 빠져요.</div>
+    <div id="onBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px"><button class="btn ghost" data-ob="0">지우개 <span class="mute">25 g</span></button><button class="btn ghost" data-ob="1">딱풀 <span class="mute">20 g</span></button><button class="btn ghost" data-ob="2">볼펜 <span class="mute">10 g</span></button><button class="btn ghost" data-ob="3">연필 <span class="mute">5 g</span></button><button class="btn ghost" data-ob="4">100원 동전 <span class="mute">5 g</span></button><button class="btn ghost" data-ob="5">클립 <span class="mute">1 g</span></button></div>
+    <div id="onList" class="mid" style="margin-top:22px;min-height:50px;display:flex;flex-wrap:wrap;gap:10px"></div>
+    <div class="big" style="margin-top:16px">질량 <span id="onG" class="acc">0 g</span> &nbsp; 무게 <span id="onN" style="color:var(--f1)">0.00 N</span></div>
+    <div id="onMsg" class="mid" style="margin-top:12px;min-height:44px">아직 아무것도 매달지 않았어요.</div>
+    <button class="btn ghost" id="onReset" style="margin-top:14px">모두 빼기</button>
+  </div>
+  <div class="abs mid mute st" data-s="1" style="left:880px;top:900px;width:920px">1 N은 질량 약 102 g인 물체의 무게예요. (100 g → 0.98 N)</div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">미션 전에 화면으로 먼저 연습해 봐요. 지우개, 딱풀, 볼펜, 동전 같은 물건을 하나씩 매달면서 저울 눈금이 1 N에 가까워지게 만들어 보세요. (1단계) 1 N은 질량 약 102 g인 물체의 무게예요. 지우개 4개면 100 g, 0.98 N으로 거의 1 N이죠.</div>
+</section>
+
 
 <!-- ============ 3. 확인 ============ -->
 <section class="scene s-dark" data-title="3 · 문제로 확인하기" data-sec="3" data-push="q-moon">
@@ -825,14 +844,14 @@ try{
 (function(){
   var st='idle',t0=0,tm=0,rf=0,ru=$('#ruler'),res=$('#gameRes'),PX=600/30;
   function reset(){clearTimeout(tm);cancelAnimationFrame(rf);st='idle';ru.style.transform='translateY(0)'}
-  $('#gameBtn').addEventListener('click',function(){reset();st='wait';res.textContent='기다리세요...';
+  $('#gameBtn').addEventListener('click',function(){if(window.__rulerBlock&&window.__rulerBlock())return;reset();st='wait';res.textContent='기다리세요...';
     tm=setTimeout(function(){st='fall';t0=performance.now();
       (function go(t){var s=(t-t0)/1000,d=.5*980*s*s;ru.style.transform='translateY('+Math.min(d,40)*PX+'px)';
-        if(st==='fall'&&d<30)rf=requestAnimationFrame(go);else if(st==='fall'){st='idle';res.textContent='놓쳤어요! 30 cm로 기록.'}})(t0)},1200+Math.random()*2500)});
+        if(st==='fall'&&d<30)rf=requestAnimationFrame(go);else if(st==='fall'){st='idle';res.textContent='놓쳤어요! 30 cm로 기록.';window.__rulerResult&&window.__rulerResult(30)}})(t0)},1200+Math.random()*2500)});
   $('#game').addEventListener('pointerdown',function(){
     if(st==='wait'){reset();res.textContent='반칙! 미리 움찔했어요.'}
     else if(st==='fall'){st='idle';cancelAnimationFrame(rf);var s=(performance.now()-t0)/1000,d=.5*980*s*s;
-      res.innerHTML=d>30?'놓쳤어요! 30 cm로 기록.':'잡았다! <span style="color:var(--ang)">'+d.toFixed(1)+' cm</span> · 반응 시간 약 '+s.toFixed(2)+'초'}});
+      res.innerHTML=d>30?'놓쳤어요! 30 cm로 기록.':'잡았다! <span style="color:var(--ang)">'+d.toFixed(1)+' cm</span> · 반응 시간 약 '+s.toFixed(2)+'초';window.__rulerResult&&window.__rulerResult(Math.min(30,+d.toFixed(1)))}});
   reg('sc-ruler',{enter:function(){reset();res.textContent='준비를 누르면 시작해요.'},leave:reset});
 })();
 
@@ -1435,12 +1454,49 @@ try{
 })();
 
 }catch(e){console.warn("sim block skipped",e&&e.message)}
+
+/* 3b. 1 N 만들어 보기 */
+(function(){
+  var sv=$('#onSvg'); if(!sv)return;
+  var O=[["지우개", 25], ["딱풀", 20], ["볼펜", 10], ["연필", 5], ["100원 동전", 5], ["클립", 1]], list=[];
+  function g(){return list.reduce(function(a,i){return a+O[i][1]},0)}
+  function draw(){
+    var m=g(), N=m/1000*9.8, ext=Math.min(N,2)*150, cx=330;
+    var s='<rect x="'+(cx-90)+'" y="20" width="180" height="18" rx="6" fill="#8E8E93"/><line x1="'+cx+'" y1="38" x2="'+cx+'" y2="70" stroke="#5f6368" stroke-width="4"/>';
+    s+='<rect x="'+(cx-55)+'" y="70" width="110" height="'+(380)+'" rx="18" fill="#e8eaed" stroke="#9aa0a6" stroke-width="3"/>';
+    for(var k=0;k<=20;k++){var y=110+k*15;s+='<line x1="'+(cx+20)+'" y1="'+y+'" x2="'+(cx+(k%5?36:48))+'" y2="'+y+'" stroke="#5f6368" stroke-width="2"/>';if(k%5===0)s+=TX(cx+90,y+8,(k/10).toFixed(1),'#5f6368',22,'start')}
+    var coil='M'+cx+' 90';for(var j=0;j<14;j++)coil+=' L'+(cx+(j%2?-18:18))+' '+(90+(j+1)*(20+ext)/14);
+    s+='<path d="'+coil+'" fill="none" stroke="#5f6368" stroke-width="4"/>';
+    var py=110+20+ext; s+='<polygon points="'+(cx-30)+','+py+' '+(cx+18)+','+(py-7)+' '+(cx+18)+','+(py+7)+'" fill="#d93025"/>';
+    s+=TX(cx+120,py+10,N.toFixed(2)+' N','#d93025',30,'start');
+    s+='<line x1="'+cx+'" y1="450" x2="'+cx+'" y2="490" stroke="#5f6368" stroke-width="4"/><path d="M'+(cx-110)+' 490 L'+(cx+110)+' 490 L'+(cx+80)+' 520 L'+(cx-80)+' 520 Z" fill="#bdc1c6"/>';
+    list.forEach(function(i,n){var col=n%5,row=Math.floor(n/5);s+='<rect x="'+(cx-108+col*44)+'" y="'+(452-row*34)+'" width="40" height="32" rx="6" fill="#E8B878" stroke="#a46a2a" stroke-width="1.5"/>'+TX(cx-88+col*44,474-row*34,O[i][0].slice(0,1),'#6a3f10',18)});
+    sv.innerHTML=s;
+    $('#onG').textContent=m+' g'; $('#onN').textContent=N.toFixed(2)+' N';
+    $('#onList').innerHTML=list.map(function(i,n){return '<button class="btn ghost" data-rm="'+n+'" style="font-size:24px;padding:6px 14px">'+O[i][0]+' ✕</button>'}).join('');
+    var msg=!list.length?'아직 아무것도 매달지 않았어요.':Math.abs(N-1)<=0.05?'<b style="color:var(--ok,#1e8e3e)">1 N 완성! 약 '+m+' g이 '+N.toFixed(2)+' N이에요.</b>':N<1?'조금 더 매달아 봐요. ('+(1-N).toFixed(2)+' N 부족)':'조금 빼 봐요. ('+(N-1).toFixed(2)+' N 넘침)';
+    $('#onMsg').innerHTML=msg;
+  }
+  $('#onBtns').addEventListener('click',function(e){var b=e.target.closest('[data-ob]');if(!b||list.length>=30)return;list.push(+b.dataset.ob);draw();b.blur()});
+  $('#onList').addEventListener('click',function(e){var b=e.target.closest('[data-rm]');if(!b)return;list.splice(+b.dataset.rm,1);draw()});
+  $('#onReset').addEventListener('click',function(){list=[];draw()});
+  reg('sc-1n',{enter:draw});
+})();
+
+/* 학생 혼자 해 보기 · 자 잡기 기회 */
+(function(){ if(!SOLO)return;
+  var lim=Q.has('tries'), T=+Q.get('tries')||0, used=0, recs=[];
+  function btn(){var b=$('#gameBtn');if(!b||!lim)return;b.textContent=used>=T?'기회를 다 썼어요':(used?'다시 (남은 기회 '+(T-used)+'번)':'준비 (기회 '+T+'번)');b.disabled=used>=T}
+  window.__rulerBlock=function(){return lim&&used>=T};
+  window.__rulerResult=function(cm){used++;recs.push(cm);try{parent.postMessage({type:'ruler',cm:cm},'*')}catch(e){}btn()};
+  btn();
+})();
 /* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
 window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
 var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script type="module" src="live-tv.js?v=20261129e"></script>
+<script type="module" src="live-tv.js?v=20261129f"></script>
 </body>
 </html>

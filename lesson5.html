@@ -261,7 +261,7 @@ body.stu .stu-only{display:block}
   </div>
   <div class="abs card st" data-s="2" style="left:960px;top:540px;width:840px;padding:24px 36px">
     <div class="mute mid">마찰력의 방향</div>
-    <svg viewBox="0 0 760 120" width="760" height="120"><rect x="0" y="96" width="760" height="10" fill="#C7C7CC"/><rect x="250" y="36" width="110" height="60" rx="6" fill="#E0A866"/><line x1="370" y1="60" x2="520" y2="60" stroke="#28A745" stroke-width="6" marker-end="url(#mk-g)"/><text x="530" y="70" font-size="26" fill="#28A745">운동 방향</text><line x1="250" y1="92" x2="130" y2="92" stroke="#2F7CF6" stroke-width="6" marker-end="url(#mk-b)"/><text x="10" y="80" font-size="26" fill="#2F7CF6">마찰력</text></svg>
+    <svg viewBox="0 0 760 120" width="760" height="120"><rect x="0" y="96" width="760" height="10" fill="#C7C7CC"/><rect x="250" y="40" width="110" height="56" rx="6" fill="#E0A866"/><line x1="275" y1="18" x2="335" y2="18" stroke="#28A745" stroke-width="4" stroke-dasharray="2 0" marker-end="url(#mk-g)"/><text x="352" y="26" font-size="24" fill="#28A745">운동 방향</text><line x1="305" y1="96" x2="180" y2="96" stroke="#2F7CF6" stroke-width="6" marker-end="url(#mk-b)"/><circle cx="305" cy="96" r="5" fill="#2F7CF6"/><text x="168" y="104" font-size="24" fill="#2F7CF6" text-anchor="end">마찰력</text><text x="372" y="90" font-size="18" fill="#8E8E93">← 접촉면에서 작용</text></svg>
     <div class="mid"><b>움직이는 물체</b> : 운동 방향과 반대</div>
   </div>
   <div class="abs card st" data-s="3" style="left:960px;top:820px;width:840px;padding:22px 36px">
@@ -793,14 +793,14 @@ try{
 (function(){
   var st='idle',t0=0,tm=0,rf=0,ru=$('#ruler'),res=$('#gameRes'),PX=600/30;
   function reset(){clearTimeout(tm);cancelAnimationFrame(rf);st='idle';ru.style.transform='translateY(0)'}
-  $('#gameBtn').addEventListener('click',function(){reset();st='wait';res.textContent='기다리세요...';
+  $('#gameBtn').addEventListener('click',function(){if(window.__rulerBlock&&window.__rulerBlock())return;reset();st='wait';res.textContent='기다리세요...';
     tm=setTimeout(function(){st='fall';t0=performance.now();
       (function go(t){var s=(t-t0)/1000,d=.5*980*s*s;ru.style.transform='translateY('+Math.min(d,40)*PX+'px)';
-        if(st==='fall'&&d<30)rf=requestAnimationFrame(go);else if(st==='fall'){st='idle';res.textContent='놓쳤어요! 30 cm로 기록.'}})(t0)},1200+Math.random()*2500)});
+        if(st==='fall'&&d<30)rf=requestAnimationFrame(go);else if(st==='fall'){st='idle';res.textContent='놓쳤어요! 30 cm로 기록.';window.__rulerResult&&window.__rulerResult(30)}})(t0)},1200+Math.random()*2500)});
   $('#game').addEventListener('pointerdown',function(){
     if(st==='wait'){reset();res.textContent='반칙! 미리 움찔했어요.'}
     else if(st==='fall'){st='idle';cancelAnimationFrame(rf);var s=(performance.now()-t0)/1000,d=.5*980*s*s;
-      res.innerHTML=d>30?'놓쳤어요! 30 cm로 기록.':'잡았다! <span style="color:var(--ang)">'+d.toFixed(1)+' cm</span> · 반응 시간 약 '+s.toFixed(2)+'초'}});
+      res.innerHTML=d>30?'놓쳤어요! 30 cm로 기록.':'잡았다! <span style="color:var(--ang)">'+d.toFixed(1)+' cm</span> · 반응 시간 약 '+s.toFixed(2)+'초';window.__rulerResult&&window.__rulerResult(Math.min(30,+d.toFixed(1)))}});
   reg('sc-ruler',{enter:function(){reset();res.textContent='준비를 누르면 시작해요.'},leave:reset});
 })();
 
@@ -1403,12 +1403,21 @@ try{
 })();
 
 }catch(e){console.warn("sim block skipped",e&&e.message)}
+
+/* 학생 혼자 해 보기 · 자 잡기 기회 */
+(function(){ if(!SOLO)return;
+  var lim=Q.has('tries'), T=+Q.get('tries')||0, used=0, recs=[];
+  function btn(){var b=$('#gameBtn');if(!b||!lim)return;b.textContent=used>=T?'기회를 다 썼어요':(used?'다시 (남은 기회 '+(T-used)+'번)':'준비 (기회 '+T+'번)');b.disabled=used>=T}
+  window.__rulerBlock=function(){return lim&&used>=T};
+  window.__rulerResult=function(cm){used++;recs.push(cm);try{parent.postMessage({type:'ruler',cm:cm},'*')}catch(e){}btn()};
+  btn();
+})();
 /* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
 window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
 var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script type="module" src="live-tv.js?v=20261129e"></script>
+<script type="module" src="live-tv.js?v=20261129f"></script>
 </body>
 </html>

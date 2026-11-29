@@ -109,8 +109,8 @@ details summary::-webkit-details-marker{display:none}
 </div>
 
 <script type="module">
-import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129e';
-const V = '20261129e';
+import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129f';
+const V = '20261129f';
 let ITEMS = {}, grade = () => null, score = () => null, loadedLesson = null;
 async function loadLesson(id) {
   if (!id || id === loadedLesson || !/^[a-z0-9-]+$/.test(id)) return;
@@ -119,6 +119,7 @@ async function loadLesson(id) {
 }
 
 const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
 const show = (id) => ['vLogin', 'vNone', 'vMain', 'vLoad'].forEach((v) => $('#' + v).classList.toggle('hide', v !== id));
 let me = null, code = null, ref = null, sess = null, members = [], answers = [], questions = [], unsubs = [], seq = 0;
 
@@ -157,10 +158,14 @@ function cmd(a, i) {
 }
 $('#bNext').addEventListener('click', () => cmd('next'));
 $('#bPrev').addEventListener('click', () => cmd('prev'));
-$('#bPush').addEventListener('click', () => {
+function sendHere(tries) {
   const id = sess.pushHere, on = sess.push && sess.push.id === id;
-  updateDoc(ref, { push: on ? null : { id, seq: Date.now() } }).catch((e) => alert(errMsg(e)));
-});
+  const p = { id, seq: Date.now() };
+  if (id.startsWith('scene-')) { p.scene = +id.slice(6); p.step = sess.step || 0; p.title = (sess.titles || [])[p.scene] || ''; if (tries) p.tries = tries; }
+  updateDoc(ref, { push: on ? null : p }).catch((e) => alert(errMsg(e)));
+}
+$('#bPush').addEventListener('click', () => sendHere(sess.triesHere ? +String(sess.triesHere).split(',')[0] : null));
+$('#mPush').addEventListener('click', (e) => { const b = e.target.closest('[data-tries]'); if (b) sendHere(+b.dataset.tries); });
 $('#bPushT').addEventListener('click', () => {
   const id = sess.pushHereTry, on = sess.push && sess.push.id === id;
   updateDoc(ref, { push: on ? null : { id, seq: Date.now(), scene: +id.slice(6), step: sess.step || 0, title: (sess.titles || [])[+id.slice(6)] || '' } }).catch((e) => alert(errMsg(e)));
@@ -191,7 +196,9 @@ function paint() {
   // 보내기 단추
   const here = sess.pushHere, p = sess.push;
   $('#mPush').classList.toggle('hide', !here);
-  if (here) { const on = p && p.id === here; $('#bPush').textContent = on ? '학생 화면에서 회수하기' : '「' + titleOf(here) + '」 학생에게 보내기'; $('#bPush').classList.toggle('off', !!on); }
+  if (here) { const on = p && p.id === here; $('#bPush').textContent = on ? '학생 화면에서 회수하기' : (sess.triesHere ? '기회 ' + String(sess.triesHere).split(',')[0] + '번으로 보내기' : '「' + titleOf(here) + '」 학생에게 보내기'); $('#bPush').classList.toggle('off', !!on);
+    $$('#mPush [data-tries]').forEach((x) => x.remove());
+    if (!on && sess.triesHere) String(sess.triesHere).split(',').slice(1).forEach((n) => { const b = document.createElement('button'); b.dataset.tries = n; b.textContent = '기회 ' + n + '번'; $('#mPush').appendChild(b); }); }
   const hereT = sess.pushHereTry;
   $('#mPushT').classList.toggle('hide', !hereT);
   if (hereT) { const onT = p && p.id === hereT; $('#bPushT').textContent = onT ? '장면 그대로 · 회수하기' : '이 장면 그대로 보내기 (직접 조작)'; }

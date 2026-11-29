@@ -21,7 +21,7 @@ sections = re.findall(r'(?:<!-- =+[^>]*=+ -->\s*)?<section.*?</section>', s, fla
 def orig(key):
     for x in sections:
         if ('id="%s"' % key) in x or ('data-title="%s"' % key) in x:
-            return x
+            return fix_scene(x)
     raise SystemExit('장면 없음: ' + key)
 
 engine = script[:script.index('/* 0. 풍선 */')]
@@ -32,6 +32,13 @@ body = script[script.index('/* 0. 풍선 */'):script.index('/* ---------- 시작
 blocks = re.split(r'(?m)^(?=/\* [0-9A-Za-z])', body)
 # 장면이 없는 시뮬레이션이 오류를 내도 나머지는 돌아가도록 블록마다 감쌈
 safe_blocks = ''.join('try{\n%s\n}catch(e){console.warn("sim block skipped",e&&e.message)}\n' % b for b in blocks if b.strip())
+RULER = [("$('#gameBtn').addEventListener('click',function(){reset();", "$('#gameBtn').addEventListener('click',function(){if(window.__rulerBlock&&window.__rulerBlock())return;reset();"),
+         ("else if(st==='fall'){st='idle';res.textContent='놓쳤어요! 30 cm로 기록.'}", "else if(st==='fall'){st='idle';res.textContent='놓쳤어요! 30 cm로 기록.';window.__rulerResult&&window.__rulerResult(30)}"),
+         ("res.innerHTML=d>30?'놓쳤어요! 30 cm로 기록.':'잡았다! <span style=\"color:var(--ang)\">'+d.toFixed(1)+' cm</span> · 반응 시간 약 '+s.toFixed(2)+'초'}});",
+          "res.innerHTML=d>30?'놓쳤어요! 30 cm로 기록.':'잡았다! <span style=\"color:var(--ang)\">'+d.toFixed(1)+' cm</span> · 반응 시간 약 '+s.toFixed(2)+'초';window.__rulerResult&&window.__rulerResult(Math.min(30,+d.toFixed(1)))}});")]
+for a, b in RULER:
+    assert a in safe_blocks, a[:60]
+    safe_blocks = safe_blocks.replace(a, b, 1)
 start = script[script.index('/* ---------- 시작'):]
 start = start.replace('var m=location.hash', "window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};\nvar m=location.hash")
 assert 'window.LESSON=' in start
@@ -159,6 +166,57 @@ def numbers_scene(L, qid, it):
 </section>
 '''
 
+def one_newton_scene(L):
+    btns = ''.join('<button class="btn ghost" data-ob="%d">%s <span class="mute">%s g</span></button>' % (i, n, g) for i, (n, g) in enumerate(OBJS))
+    return f'''<!-- ============ 1 N 만들어 보기 ============ -->
+<section class="scene s-light" id="sc-1n" data-title="3 · 1 N 만들어 보기" data-sec="3">
+  <div class="head"><div class="tag">3 중력 · 미션 시뮬레이션</div><h1>물건을 골라 1 N을 만들어 봐요</h1></div>
+  <svg id="onSvg" class="abs" style="left:120px;top:240px" width="700" height="760" viewBox="0 0 700 760"></svg>
+  <div class="abs card nonav" style="left:880px;top:250px;width:920px;padding:30px 40px">
+    <div class="mid">물건을 눌러 용수철저울에 매달아요. 매단 물건을 누르면 빠져요.</div>
+    <div id="onBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px">{btns}</div>
+    <div id="onList" class="mid" style="margin-top:22px;min-height:50px;display:flex;flex-wrap:wrap;gap:10px"></div>
+    <div class="big" style="margin-top:16px">질량 <span id="onG" class="acc">0 g</span> &nbsp; 무게 <span id="onN" style="color:var(--f1)">0.00 N</span></div>
+    <div id="onMsg" class="mid" style="margin-top:12px;min-height:44px">아직 아무것도 매달지 않았어요.</div>
+    <button class="btn ghost" id="onReset" style="margin-top:14px">모두 빼기</button>
+  </div>
+  <div class="abs mid mute st" data-s="1" style="left:880px;top:900px;width:920px">1 N은 질량 약 102 g인 물체의 무게예요. (100 g → 0.98 N)</div>
+  {COPY}
+  <div class="script">미션 전에 화면으로 먼저 연습해 봐요. 지우개, 딱풀, 볼펜, 동전 같은 물건을 하나씩 매달면서 저울 눈금이 1 N에 가까워지게 만들어 보세요. (1단계) 1 N은 질량 약 102 g인 물체의 무게예요. 지우개 4개면 100 g, 0.98 N으로 거의 1 N이죠.</div>
+</section>
+'''
+
+OBJS = [('지우개', 25), ('딱풀', 20), ('볼펜', 10), ('연필', 5), ('100원 동전', 5), ('클립', 1)]
+ONE_N_JS = r"""
+/* 3b. 1 N 만들어 보기 */
+(function(){
+  var sv=$('#onSvg'); if(!sv)return;
+  var O=%s, list=[];
+  function g(){return list.reduce(function(a,i){return a+O[i][1]},0)}
+  function draw(){
+    var m=g(), N=m/1000*9.8, ext=Math.min(N,2)*150, cx=330;
+    var s='<rect x="'+(cx-90)+'" y="20" width="180" height="18" rx="6" fill="#8E8E93"/><line x1="'+cx+'" y1="38" x2="'+cx+'" y2="70" stroke="#5f6368" stroke-width="4"/>';
+    s+='<rect x="'+(cx-55)+'" y="70" width="110" height="'+(380)+'" rx="18" fill="#e8eaed" stroke="#9aa0a6" stroke-width="3"/>';
+    for(var k=0;k<=20;k++){var y=110+k*15;s+='<line x1="'+(cx+20)+'" y1="'+y+'" x2="'+(cx+(k%%5?36:48))+'" y2="'+y+'" stroke="#5f6368" stroke-width="2"/>';if(k%%5===0)s+=TX(cx+90,y+8,(k/10).toFixed(1),'#5f6368',22,'start')}
+    var coil='M'+cx+' 90';for(var j=0;j<14;j++)coil+=' L'+(cx+(j%%2?-18:18))+' '+(90+(j+1)*(20+ext)/14);
+    s+='<path d="'+coil+'" fill="none" stroke="#5f6368" stroke-width="4"/>';
+    var py=110+20+ext; s+='<polygon points="'+(cx-30)+','+py+' '+(cx+18)+','+(py-7)+' '+(cx+18)+','+(py+7)+'" fill="#d93025"/>';
+    s+=TX(cx+120,py+10,N.toFixed(2)+' N','#d93025',30,'start');
+    s+='<line x1="'+cx+'" y1="450" x2="'+cx+'" y2="490" stroke="#5f6368" stroke-width="4"/><path d="M'+(cx-110)+' 490 L'+(cx+110)+' 490 L'+(cx+80)+' 520 L'+(cx-80)+' 520 Z" fill="#bdc1c6"/>';
+    list.forEach(function(i,n){var col=n%%5,row=Math.floor(n/5);s+='<rect x="'+(cx-108+col*44)+'" y="'+(452-row*34)+'" width="40" height="32" rx="6" fill="#E8B878" stroke="#a46a2a" stroke-width="1.5"/>'+TX(cx-88+col*44,474-row*34,O[i][0].slice(0,1),'#6a3f10',18)});
+    sv.innerHTML=s;
+    $('#onG').textContent=m+' g'; $('#onN').textContent=N.toFixed(2)+' N';
+    $('#onList').innerHTML=list.map(function(i,n){return '<button class="btn ghost" data-rm="'+n+'" style="font-size:24px;padding:6px 14px">'+O[i][0]+' ✕</button>'}).join('');
+    var msg=!list.length?'아직 아무것도 매달지 않았어요.':Math.abs(N-1)<=0.05?'<b style="color:var(--ok,#1e8e3e)">1 N 완성! 약 '+m+' g이 '+N.toFixed(2)+' N이에요.</b>':N<1?'조금 더 매달아 봐요. ('+(1-N).toFixed(2)+' N 부족)':'조금 빼 봐요. ('+(N-1).toFixed(2)+' N 넘침)';
+    $('#onMsg').innerHTML=msg;
+  }
+  $('#onBtns').addEventListener('click',function(e){var b=e.target.closest('[data-ob]');if(!b||list.length>=30)return;list.push(+b.dataset.ob);draw();b.blur()});
+  $('#onList').addEventListener('click',function(e){var b=e.target.closest('[data-rm]');if(!b)return;list.splice(+b.dataset.rm,1);draw()});
+  $('#onReset').addEventListener('click',function(){list=[];draw()});
+  reg('sc-1n',{enter:draw});
+})();
+""" % json.dumps(OBJS, ensure_ascii=False)
+
 def write(L):
     (q1, a1), (q2, a2) = L['write']
     return f'''<!-- ============ 서술 · 도전 ============ -->
@@ -194,9 +252,22 @@ def end(L):
 </section>
 '''
 
+FRIC_OLD = '<rect x="250" y="36" width="110" height="60" rx="6" fill="#E0A866"/><line x1="370" y1="60" x2="520" y2="60" stroke="#28A745" stroke-width="6" marker-end="url(#mk-g)"/><text x="530" y="70" font-size="26" fill="#28A745">운동 방향</text><line x1="250" y1="92" x2="130" y2="92" stroke="#2F7CF6" stroke-width="6" marker-end="url(#mk-b)"/><text x="10" y="80" font-size="26" fill="#2F7CF6">마찰력</text>'
+# 마찰력은 접촉면(상자 바닥)에서 운동 방향과 반대로 작용 · 운동 방향은 힘이 아니므로 상자 위에 짧게 따로 표시
+FRIC_NEW = ('<rect x="250" y="40" width="110" height="56" rx="6" fill="#E0A866"/>'
+            '<line x1="275" y1="18" x2="335" y2="18" stroke="#28A745" stroke-width="4" stroke-dasharray="2 0" marker-end="url(#mk-g)"/><text x="352" y="26" font-size="24" fill="#28A745">운동 방향</text>'
+            '<line x1="305" y1="96" x2="180" y2="96" stroke="#2F7CF6" stroke-width="6" marker-end="url(#mk-b)"/><circle cx="305" cy="96" r="5" fill="#2F7CF6"/>'
+            '<text x="168" y="104" font-size="24" fill="#2F7CF6" text-anchor="end">마찰력</text><text x="372" y="90" font-size="18" fill="#8E8E93">← 접촉면에서 작용</text>')
+
+def fix_scene(sec):
+    if FRIC_OLD in sec:
+        sec = sec.replace(FRIC_OLD, FRIC_NEW)
+    return sec
+
 def mark(sec, push=None, qcheck=False, lv=None, lv_opts=False):
     """원본 장면에 보내기 표시와 결과 칸을 붙인다."""
     attrs = (' data-push="%s"' % push if push else '') + (' data-qcheck' if qcheck else '')
+    sec = fix_scene(sec)
     sec = re.sub(r'(<section [^>]*?)>', lambda m: m.group(1) + attrs + '>', sec, count=1)
     if lv:
         sec = sec.replace(COPY, lv + '\n  ' + COPY, 1)
@@ -273,8 +344,9 @@ LESSONS = [
    predict_scene(L3, 'predict-moon', I['predict-moon']),
    mark(orig('sc-moon'), push='sim-moon', lv=LVSUM('left:1200px;top:930px;width:600px')),
    mark(orig('sc-moonmove'), qcheck=True),
-   orig('sc-ruler'),
+   orig('sc-ruler').replace('data-sec="3">', 'data-sec="3" data-tries="3,5">', 1).replace('<div class="abs card st" data-s="1" style="left:820px;top:640px;', '<div class="abs lvb" data-k="board" style="left:820px;top:548px;width:980px"></div>\n  <div class="abs card st" data-s="1" style="left:820px;top:640px;', 1),
    orig('3 · 미션 1 N을 맞춰라'),
+   one_newton_scene(L3),
    mark(orig('3 · 문제로 확인하기'), push='q-moon', lv_opts=True),
   ],
   write=[('질량이 60 kg인 사람이 달에 갔다. 질량과 무게는 각각 어떻게 되는지 쓰시오.',
@@ -283,7 +355,7 @@ LESSONS = [
           '<b>윗접시저울</b>. 양쪽 접시에 작용하는 중력이 같은 비율로 줄어 질량을 그대로 비교하기 때문이다. 용수철저울은 무게를 재므로 달에서 값이 작아진다.')],
   summary=[('중력', '지구가 물체를 당기는 힘<br>방향 : 지구 중심'), ('질량 (kg)', '물체의 고유한 양<br>어디서나 같다'), ('무게 (N)', '중력의 크기<br>1 kg → 9.8 N · 달은 약 1/6')],
   next='늘어난 고무줄과 용수철은 왜 원래대로 돌아갈까?',
-  sect='중력'),
+  sect='중력', js=ONE_N_JS),
 
  dict(n=4, name='탄성력', pages='p.164~167',
   hook='트램펄린 위에서 뛰면 왜 땅에서보다 훨씬 높이 튀어 오를까?',
@@ -477,7 +549,7 @@ if __name__ == '__main__':
         title = '힘의 작용 %d차시 · %s' % (L['n'], L['name'])
         h = head.replace('<title>힘의 작용 · 여러 가지 힘</title>', '<title>%s</title>\n<meta name="lesson" content="force-%d">' % (title, L['n']))
         assert 'name="lesson"' in h
-        html = (h + '</style>\n</head>\n' + pre_stage + '\n\n' + '\n\n'.join(scenes) + '\n\n' + chrome + eng + safe_blocks + start +
+        html = (h + '</style>\n</head>\n' + pre_stage + '\n\n' + '\n\n'.join(scenes) + '\n\n' + chrome + eng + safe_blocks + L.get('js', '') + start +
                 '\n<script type="module" src="live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
         import solo_patch
         html = solo_patch.apply(html)
