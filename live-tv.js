@@ -7,14 +7,14 @@
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
-} from './live-common.js?v=20261130a';
-import { loadNames, who as whoOf, nextMode, getMode, MODE_LABEL } from './names.js?v=20261130a';
+} from './live-common.js?v=20261130b';
+import { loadNames, who as whoOf, nextMode, getMode, MODE_LABEL } from './names.js?v=20261130b';
 // TV에 학생을 띄울 때(순위표 · 게임)는 이걸 씀: 명렬표 이름 / 번호 / 숨김
 const who = (sid) => whoOf(sid, sess && sess.joinMode);
 window.tvWho = who;
 // 이 수업 화면의 차시 (예: <meta name="lesson" content="force-2">) → 그 차시 문항 파일을 불러옴
 const LESSON_META = (document.querySelector('meta[name="lesson"]') || {}).content || 'force-1';
-const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261130a');
+const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261130b');
 
 const L = window.LESSON;
 const STU = new URLSearchParams(location.search).get('s') === '1';
@@ -429,9 +429,9 @@ function paintScene(sc) {
     if (pb) { const b = $('.pb-send', pb); b.textContent = on ? '회수하기' : '학생에게 보내기'; b.classList.toggle('on', on); $('.st2', pb).textContent = (on || S.n) ? S.n + ' / ' + members.length + (sc.dataset.tries ? '명 참여' : '명 해 봤어요') + lim : ''; }
     const bd = $('.lvb[data-k="board"]', sc);
     if (bd) {
-      const rec = S.a.filter((x) => x.value && typeof x.value.best === 'number').sort((a, b) => a.value.best - b.value.best);
+      const rec = S.a.filter((x) => x.value && typeof x.value.best === 'number').sort((a, b) => (a.value.low === false ? b.value.best - a.value.best : a.value.best - b.value.best));
       bd.classList.toggle('on', rec.length > 0);
-      bd.innerHTML = rec.length ? '<div class="board"><span>🏆 최고 기록</span>' + rec.slice(0, 5).map((x, k) => '<span class="rk">' + (k + 1) + '위 ' + (who(x.sid) ? '<b>' + esc(who(x.sid)) + '</b> ' : '') + x.value.best.toFixed(1) + ' cm</span>').join('') + '</div>' : '';
+      bd.innerHTML = rec.length ? '<div class="board"><span>🏆 최고 기록</span>' + rec.slice(0, 5).map((x, k) => '<span class="rk">' + (k + 1) + '위 ' + (who(x.sid) ? '<b>' + esc(who(x.sid)) + '</b> ' : '') + esc(x.value.bestTxt || x.value.best.toFixed(1) + ' cm') + '</span>').join('') + '</div>' : '';
     }
     return;
   }

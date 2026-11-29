@@ -373,6 +373,16 @@ body.stu .stu-only{display:block}
   <div class="script">오른쪽 그림처럼 네 방향에서 끈을 당겨요. 양쪽 힘이 같으면 고무줄은 그 자리에 있고, 한쪽을 더 세게 당기면 합력 방향으로 움직여요. 가만히 있으려면 힘의 평형, 움직이려면 합력, 컵을 집는 건 탄성력이에요. (1단계) 익숙해지면 응용 게임에 도전해 봅시다.</div>
 </section>
 
+<!-- ============ 게임 · 밸런스 타임어택 ============ -->
+<section class="scene s-black" id="sc-game" data-title="2 · 게임 밸런스 타임어택" data-sec="2" data-tries="1,2,3" data-game="bal">
+  <div class="head"><div class="tag">2 힘의 평형 · 게임</div><h1><span class="mtag">GAME</span>밸런스 타임어택 <span class="mute" style="font-size:.6em">상자가 꼼짝 않게 힘을 맞춰라!</span></h1></div>
+  <div class="abs nonav gm" data-game="bal" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:120px;top:870px;width:1100px;z-index:3"></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">이번엔 게임이에요. 상자에 이미 힘이 작용하고 있어요. 내 힘을 하나 더해서 상자가 움직이지 않게 만들어 보세요. 합력이 0이 되어야 해요. 다섯 단계를 빨리 깰수록 좋아요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+
 <!-- ============ 서술 · 도전 ============ -->
 <section class="scene s-gray" id="sc-write" data-title="2 · 서술 · 도전" data-sec="2">
   <div class="head"><div class="tag">확인 문제 · 서술 · 도전 (활동지 5번)</div><h1>활동지에 써 보세요</h1></div>
@@ -1461,6 +1471,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script type="module" src="live-tv.js?v=20261130a"></script>
+<script src="games.js?v=20261130b"></script>
+<script type="module" src="live-tv.js?v=20261130b"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@
 차시마다: 표지(생각 열기) → 입장 → O/X 수업 전 → 오늘의 질문 → 원본 장면 + 학생 활동 → 서술·도전 → O/X 수업 후 → 정리
 원본의 사진(base64)·시뮬레이션·엔진은 그대로 쓰고, 학생에게 보낼 활동(data-push)과 결과 칸(.lv)을 더한다."""
 import json, re, sys
+from games_scene import game_scene, SCRIPT_TAG
 
 SRC, OUTDIR, V = (sys.argv[1:4] + ['', '', ''])[:3] if __name__ == '__main__' else (__import__('os').environ['FORCE_SRC'], '', '')
 s = open(SRC, encoding='utf-8').read()
@@ -428,6 +429,7 @@ LESSONS = [
    mark(orig('2 · 합력 문제'), push='q-sum', lv=LVNUM('left:120px;top:900px;width:1680px', 2)),
    mark(orig('2 · 힘의 평형 문제'), push='q-eq', lv=LVNUM('left:320px;top:950px;width:1280px', 1)),
    orig('sc-cup'),
+   game_scene(2, '힘의 평형', 'bal'),
   ],
   write=[('정지해 있는 상자를 양쪽에서 5 N씩 잡아당겼다. 상자는 어떻게 될지 그 까닭과 함께 쓰시오.',
           '상자는 <b>계속 정지</b>해 있다. 두 힘의 크기가 같고 방향이 반대이며 일직선 위에 있어 <b>힘의 평형</b>을 이루고, 알짜힘이 0이기 때문이다.'),
@@ -503,6 +505,7 @@ LESSONS = [
    orig('4 · 미션 스틱밤 만들기'),
    orig('4 · p.167 스스로 확인하기'),
    numbers_scene(L4, 'q-spring', I['q-spring']),
+   game_scene(4, '탄성력', 'sling'),
   ],
   write=[('트램펄린 위에서 사람이 높이 튀어 오르는 까닭을 탄성력과 관련지어 쓰시오.',
           '사람이 그물을 아래로 누르면 그물이 늘어나고, 원래 모양으로 되돌아가려는 <b>탄성력</b>이 누른 방향과 <b>반대 방향(위쪽)</b>으로 작용해 사람을 밀어 올리기 때문이다.'),
@@ -544,6 +547,7 @@ LESSONS = [
    orig('5 · 미션 100 g을 맞춰라'),
    orig('5 · p.169 스스로 확인하기'),
    choice_scene(L5, 'q-fric', I['q-fric']),
+   game_scene(5, '마찰력', 'curl'),
   ],
   write=[('눈이 온 날 자동차 바퀴에 체인을 감는 까닭을 마찰력과 관련지어 쓰시오.',
           '체인을 감으면 바퀴와 눈길이 닿는 면이 <b>거칠어져 마찰력이 커지므로</b>, 바퀴가 미끄러지지 않고 잘 멈추거나 출발할 수 있다.'),
@@ -584,6 +588,7 @@ LESSONS = [
    mark(orig('6 · 부력의 크기'), qcheck=True),
    mark(orig('6 · 부력 문제 1'), push='q-b1', lv_opts=True),
    mark(orig('6 · 부력 문제 2'), push='q-b2', lv_opts=True),
+   game_scene(6, '부력', 'ship'),
   ],
   write=[('수영할 때 구명조끼를 입으면 물에 잘 뜨는 까닭을 부력과 중력을 이용해 쓰시오.',
           '구명조끼는 가볍지만 부피가 커서 <b>물에 잠긴 부피가 커지므로 부력이 커진다</b>. 부력이 중력과 같아질 수 있어 몸이 물에 뜬다.'),
@@ -625,6 +630,7 @@ LESSONS = [
    mark(orig('총정리 문제 1'), push='q-t1', lv_opts=True),
    mark(orig('총정리 문제 2'), push='q-t2', lv_opts=True),
    mark(orig('총정리 문제 3'), push='q-t3', lv_opts=True),
+   game_scene(7, '단원 정리', 'surv'),
   ],
   write=[('자전거 페달을 계속 밟을 때와 브레이크를 잡을 때, 자전거의 운동이 어떻게 변하는지 힘의 방향과 관련지어 쓰시오.',
           '페달을 밟으면 힘이 <b>운동 방향과 같아</b> 점점 빨라지고, 브레이크를 잡으면 마찰력이 <b>운동 방향과 반대</b>로 작용해 점점 느려진다.'),
@@ -672,7 +678,7 @@ if __name__ == '__main__':
         h = head.replace('<title>힘의 작용 · 여러 가지 힘</title>', '<title>%s</title>\n<meta name="lesson" content="force-%d">' % (title, L['n']))
         assert 'name="lesson"' in h
         html = (h + '</style>\n</head>\n' + pre_stage + '\n\n' + '\n\n'.join(scenes) + '\n\n' + chrome + eng + safe_blocks + L.get('js', '') + start +
-                '\n<script type="module" src="live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
+                '\n' + SCRIPT_TAG % V + '<script type="module" src="live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
         import solo_patch
         html = html.replace('<div class="mid mute">바람(힘)의 방향</div>', '<div class="mid mute">힘의 방향</div>')
         html = html.replace('홈통 위를 굴러가는 탁구공에 바람을 보낸다고 생각해 봅시다.', '움직이는 공에 힘을 계속 준다고 생각해 봅시다. 초록 화살표는 공의 운동 방향이고 길이는 빠르기예요.')

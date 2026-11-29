@@ -82,10 +82,10 @@ details summary{cursor:pointer;padding:4px 0}
 </div>
 </div>
 <script type="module">
-import { auth, db, collection, doc, getDoc, getDocs, setDoc, deleteDoc, deleteField, updateDoc, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261130a';
+import { auth, db, collection, doc, getDoc, getDocs, setDoc, deleteDoc, deleteField, updateDoc, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261130b';
 
 const $ = (s) => document.querySelector(s);
-import { LESSON_IDS as LESSONS, topicOf, stdOf, STANDARDS, STD_SHORT, lessonOf } from './curriculum.js?v=20261130a';
+import { LESSON_IDS as LESSONS, topicOf, stdOf, STANDARDS, STD_SHORT, lessonOf } from './curriculum.js?v=20261130b';
 const TOPIC = new Proxy({}, { get: (o, k) => topicOf(k) });
 const LS = {};
 let uid = null, sessions = [], ALL = [], tab = 'stu';
@@ -147,7 +147,7 @@ async function cached(k, live, fetcher) {
 async function loadAll(force) {
   $('#bReload').disabled = true; FORCE = !!force;
   try {
-    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./' + l + '.items.js?v=20261130a'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
+    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./' + l + '.items.js?v=20261130b'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
     await loadTerms(); PLAN = null; Object.keys(SCACHE).forEach((k) => delete SCACHE[k]); Object.keys(NOTES).forEach((k) => delete NOTES[k]);
     const qs = await getDocs(query(collection(db, 'sessions'), where('owner', '==', uid)));
     ALL = qs.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
@@ -231,7 +231,7 @@ function compactA(x) {
   if (sc) o.sc = sc;
   if (x.extra) { const e = {}; ['conf', 'why', 'missWhy'].forEach((k) => { if (x.extra[k]) e[k] = x.extra[k]; }); if (Object.keys(e).length) o.extra = e; }
   if (it && it.type === 'exit') o.value = { learn: v.learn || '', change: v.change || '', wonder: v.wonder || '' };
-  else if (Array.isArray(v.recs)) o.value = { recs: v.recs, ...(typeof v.best === 'number' ? { best: v.best } : {}) };
+  else if (Array.isArray(v.recs)) { o.value = { recs: v.recs, ...(typeof v.best === 'number' ? { best: v.best } : {}) }; ['game', 'low', 'bestTxt', 'refl'].forEach((k) => { if (v[k] != null) o.value[k] = v[k]; }); }
   else if (v.done) o.value = { done: true };
   return o;
 }
@@ -307,6 +307,7 @@ function score(x) { if (x.sc) return x.sc; const L = LS[x.lesson]; try { return 
 function cellText(x) {
   if (!x) return '';
   const v = x.value, it = itemOf(x), sc = score(x);
+  if (v && Array.isArray(v.recs) && v.game) return (typeof v.best === 'number' ? '최고 ' + (v.bestTxt || v.best) : '기록 없음') + ' · ' + v.recs.length + '판';
   if (v && Array.isArray(v.recs)) { const f = v.recs.filter((r) => r == null).length; return (typeof v.best === 'number' ? '최고 ' + v.best.toFixed(1) + ' cm' : '기록 없음') + ' · ' + v.recs.length + '회' + (f ? ' (반칙 ' + f + ')' : ''); }
   if (v && v.done) return '해 봄';
   if (it && it.type === 'exit') return '작성함';
@@ -343,6 +344,19 @@ function goodQ(t) {
   const s = String(t || '').replace(/\s/g, '');
   return s.length >= 8 && (/[?？]/.test(s) || /(요|까|나|죠|지|가|니|냐)[.!]*$/.test(s)) && !/(.)\1{3,}/.test(s);
 }
+/* 수업 게임 기록을 세특 문장으로 (게임마다 무엇을 했는지 + 기록) */
+function gameSent(game, b) {
+  if (typeof b !== 'number') return '';
+  const ok = Math.max(0, Math.ceil(b / 100));
+  return ({
+    goal: '힘의 방향과 크기를 화살표로 나타내 물체를 목표 지점에 멈추게 하는 게임에서 3단계 중 ' + ok + '단계를 성공함',
+    bal: '물체에 작용하는 힘을 더해 합력이 0이 되도록 맞추는 게임에서 5단계를 ' + b + '초 만에 해결함',
+    sling: '용수철을 늘인 길이를 조절해 탄성력의 크기를 바꾸며 과녁을 맞히는 게임에서 과녁과의 거리를 ' + b + ' cm까지 좁힘',
+    curl: '접촉면에 따라 달라지는 마찰력을 고려해 미는 속력을 조절하는 게임에서 세 판의 오차 합을 ' + b + ' cm로 줄임',
+    ship: '배의 부피와 무게로 받을 수 있는 부력을 예상해 짐을 싣는 게임에서 가라앉지 않고 짐 ' + b + ' kg을 실음',
+    surv: '힘 단원 개념을 묻는 서바이벌 퀴즈에서 ' + b + '점을 기록함',
+  })[game] || '';
+}
 /* 사실 하나 = { id, html, sent(초안 문장), def(기본으로 초안에 넣을지) } */
 function factList(P) {
   const F = [], T = TOPIC[P.l] || '';
@@ -364,6 +378,11 @@ function factList(P) {
     if ((x.item === 'ox-pre' || x.item === 'ox-post') && P.a && P.b) return;
     const it = itemOf(x), t = titleOf(x), c = cellText(x), sc = score(x), id = x.key;
     if (it && it.type === 'predict') F.push({ id, html: '예상하기 「' + esc(t) + '」 ' + esc(c) + ' 맞힘', sent: sc && sc.ok === sc.total ? t.replace(/^예상하기\s·\s/, '') + ' 예상 활동에서 ' + sc.total + '가지 상황을 모두 바르게 예상함.' : '', def: !!(sc && sc.ok === sc.total) });
+    else if (x.value && Array.isArray(x.value.recs) && x.value.game) {
+      const v = x.value, gs = gameSent(v.game, v.best);
+      F.push({ id, html: esc(t) + ' : ' + esc(c), sent: gs ? gs + '.' : '', def: false, game: gs });
+      if (v.refl) F.push({ id: x.key + '|refl', html: '게임 돌아보기 : 「' + esc(v.refl) + '」', sent: '게임 결과를 보고 ' + cut(v.refl) + '라며 다음 시도의 전략을 스스로 세움.', def: goodQ2(v.refl) });
+    }
     else if (x.value && Array.isArray(x.value.recs)) F.push({ id, html: esc(t) + ' : ' + esc(c), sent: typeof x.value.best === 'number' ? '30 cm 자 잡기로 반응 시간을 측정하는 활동에서 최고 ' + x.value.best.toFixed(1) + ' cm를 기록함.' : '', def: false });
     else if (String(x.item).startsWith('scene-')) F.push({ id, html: esc(t) + ' 직접 해 봄', sent: t.replace(/^직접 해 보기\s·\s/, '').replace(/^p\.\d+\s/, '') + ' 장면을 직접 조작하며 탐구함.', def: false });
     else if (it && it.type && it.type.startsWith('sim-')) F.push({ id, html: '실험 「' + esc(t) + '」 미션 ' + (x.correct ? '성공' : x.correct === false ? '다시 해 보기' : '참여'), sent: x.correct ? t.replace(/^(실험|미션)\s·\s/, '') + ' 시뮬레이션 미션을 스스로 해결함.' : '', def: x.correct === true });
@@ -420,6 +439,8 @@ function annotate(F, P) {
     else if (id.startsWith('q:')) { f.ax = 'part'; f.ph = ''; f.q = true; f.pri = 5; }
     else if (id.startsWith('ev|') && (id.includes('|t|') || id.endsWith('|m'))) { f.ax = 'part'; f.ph = f.sent.replace(/\.$/, ''); f.pri = 8; }
     else if (id.startsWith('ev|')) { f.ax = 'std'; f.ph = f.sent.replace(/\.$/, ''); f.pri = 9; }
+    else if (id.endsWith('|refl')) { f.ax = 'grow'; f.ph = '게임 결과를 분석해 다음 시도의 조건을 스스로 조정하는 전략을 세움'; f.pri = 6; }
+    else if (f.game) { f.ax = 'part'; f.ph = f.game; f.pri = 4; }
     else if (String(it).startsWith('scene-')) { f.ax = 'part'; f.ph = ''; f.scene = true; f.pri = 3; }
     else if (f.html.includes(' cm')) { f.ax = 'part'; f.ph = '반응 시간을 측정하는 활동에 참여함'; f.pri = 2; }
     else { f.ax = 'std'; f.ph = (f.sent || '').replace(/\.$/, ''); f.pri = 7; }
@@ -778,7 +799,7 @@ async function renderEval(pick) {
   $('#vEval').innerHTML = h;
   $('#eCsv').onclick = async (e) => {
     e.stopPropagation();
-    const { makeXlsx, colName, linesFor } = await import('./xlsx-lite.js?v=20261130a');
+    const { makeXlsx, colName, linesFor } = await import('./xlsx-lite.js?v=20261130b');
     const [g, cn] = c.split('-').map(Number), W = 13;
     const sheetFor = (A, ai) => {
       const max = A.items.reduce((n, x) => n + x.max, 0), nc = 4 + A.items.length + 1;
@@ -901,7 +922,7 @@ function bindStep6() {
 
 /* 학기 말 백업: 이 학기 모든 기록을 엑셀 한 파일로 */
 async function backupTerm(btn) {
-  const { makeXlsx } = await import('./xlsx-lite.js?v=20261130a');
+  const { makeXlsx } = await import('./xlsx-lite.js?v=20261130b');
   const ids = sessions.map((s) => s.id);
   try {
     btn.textContent = '학생 요약 모으는 중'; await loadAllSums();
