@@ -109,8 +109,8 @@ details summary::-webkit-details-marker{display:none}
 </div>
 
 <script type="module">
-import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129l';
-const V = '20261129l';
+import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129m';
+const V = '20261129m';
 let ITEMS = {}, grade = () => null, score = () => null, loadedLesson = null;
 async function loadLesson(id) {
   if (!id || id === loadedLesson || !/^[a-z0-9-]+$/.test(id)) return;
@@ -211,7 +211,7 @@ function paint() {
   const isTry = !!(id && id.startsWith('scene-'));
   $('#cRes').classList.toggle('hide', !id || (!ITEMS[id] && !isTry));
   if (id && (ITEMS[id] || isTry)) {
-    const it = ITEMS[id] || { title: titleOf(id), type: 'try' }, a = answers.filter((x) => x.pushId === id), byUid = {};
+    const it = ITEMS[id] || { title: titleOf(id), type: 'try' }, a = answers.filter((x) => (x.item || x.pushId) === id && (!x.lesson || !sess || x.lesson === sess.lesson)), byUid = {};
     a.forEach((x) => { byUid[x.uid] = x; });
     const ok = a.filter((x) => grade(id, x.value) === true).length;
     $('#rTitle').textContent = it.title;

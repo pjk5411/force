@@ -7,10 +7,10 @@
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
-} from './live-common.js?v=20261129l';
+} from './live-common.js?v=20261129m';
 // 이 수업 화면의 차시 (예: <meta name="lesson" content="force-2">) → 그 차시 문항 파일을 불러옴
 const LESSON_META = (document.querySelector('meta[name="lesson"]') || {}).content || 'force-1';
-const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261129l');
+const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261129m');
 
 const L = window.LESSON;
 const STU = new URLSearchParams(location.search).get('s') === '1';
@@ -395,8 +395,11 @@ function triesMenu(pb, id, opts) {
 }
 
 /* ---------- 결과 집계 ---------- */
+// 같은 수업 코드로 여러 차시를 해도 이 차시의 답만 센다
+const LID = (document.querySelector('meta[name=lesson]') || {}).content || '';
+const sameAct = (x, id) => (x.item || x.pushId) === id && (!x.lesson || x.lesson === LID);
 function stats(id) {
-  const a = answers.filter((x) => x.pushId === id);
+  const a = answers.filter((x) => sameAct(x, id));
   const ok = a.filter((x) => x.correct === true).length;
   return { a, n: a.length, ok, pct: a.length ? Math.round(ok / a.length * 100) : 0 };
 }
@@ -405,7 +408,7 @@ const lastRound = {};
 function roundStats(id) {
   if (sess && sess.push && sess.push.id === id) lastRound[id] = sess.push.seq;
   let r = lastRound[id];
-  const all = answers.filter((x) => x.pushId === id);
+  const all = answers.filter((x) => sameAct(x, id));
   if (r == null) r = all.reduce((m, x) => Math.max(m, (x.value && x.value.round) || 0), 0) || null;
   const a = all.filter((x) => x.value && x.value.round === r);
   return { a, n: a.length, ok: 0, pct: 0 };

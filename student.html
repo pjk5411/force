@@ -130,9 +130,9 @@ input[type=range]::-moz-range-thumb{width:38px;height:38px;border-radius:50%;bac
 <div id="toast"></div>
 
 <script type="module">
-import { auth, db, doc, getDoc, setDoc, onSnapshot, collection, addDoc, serverTimestamp, onAuthStateChanged, signInAnonymously, esc, errMsg } from './live-common.js?v=20261129l';
-import { SIMS } from './student-sims.js?v=20261129l';
-const V = '20261129l';
+import { auth, db, doc, getDoc, setDoc, onSnapshot, collection, addDoc, serverTimestamp, onAuthStateChanged, signInAnonymously, esc, errMsg } from './live-common.js?v=20261129m';
+import { SIMS } from './student-sims.js?v=20261129m';
+const V = '20261129m';
 let ITEMS = {}, grade = () => null, loadedLesson = null;
 // 수업마다 다른 문항 파일을 불러옴 (예: force-2 → force-2.items.js)
 async function loadLesson(id) {
@@ -238,12 +238,14 @@ function listen() {
 }
 
 /* ---------- 활동 그리기 ---------- */
+const lessonOf = () => (session && session.lesson) || '';
+const aKey = (id) => (lessonOf() ? lessonOf() + '.' : '') + id;
 /* 수업 장면을 그대로 띄워서 직접 조작하기 (슬라이더 · 단추 · 카드) */
 async function renderTry(p) {
   const id = p.id, page = (session && session.page) || 'lesson1.html';
   if (!/^lesson\d+\.html$/.test(page)) { view('vWait'); return; }
   let done = false, recs = [];
-  try { const a = await getDoc(doc(db, 'sessions', code, 'answers', id + '__' + me.uid)); done = a.exists(); const v0 = done && a.data().value; if (p.tries && (!v0 || v0.round !== p.seq)) done = false; /* 새로 보내면 새 판: 기회·기록 처음부터 */ else if (v0 && v0.recs) recs = v0.recs; } catch (e) {}
+  try { const a = await getDoc(doc(db, 'sessions', code, 'answers', aKey(id) + '__' + me.uid)); done = a.exists(); const v0 = done && a.data().value; if (p.tries && (!v0 || v0.round !== p.seq)) done = false; /* 새로 보내면 새 판: 기회·기록 처음부터 */ else if (v0 && v0.recs) recs = v0.recs; } catch (e) {}
   const lim = p.tries ? '&tries=' + Math.max(0, p.tries - recs.length) : '';
   const box = $('#vAct');
   box.innerHTML = '<div class="card"><h1>직접 해 보기</h1><p class="mute" style="margin-top:4px">' + esc(p.title || '') + '</p>' +
@@ -259,14 +261,14 @@ async function renderTry(p) {
   window.__onRec = async (ev) => {
     const f = $('#tryF'); if (!f || ev.source !== f.contentWindow || !ev.data || ev.data.type !== 'ruler') return;
     recs.push(ev.data.cm == null ? null : +ev.data.cm);
-    try { await setDoc(doc(db, 'sessions', code, 'answers', id + '__' + me.uid), { uid: me.uid, sid, pushId: id, value: recVal(recs), correct: null, at: serverTimestamp() }); $('#aOk').classList.remove('hide'); } catch (e) { $('#eA').textContent = errMsg(e); }
+    try { await setDoc(doc(db, 'sessions', code, 'answers', aKey(id) + '__' + me.uid), { uid: me.uid, sid, pushId: aKey(id), item: id, lesson: lessonOf(), title: p.title || '', value: recVal(recs), correct: null, at: serverTimestamp() }); $('#aOk').classList.remove('hide'); } catch (e) { $('#eA').textContent = errMsg(e); }
   };
   addEventListener('message', window.__onRec);
   $('#tryBig').addEventListener('click', () => { const f = $('#tryF'); (f.requestFullscreen || f.webkitRequestFullscreen || (() => {})).call(f); });
   $('#tryDone').addEventListener('click', async () => {
     $('#tryDone').disabled = true;
     try {
-      await setDoc(doc(db, 'sessions', code, 'answers', id + '__' + me.uid), { uid: me.uid, sid, pushId: id, value: recs.length ? recVal(recs) : { done: true }, correct: null, at: serverTimestamp() });
+      await setDoc(doc(db, 'sessions', code, 'answers', aKey(id) + '__' + me.uid), { uid: me.uid, sid, pushId: aKey(id), item: id, lesson: lessonOf(), title: p.title || '', value: recs.length ? recVal(recs) : { done: true }, correct: null, at: serverTimestamp() });
       $('#aOk').classList.remove('hide'); toast('선생님께 알렸어요');
     } catch (e) { $('#eA').textContent = errMsg(e); } finally { $('#tryDone').disabled = false; }
   });
@@ -276,7 +278,7 @@ async function renderTry(p) {
 async function renderActivity(id) {
   const it = ITEMS[id], box = $('#vAct');
   let prev = null;
-  try { const a = await getDoc(doc(db, 'sessions', code, 'answers', id + '__' + me.uid)); if (a.exists()) prev = a.data().value; } catch (e) {}
+  try { const a = await getDoc(doc(db, 'sessions', code, 'answers', aKey(id) + '__' + me.uid)); if (a.exists()) prev = a.data().value; } catch (e) {}
   const R = { ox: rOX, predict: rPredict, choice: rChoice, numbers: rNumbers }[it.type] || SIMS[it.type];
   if (!R) { view('vWait'); return; }
   box.innerHTML = '<div class="card"><h1>' + esc(it.title) + '</h1><p class="mute" style="margin-top:6px">' + esc(it.guide) + '</p><div id="aBody"></div>' +
@@ -288,7 +290,7 @@ async function renderActivity(id) {
     if (v === undefined) { $('#eA').textContent = '아직 고르지 않은 것이 있어요.'; return; }
     $('#eA').textContent = ''; $('#aSend').disabled = true;
     try {
-      await setDoc(doc(db, 'sessions', code, 'answers', id + '__' + me.uid), { uid: me.uid, sid, pushId: id, value: v, correct: grade(id, v), at: serverTimestamp() });
+      await setDoc(doc(db, 'sessions', code, 'answers', aKey(id) + '__' + me.uid), { uid: me.uid, sid, pushId: aKey(id), item: id, lesson: lessonOf(), title: it.title, value: v, correct: grade(id, v), at: serverTimestamp() });
       $('#aOk').classList.remove('hide'); toast('제출했어요');
     } catch (e) { $('#eA').textContent = errMsg(e); } finally { $('#aSend').disabled = false; }
   });
