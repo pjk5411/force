@@ -79,7 +79,8 @@ MOTION_JS = r"""/* 7. 힘과 운동 · 힘을 계속 받는 공 (실시간) */
   $('#mBtns').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$$('button',$('#mBtns')).forEach(function(x){x.classList.toggle('sel',x===b)});run()});
   reg('sc-motion',{enter:function(){P=null;draw();$('#motionRes').textContent='단추를 눌러 공에 힘을 계속 줘 보세요.'},leave:function(){cancelAnimationFrame(rf);rf=0}});
 })();"""
-RULER = [("if(st==='wait'){reset();res.textContent='반칙! 미리 움찔했어요.'}", "if(st==='wait'){reset();res.textContent='반칙! 미리 움찔했어요. (기회 1번 사용)';window.__rulerResult&&window.__rulerResult(null)}"),
+RULER = [("var s=(performance.now()-t0)/1000,d=.5*980*s*s;", "var s=(performance.now()-t0)/1000,d=.5*980*s*s;if(s<0.1){reset();res.textContent='너무 빨라요! 사람의 반응 시간은 0.1초보다 길어서, 미리 누른 것으로 봐요. (기회 1번 사용)';window.__rulerResult&&window.__rulerResult(null);return}"),
+         ("if(st==='wait'){reset();res.textContent='반칙! 미리 움찔했어요.'}", "if(st==='wait'){reset();res.textContent='반칙! 미리 움찔했어요. (기회 1번 사용)';window.__rulerResult&&window.__rulerResult(null)}"),
          ("$('#gameBtn').addEventListener('click',function(){reset();", "$('#gameBtn').addEventListener('click',function(){if(window.__rulerBlock&&window.__rulerBlock())return;reset();"),
          ("else if(st==='fall'){st='idle';res.textContent='놓쳤어요! 30 cm로 기록.'}", "else if(st==='fall'){st='idle';res.textContent='놓쳤어요! 30 cm로 기록.';window.__rulerResult&&window.__rulerResult(30)}"),
          ("res.innerHTML=d>30?'놓쳤어요! 30 cm로 기록.':'잡았다! <span style=\"color:var(--ang)\">'+d.toFixed(1)+' cm</span> · 반응 시간 약 '+s.toFixed(2)+'초'}});",

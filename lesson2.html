@@ -810,7 +810,7 @@ try{
         if(st==='fall'&&d<30)rf=requestAnimationFrame(go);else if(st==='fall'){st='idle';res.textContent='놓쳤어요! 30 cm로 기록.';window.__rulerResult&&window.__rulerResult(30)}})(t0)},1200+Math.random()*2500)});
   $('#game').addEventListener('pointerdown',function(){
     if(st==='wait'){reset();res.textContent='반칙! 미리 움찔했어요. (기회 1번 사용)';window.__rulerResult&&window.__rulerResult(null)}
-    else if(st==='fall'){st='idle';cancelAnimationFrame(rf);var s=(performance.now()-t0)/1000,d=.5*980*s*s;
+    else if(st==='fall'){st='idle';cancelAnimationFrame(rf);var s=(performance.now()-t0)/1000,d=.5*980*s*s;if(s<0.1){reset();res.textContent='너무 빨라요! 사람의 반응 시간은 0.1초보다 길어서, 미리 누른 것으로 봐요. (기회 1번 사용)';window.__rulerResult&&window.__rulerResult(null);return}
       res.innerHTML=d>30?'놓쳤어요! 30 cm로 기록.':'잡았다! <span style="color:var(--ang)">'+d.toFixed(1)+' cm</span> · 반응 시간 약 '+s.toFixed(2)+'초';window.__rulerResult&&window.__rulerResult(Math.min(30,+d.toFixed(1)))}});
   reg('sc-ruler',{enter:function(){reset();res.textContent='준비를 누르면 시작해요.'},leave:reset});
 })();
@@ -1460,6 +1460,6 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script type="module" src="live-tv.js?v=20261129n"></script>
+<script type="module" src="live-tv.js?v=20261129o"></script>
 </body>
 </html>
