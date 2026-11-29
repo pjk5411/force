@@ -48,6 +48,13 @@ for k in 'ABCD':
     p4 = re.sub(r'(<div class="big" style="font-size:32px;margin-top:12px">%s [^<]*</div>)' % k,
                 r'\1<div class="lv" data-k="%s"></div>' % k, p4, count=1)
 p4 = p4.replace('<h1>힘을 받으면 무엇이 변할까?</h1>', '<h1>힘을 받으면 무엇이 변할까?</h1><div class="mid mute" style="margin-top:10px">먼저 예상하고(활동지 2번 · 태블릿), 카드를 눌러 확인해요.</div>')
+# 카드 글자는 '상황'만 보여 주고, 결과(무엇이 변하는지)는 눌러서 확인할 때 나온다
+for old, sit, res in [('A 알루미늄 캔이 찌그러진다.', 'A 알루미늄 캔을 세게 쥔다.', '알루미늄 캔이 찌그러진다.'),
+                      ('B 골프공의 빠르기가 빨라진다.', 'B 정지한 골프공을 친다.', '골프공의 빠르기가 빨라진다.'),
+                      ('C 야구공의 빠르기가 감소한다.', 'C 날아오는 야구공을 받는다.', '야구공의 빠르기가 감소한다.'),
+                      ('D 배구공의 모양이 변한다.', 'D 날아오는 배구공을 받아친다.', '배구공의 모양이 변한다.')]:
+    i = p4.index(old); j = p4.index('<div class="mid acc" style="margin-top:8px">', i)
+    p4 = p4[:i] + sit + p4[i + len(old):j] + '<div style="margin-top:6px;font-weight:600;font-size:28px">' + res + '</div><div class="acc" style="margin-top:2px;font-size:28px;font-weight:600">' + p4[j + len('<div class="mid acc" style="margin-top:8px">'):]
 p4 = p4.replace('top:250px;width:1680px;display:grid', 'top:300px;width:1680px;display:grid').replace('height:740px;', 'height:690px;')
 
 define = define.replace('data-sec="1">', 'data-sec="1" data-qcheck>', 1)
