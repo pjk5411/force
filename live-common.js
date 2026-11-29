@@ -6,7 +6,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection,
-  addDoc, query, where, getDocs, serverTimestamp, increment, deleteDoc,
+  addDoc, query, where, getDocs, serverTimestamp, increment, deleteDoc, deleteField,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
@@ -15,7 +15,7 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export {
   doc, getDoc, setDoc, updateDoc, onSnapshot, collection, addDoc, query, where,
-  getDocs, serverTimestamp, increment, onAuthStateChanged, signOut, signInAnonymously, deleteDoc,
+  getDocs, serverTimestamp, increment, onAuthStateChanged, signOut, signInAnonymously, deleteDoc, deleteField,
 };
 
 // 학생 입장 주소 (QR 코드에 들어감)

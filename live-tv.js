@@ -7,10 +7,14 @@
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
-} from './live-common.js?v=20261129z';
+} from './live-common.js?v=20261130a';
+import { loadNames, who as whoOf, nextMode, getMode, MODE_LABEL } from './names.js?v=20261130a';
+// TV에 학생을 띄울 때(순위표 · 게임)는 이걸 씀: 명렬표 이름 / 번호 / 숨김
+const who = (sid) => whoOf(sid, sess && sess.joinMode);
+window.tvWho = who;
 // 이 수업 화면의 차시 (예: <meta name="lesson" content="force-2">) → 그 차시 문항 파일을 불러옴
 const LESSON_META = (document.querySelector('meta[name="lesson"]') || {}).content || 'force-1';
-const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261129z');
+const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261130a');
 
 const L = window.LESSON;
 const STU = new URLSearchParams(location.search).get('s') === '1';
@@ -212,6 +216,7 @@ function baseInfo() {
 function attach(code) {
   unsubs.forEach((f) => f()); unsubs = [];
   live = { code, ref: doc(db, 'sessions', code) };
+  if (auth.currentUser) loadNames(auth.currentUser.uid).then(() => paintAll());
   document.body.classList.add('live');
   const cb = $('#lvConnect'); if (cb) cb.remove();
   lastCmd = null;
@@ -303,13 +308,14 @@ function paintChip() {
 
 function toggleMenu() {
   let m = $('#lvMenu'); if (m) { m.remove(); return; }
-  m = mk('<div id="lvMenu" class="ui nonav"><div class="m">' + esc((auth.currentUser && auth.currentUser.email) || '') + '</div><button data-m="find">장면 찾기 (S)</button><button data-m="mode">입장 방식 : ' + (sess && sess.joinMode === 'name' ? '이름 → 학번으로 바꾸기' : '학번 → 이름으로 바꾸기') + '</button><button data-m="remote">휴대폰 리모컨 QR</button><button data-m="new">새 입장 코드 만들기</button><button data-m="end">수업 끝내기</button><button data-m="out">로그아웃</button></div>');
+  m = mk('<div id="lvMenu" class="ui nonav"><div class="m">' + esc((auth.currentUser && auth.currentUser.email) || '') + '</div><button data-m="find">장면 찾기 (S)</button><button data-m="mode">입장 방식 : ' + (sess && sess.joinMode === 'name' ? '이름 → 학번으로 바꾸기' : '학번 → 이름으로 바꾸기') + '</button><button data-m="names">TV 이름 표시 : ' + MODE_LABEL[getMode()] + ' (누르면 바뀜)</button><button data-m="remote">휴대폰 리모컨 QR</button><button data-m="new">새 입장 코드 만들기</button><button data-m="end">수업 끝내기</button><button data-m="out">로그아웃</button></div>');
   $('#stage').appendChild(m);
   m.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-m]'); if (!b) return; m.remove();
     const k = b.dataset.m;
     if (k === 'find') openFind();
     if (k === 'mode') updateDoc(live.ref, { joinMode: sess && sess.joinMode === 'name' ? 'sid' : 'name' }).catch((er) => alert(errMsg(er)));
+    if (k === 'names') { nextMode(); paintAll(); }
     if (k === 'remote') remoteQr();
     if (k === 'new' && confirm('지금 수업을 끝내고 새 입장 코드를 만들까요? 학생들은 새 코드로 다시 들어와야 해요.')) {
       const u = auth.currentUser; await updateDoc(live.ref, { active: false }).catch(() => {});
@@ -425,7 +431,7 @@ function paintScene(sc) {
     if (bd) {
       const rec = S.a.filter((x) => x.value && typeof x.value.best === 'number').sort((a, b) => a.value.best - b.value.best);
       bd.classList.toggle('on', rec.length > 0);
-      bd.innerHTML = rec.length ? '<div class="board"><span>🏆 최고 기록</span>' + rec.slice(0, 5).map((x, k) => '<span class="rk">' + (k + 1) + '위 <b>' + esc(x.sid) + '</b> ' + x.value.best.toFixed(1) + ' cm</span>').join('') + '</div>' : '';
+      bd.innerHTML = rec.length ? '<div class="board"><span>🏆 최고 기록</span>' + rec.slice(0, 5).map((x, k) => '<span class="rk">' + (k + 1) + '위 ' + (who(x.sid) ? '<b>' + esc(who(x.sid)) + '</b> ' : '') + x.value.best.toFixed(1) + ' cm</span>').join('') + '</div>' : '';
     }
     return;
   }
