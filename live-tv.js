@@ -7,10 +7,10 @@
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
-} from './live-common.js?v=20261129p';
+} from './live-common.js?v=20261129q';
 // 이 수업 화면의 차시 (예: <meta name="lesson" content="force-2">) → 그 차시 문항 파일을 불러옴
 const LESSON_META = (document.querySelector('meta[name="lesson"]') || {}).content || 'force-1';
-const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261129p');
+const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261129q');
 
 const L = window.LESSON;
 const STU = new URLSearchParams(location.search).get('s') === '1';
@@ -440,7 +440,7 @@ function paintScene(sc) {
   } else if (pb) {
     const b = $('.pb-send', pb); b.textContent = on ? '회수하기' : '학생에게 보내기'; b.classList.toggle('on', on);
     $('.pb-res', pb).textContent = sc.classList.contains('lvshow') ? '결과 숨기기' : '결과 보기';
-    $('.st2', pb).textContent = (on || S.n) ? S.n + ' / ' + members.length + '명 제출' + (it.type === 'predict' ? '' : ' · ' + (it.type.startsWith('sim-') ? '미션 성공 ' : '정답 ') + S.pct + '%') : '';
+    $('.st2', pb).textContent = (on || S.n) ? S.n + ' / ' + members.length + '명 제출' + (it.type === 'predict' || it.type === 'exit' ? '' : ' · ' + (it.type.startsWith('sim-') ? '미션 성공 ' : '정답 ') + S.pct + '%') : '';
   }
   if (it.type === 'ox') {
     const pre = id === 'ox-post' ? stats('ox-pre') : null;
@@ -471,6 +471,12 @@ function paintScene(sc) {
     $$('.lv[data-i]', sc).forEach((el) => {
       const i = +el.dataset.i, c = S.a.filter((x) => x.value === i).length;
       el.innerHTML = '<b>' + c + '명</b> (' + pct(c, S.n) + '%)';
+    });
+  } else if (it.type === 'exit') {
+    // 결과 보기: 「아직 궁금한 것」을 이름 없이 보여 줌 (다음 시간 시작에 쓰기 좋음)
+    $$('.lv[data-k="exit"]', sc).forEach((el) => {
+      const w = S.a.map((x) => x.value && x.value.wonder).filter((t) => t && t.length >= 4).slice(-8);
+      el.innerHTML = w.length ? '<div class="lvrow" style="flex-wrap:wrap;gap:10px;font-size:24px">' + w.map((t) => '<span style="background:rgba(255,255,255,.1);border-radius:12px;padding:6px 14px;color:var(--fg)">' + esc(t) + '</span>').join('') + '</div>' : '';
     });
   } else if (it.type === 'numbers') {
     $$('.lv[data-i]', sc).forEach((el) => {

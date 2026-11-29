@@ -1,6 +1,6 @@
 // 1차시 「힘의 표현」에서 학생 기기로 보내는 활동과 정답
 // 수업 화면(TV), 학생 화면, 리모컨이 모두 이 파일 하나를 함께 씁니다.
-import { makeGrade, makeScore } from './items-core.js?v=20261129p';
+import { makeGrade, makeScore } from './items-core.js?v=20261129q';
 
 export const LESSON_ID = 'force-1';
 export const LESSON_TITLE = '힘의 작용 1차시 · 힘의 표현';
@@ -44,6 +44,7 @@ export const ITEMS = {
     fields: [{ label: 'B의 크기', unit: 'N', a: 6 }, { label: 'B는 A의 몇 배', unit: '배', a: 3 }],
   },
   'ox-post': { type: 'ox', title: '내 생각 점검 (수업 후)', guide: '수업을 듣고 난 지금, 다시 O 또는 X를 골라 보세요.', statements: OX },
+  'exit': { type: 'exit', title: '나가기 질문', guide: '오늘 수업을 정리해요. 한두 문장이면 충분해요. 다 쓰지 않아도 돼요.', fields: [{ k: 'learn', label: '오늘 새로 알게 된 것', ph: '예) 힘은 크기뿐 아니라 방향도 있어야 정확히 나타낼 수 있다.' }, { k: 'change', label: '생각이 바뀐 점', ph: '예) 처음엔 ~라고 생각했는데, 지금은 ~라고 생각해요.' }, { k: 'wonder', label: '아직 궁금한 것', ph: '예) 우주에서도 마찰력이 있을까?' }] },
 };
 
 export const grade = makeGrade(ITEMS);

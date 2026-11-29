@@ -1,5 +1,5 @@
 // 7차시 「힘과 운동 · 단원 정리」에서 학생 기기로 보내는 활동과 정답 (build_lessons.py가 만듦)
-import { makeGrade, makeScore } from './items-core.js?v=20261129p';
+import { makeGrade, makeScore } from './items-core.js?v=20261129q';
 
 export const LESSON_ID = 'force-7';
 export const LESSON_TITLE = '힘의 작용 7차시 · 힘과 운동 · 단원 정리';
@@ -13,6 +13,7 @@ export const ITEMS = {
   "q-t2": {"type": "choice", "title": "총정리 2 · 마찰력", "guide": "마찰력의 크기와 관계가 없는 것은?", "choices": ["① 접촉면의 거칠기", "② 물체의 무게", "③ 접촉면의 넓이"], "a": 2},
   "q-t3": {"type": "choice", "title": "총정리 3 · 힘과 운동", "guide": "관람차가 일정한 빠르기로 돌 때 변하는 것은?", "choices": ["① 속력", "② 운동 방향", "③ 질량", "④ 아무것도 변하지 않는다"], "a": 1},
   'ox-post': { type: 'ox', title: '내 생각 점검 (수업 후)', guide: '수업을 듣고 난 지금, 다시 O 또는 X를 골라 보세요.', statements: OX },
+  'exit': { type: 'exit', title: '나가기 질문', guide: '오늘 수업을 정리해요. 한두 문장이면 충분해요. 다 쓰지 않아도 돼요.', fields: [{ k: 'learn', label: '오늘 새로 알게 된 것', ph: '예) 힘은 크기뿐 아니라 방향도 있어야 정확히 나타낼 수 있다.' }, { k: 'change', label: '생각이 바뀐 점', ph: '예) 처음엔 ~라고 생각했는데, 지금은 ~라고 생각해요.' }, { k: 'wonder', label: '아직 궁금한 것', ph: '예) 우주에서도 마찰력이 있을까?' }] },
 };
 export const grade = makeGrade(ITEMS);
 export const score = makeScore(ITEMS);

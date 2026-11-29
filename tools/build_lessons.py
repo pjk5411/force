@@ -358,14 +358,15 @@ def write(L):
 def end(L):
     cards = ''.join('<div class="card"><div class="mute mid">%s</div><div class="big" style="margin-top:10px">%s</div></div>' % c for c in L['summary'])
     return f'''<!-- ============ 정리 ============ -->
-<section class="scene s-black" id="sc-end" data-title="정리 · 다음 시간 궁금증" data-qcheck>
+<section class="scene s-black" id="sc-end" data-title="정리 · 다음 시간 궁금증" data-qcheck data-push="exit">
   <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
   <div class="abs" style="left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">{cards}</div>
   <div class="abs card st" data-s="1" style="left:120px;top:690px;width:1680px;padding:34px 44px">
     <div class="mute mid">다음 시간 궁금증</div>
     <div class="big" style="margin-top:8px;color:#FFD60A">{L['next']}</div>
   </div>
-  <div class="abs mid mute st" data-s="2" style="left:120px;top:930px">활동지 맨 아래 「나가기 질문」을 써서 잘라 내 주세요.</div>
+  <div class="abs mid mute st" data-s="2" style="left:120px;top:930px">태블릿으로 「나가기 질문」을 보내요. 태블릿이 없으면 활동지 맨 아래에 써서 내요.</div>
+  <div class="abs lv" data-k="exit" style="left:120px;top:270px;width:1680px;background:#1d1d1f;border-radius:20px;padding:18px 24px;z-index:3"></div>
   {COPY}
   <div class="script">오늘 배운 것을 정리해요. (1단계) 다음 시간에는 이것을 알아봐요. {L['next']} (2단계) 나가기 질문을 쓰고 잘라서 내 주세요.</div>
 </section>
@@ -636,6 +637,7 @@ LESSONS = [
 L3, L4, L5, L6 = LESSONS[1], LESSONS[2], LESSONS[3], LESSONS[4]
 L7 = LESSONS[5]
 
+EXIT = "{ type: 'exit', title: '나가기 질문', guide: '오늘 수업을 정리해요. 한두 문장이면 충분해요. 다 쓰지 않아도 돼요.', fields: [{ k: 'learn', label: '오늘 새로 알게 된 것', ph: '예) 힘은 크기뿐 아니라 방향도 있어야 정확히 나타낼 수 있다.' }, { k: 'change', label: '생각이 바뀐 점', ph: '예) 처음엔 ~라고 생각했는데, 지금은 ~라고 생각해요.' }, { k: 'wonder', label: '아직 궁금한 것', ph: '예) 우주에서도 마찰력이 있을까?' }] }"
 def items_js(L):
     out = ['// %d차시 「%s」에서 학생 기기로 보내는 활동과 정답 (build_lessons.py가 만듦)' % (L['n'], L['name']),
            "import { makeGrade, makeScore } from './items-core.js?v=%s';" % V, '',
@@ -652,6 +654,7 @@ def items_js(L):
             js = js[:-1] + ', "ok": ' + it['ok'] + '}'
         out.append('  %s: %s,' % (json.dumps(k), js))
     out.append("  'ox-post': { type: 'ox', title: '내 생각 점검 (수업 후)', guide: '수업을 듣고 난 지금, 다시 O 또는 X를 골라 보세요.', statements: OX },")
+    out.append("  'exit': %s," % EXIT)
     out.append('};')
     out.append('export const grade = makeGrade(ITEMS);')
     out.append('export const score = makeScore(ITEMS);')
@@ -675,7 +678,7 @@ if __name__ == '__main__':
         html = html.replace('홈통 위를 굴러가는 탁구공에 바람을 보낸다고 생각해 봅시다.', '움직이는 공에 힘을 계속 준다고 생각해 봅시다. 초록 화살표는 공의 운동 방향이고 길이는 빠르기예요.')
         html = solo_patch.apply(html)
         pushes = re.findall(r'data-push="([^"]+)"', html)
-        missing = [p for p in pushes if p not in I and p not in ('ox-pre', 'ox-post')]
+        missing = [p for p in pushes if p not in I and p not in ('ox-pre', 'ox-post', 'exit')]
         assert not missing, (L['n'], missing)
         open('%s/lesson%d.html' % (OUTDIR, L['n']), 'w', encoding='utf-8').write(html)
         open('%s/force-%d.items.js' % (OUTDIR, L['n']), 'w', encoding='utf-8').write(items_js(L))

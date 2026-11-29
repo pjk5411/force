@@ -1,5 +1,5 @@
 // 6차시 「부력」에서 학생 기기로 보내는 활동과 정답 (build_lessons.py가 만듦)
-import { makeGrade, makeScore } from './items-core.js?v=20261129p';
+import { makeGrade, makeScore } from './items-core.js?v=20261129q';
 
 export const LESSON_ID = 'force-6';
 export const LESSON_TITLE = '힘의 작용 6차시 · 부력';
@@ -12,6 +12,7 @@ export const ITEMS = {
   "q-b1": {"type": "choice", "title": "확인 문제 · (나)의 측정값", "guide": "(가) 잠기기 전 5 N, (다) 완전히 잠겼을 때 2 N일 때, (나) 절반만 잠겼을 때 측정값은?", "choices": ["① 2.5 N", "② 3 N", "③ 3.5 N", "④ 4 N", "⑤ 4.5 N"], "a": 2},
   "q-b2": {"type": "choice", "title": "확인 문제 · 추 2개", "guide": "무게 5 N인 추를 완전히 잠기게 했더니 3 N이었다. 같은 추 2개를 모두 잠기게 하면 측정값은?", "choices": ["① 3 N", "② 4 N", "③ 6 N", "④ 8 N"], "a": 2},
   'ox-post': { type: 'ox', title: '내 생각 점검 (수업 후)', guide: '수업을 듣고 난 지금, 다시 O 또는 X를 골라 보세요.', statements: OX },
+  'exit': { type: 'exit', title: '나가기 질문', guide: '오늘 수업을 정리해요. 한두 문장이면 충분해요. 다 쓰지 않아도 돼요.', fields: [{ k: 'learn', label: '오늘 새로 알게 된 것', ph: '예) 힘은 크기뿐 아니라 방향도 있어야 정확히 나타낼 수 있다.' }, { k: 'change', label: '생각이 바뀐 점', ph: '예) 처음엔 ~라고 생각했는데, 지금은 ~라고 생각해요.' }, { k: 'wonder', label: '아직 궁금한 것', ph: '예) 우주에서도 마찰력이 있을까?' }] },
 };
 export const grade = makeGrade(ITEMS);
 export const score = makeScore(ITEMS);

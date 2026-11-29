@@ -244,7 +244,7 @@ NEW_OX_POST = '''<!-- ============ 내 생각 점검 (수업 후) ============ -
 '''
 
 NEW_END = '''<!-- ============ 정리 ============ -->
-<section class="scene s-black" id="sc-end" data-title="정리 · 다음 시간 궁금증" data-qcheck>
+<section class="scene s-black" id="sc-end" data-title="정리 · 다음 시간 궁금증" data-qcheck data-push="exit">
   <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
   <div class="abs" style="left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
     <div class="card"><div class="mute mid">힘이란</div><div class="big" style="margin-top:10px">모양이나 운동 상태를 변하게 하는 원인</div></div>
@@ -255,7 +255,8 @@ NEW_END = '''<!-- ============ 정리 ============ -->
     <div class="mute mid">다음 시간 궁금증</div>
     <div class="big" style="margin-top:8px;color:#FFD60A">두 사람이 상자를 같은 방향으로 당기면 힘은 어떻게 될까?</div>
   </div>
-  <div class="abs mid mute st" data-s="2" style="left:120px;top:930px">활동지 맨 아래 「나가기 질문」을 써서 잘라 내 주세요.</div>
+  <div class="abs mid mute st" data-s="2" style="left:120px;top:930px">태블릿으로 「나가기 질문」을 보내요. 태블릿이 없으면 활동지 맨 아래에 써서 내요.</div>
+  <div class="abs lv" data-k="exit" style="left:120px;top:270px;width:1680px;background:#1d1d1f;border-radius:20px;padding:18px 24px;z-index:3"></div>
   ''' + COPY + '''
   <div class="script">오늘 배운 세 가지를 정리해요. 힘은 모양이나 운동 상태를 바꾸는 원인, 힘은 화살표로 나타내고, 단위는 뉴턴. (1단계) 다음 시간에는 두 사람이 같은 방향으로 당기면 힘이 어떻게 되는지 알아봐요. (2단계) 나가기 질문을 쓰고 잘라서 내 주세요.</div>
 </section>

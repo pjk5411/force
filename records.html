@@ -79,10 +79,10 @@ details summary{cursor:pointer;padding:4px 0}
 </div>
 </div>
 <script type="module">
-import { auth, db, collection, doc, getDocs, setDoc, deleteDoc, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129p';
+import { auth, db, collection, doc, getDocs, setDoc, deleteDoc, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129q';
 
 const $ = (s) => document.querySelector(s);
-import { LESSON_IDS as LESSONS, topicOf, stdOf, STANDARDS, STD_SHORT, lessonOf } from './curriculum.js?v=20261129p';
+import { LESSON_IDS as LESSONS, topicOf, stdOf, STANDARDS, STD_SHORT, lessonOf } from './curriculum.js?v=20261129q';
 const TOPIC = new Proxy({}, { get: (o, k) => topicOf(k) });
 const LS = {};
 let uid = null, sessions = [], ALL = [], tab = 'stu';
@@ -144,7 +144,7 @@ async function cached(k, live, fetcher) {
 async function loadAll(force) {
   $('#bReload').disabled = true; FORCE = !!force;
   try {
-    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./' + l + '.items.js?v=20261129p'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
+    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./' + l + '.items.js?v=20261129q'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
     await loadTerms();
     const qs = await getDocs(query(collection(db, 'sessions'), where('owner', '==', uid)));
     ALL = qs.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
@@ -208,6 +208,7 @@ function cellText(x) {
   const v = x.value, it = itemOf(x), sc = score(x);
   if (v && Array.isArray(v.recs)) { const f = v.recs.filter((r) => r == null).length; return (typeof v.best === 'number' ? '최고 ' + v.best.toFixed(1) + ' cm' : '기록 없음') + ' · ' + v.recs.length + '회' + (f ? ' (반칙 ' + f + ')' : ''); }
   if (v && v.done) return '해 봄';
+  if (it && it.type === 'exit') return '작성함';
   if (sc) return sc.ok + '/' + sc.total;
   if (it && it.type === 'choice') return (x.correct ? '○ ' : '✗ ') + (typeof v === 'number' ? (v + 1) + '번' : v);
   if (x.correct === true) return '성공'; if (x.correct === false) return '다시';
@@ -235,6 +236,8 @@ function perLesson(sid, ans, qs, sentOf) {
   });
 }
 /* 질문이 '진짜 질문'인지 대강 거르기 (장난 글은 초안에 기본으로 넣지 않음 · 선생님이 체크로 바꿀 수 있음) */
+/* 학생이 쓴 글이 근거로 쓸 만한지 대강 거르기 */
+function goodQ2(t) { const s = String(t || '').replace(/\s/g, ''); return s.length >= 10 && /[가-힣]/.test(s) && !/(.)\1{3,}/.test(s); }
 function goodQ(t) {
   const s = String(t || '').replace(/\s/g, '');
   return s.length >= 8 && (/[?？]/.test(s) || /(요|까|나|죠|지|가|니|냐)[.!]*$/.test(s)) && !/(.)\1{3,}/.test(s);
@@ -242,9 +245,21 @@ function goodQ(t) {
 /* 사실 하나 = { id, html, sent(초안 문장), def(기본으로 초안에 넣을지) } */
 function factList(P) {
   const F = [], T = TOPIC[P.l] || '';
-  if (P.a && P.b) F.push({ id: P.l + '|oxdiff', html: '수업 전 생각 점검 ' + P.a.ok + '/' + P.a.total + ' → 수업 후 ' + P.b.ok + '/' + P.b.total + ' <span class="' + (P.b.ok > P.a.ok ? 'up">(+' + (P.b.ok - P.a.ok) + ')' : P.b.ok < P.a.ok ? 'down">(' + (P.b.ok - P.a.ok) + ')' : '">(변화 없음)') + '</span>',
+  const cf = (k) => { const x = P.A.find((y) => y.item === k); return x && x.extra && x.extra.conf; };
+  if (P.a && P.b) F.push({ id: P.l + '|oxdiff', html: '수업 전 생각 점검 ' + P.a.ok + '/' + P.a.total + ' → 수업 후 ' + P.b.ok + '/' + P.b.total + ' <span class="' + (P.b.ok > P.a.ok ? 'up">(+' + (P.b.ok - P.a.ok) + ')' : P.b.ok < P.a.ok ? 'down">(' + (P.b.ok - P.a.ok) + ')' : '">(변화 없음)') + '</span>' + (cf('ox-pre') || cf('ox-post') ? ' <span class="mute small">확신 ' + esc(cf('ox-pre') || '-') + ' → ' + esc(cf('ox-post') || '-') + '</span>' : ''),
     sent: P.b.ok > P.a.ok ? T + ' 수업 전 생각 점검에서 ' + P.a.total + '문항 중 ' + P.a.ok + '문항을 맞혔으나 수업 후에는 ' + P.b.ok + '문항을 맞혀 ' + T + '에 대한 이해가 높아짐.' : P.b.ok === P.b.total ? T + ' 수업 후 생각 점검 문항을 모두 바르게 판단함.' : '', def: P.b.ok > P.a.ok || P.b.ok === P.b.total });
+  const cut = (t) => String(t).trim().replace(/[.。!?？]+$/, '');
   P.A.forEach((x) => {
+    const X = x.extra || {};
+    if (X.why) F.push({ id: x.key + '|why', html: (x.item === 'ox-pre' ? '수업 전' : x.item === 'ox-post' ? '수업 후' : '') + ' 확신도 「' + esc(X.conf || '-') + '」 · 고른 이유 : 「' + esc(X.why) + '」', sent: '「' + cut(X.why) + '」라고 자신이 고른 답의 근거를 설명함.', def: goodQ2(X.why) && x.item === 'ox-post' });
+    if (X.missWhy) F.push({ id: x.key + '|miss', html: '예상과 달랐던 까닭 : 「' + esc(X.missWhy) + '」', sent: '처음 예상과 다른 결과에 대해 「' + cut(X.missWhy) + '」라고 원인을 분석하며 생각을 고쳐 나감.', def: goodQ2(X.missWhy) });
+    if (x.item === 'exit' && x.value) {
+      const v = x.value;
+      if (v.learn) F.push({ id: x.key + '|learn', html: '나가기 · 새로 안 것 : 「' + esc(v.learn) + '」', sent: '수업 후 「' + cut(v.learn) + '」을(를) 새롭게 알게 되었다고 정리함.', def: goodQ2(v.learn) });
+      if (v.change) F.push({ id: x.key + '|change', html: '나가기 · 바뀐 생각 : 「' + esc(v.change) + '」', sent: '「' + cut(v.change) + '」라며 자신의 생각이 바뀐 과정을 성찰함.', def: goodQ2(v.change) });
+      if (v.wonder) F.push({ id: x.key + '|wonder', html: '나가기 · 궁금한 것 : 「' + esc(v.wonder) + '」', sent: '「' + cut(v.wonder) + '」에 대해 더 알아보고 싶다는 궁금증을 나타냄.', def: goodQ2(v.wonder) });
+      return;
+    }
     if ((x.item === 'ox-pre' || x.item === 'ox-post') && P.a && P.b) return;
     const it = itemOf(x), t = titleOf(x), c = cellText(x), sc = score(x), id = x.key;
     if (it && it.type === 'predict') F.push({ id, html: '예상하기 「' + esc(t) + '」 ' + esc(c) + ' 맞힘', sent: sc && sc.ok === sc.total ? t.replace(/^예상하기\s·\s/, '') + ' 예상 활동에서 ' + sc.total + '가지 상황을 모두 바르게 예상함.' : '', def: !!(sc && sc.ok === sc.total) });
