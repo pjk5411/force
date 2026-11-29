@@ -82,10 +82,10 @@ details summary{cursor:pointer;padding:4px 0}
 </div>
 </div>
 <script type="module">
-import { auth, db, collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129x';
+import { auth, db, collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261129z';
 
 const $ = (s) => document.querySelector(s);
-import { LESSON_IDS as LESSONS, topicOf, stdOf, STANDARDS, STD_SHORT, lessonOf } from './curriculum.js?v=20261129x';
+import { LESSON_IDS as LESSONS, topicOf, stdOf, STANDARDS, STD_SHORT, lessonOf } from './curriculum.js?v=20261129z';
 const TOPIC = new Proxy({}, { get: (o, k) => topicOf(k) });
 const LS = {};
 let uid = null, sessions = [], ALL = [], tab = 'stu';
@@ -147,7 +147,7 @@ async function cached(k, live, fetcher) {
 async function loadAll(force) {
   $('#bReload').disabled = true; FORCE = !!force;
   try {
-    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./' + l + '.items.js?v=20261129x'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
+    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./' + l + '.items.js?v=20261129z'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
     await loadTerms(); PLAN = null; Object.keys(SCACHE).forEach((k) => delete SCACHE[k]); Object.keys(NOTES).forEach((k) => delete NOTES[k]);
     const qs = await getDocs(query(collection(db, 'sessions'), where('owner', '==', uid)));
     ALL = qs.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
@@ -155,29 +155,35 @@ async function loadAll(force) {
     STU = {}; Object.keys(SES).forEach((k) => delete SES[k]); let k = 0;
     const MEM = {};
     for (let i = 0; i < sessions.length; i += 10) {
-      await Promise.all(sessions.slice(i, i + 10).map(async (s) => { MEM[s.id] = await cached(keyOf(s) + ':m', isLive(s), async () => (await getDocs(collection(db, 'sessions', s.id, 'members'))).docs.map((d) => ({ uid: d.id, sid: String(d.data().sid).trim() }))); }));
+      await Promise.all(sessions.slice(i, i + 10).map(async (s) => { if (s.sids) { MEM[s.id] = s.sids.map((r) => ({ uid: r, sid: String(r).trim() })); return; } MEM[s.id] = await cached(keyOf(s) + ':m', isLive(s), async () => (await getDocs(collection(db, 'sessions', s.id, 'members'))).docs.map((d) => ({ uid: d.id, sid: String(d.data().sid).trim() }))); }));
       $('#load').textContent = '수업 ' + Math.min(i + 10, sessions.length) + '/' + sessions.length + ' 확인 중…';
     }
     for (const s of sessions) {
       k++;
       const members = MEM[s.id] || await cached(keyOf(s) + ':m', isLive(s), async () => (await getDocs(collection(db, 'sessions', s.id, 'members'))).docs.map((d) => ({ uid: d.id, sid: String(d.data().sid).trim() })));
-      const sidOf = {}, rawOf = {}; members.forEach((m) => { const c = canon(m.sid); sidOf[m.uid] = c; (rawOf[c] = rawOf[c] || new Set()).add(m.sid); });
+      const sidOf = {}, rawOf = {}, rawUid = {}; members.forEach((m) => { const c = canon(m.sid); sidOf[m.uid] = c; rawUid[m.uid] = m.sid; (rawOf[c] = rawOf[c] || new Set()).add(m.sid); });
       const sids = [...new Set(Object.values(sidOf))];
       const cc = {}; sids.forEach((x) => { const c = clsKey(x); cc[c] = (cc[c] || 0) + 1; });
-      SES[s.id] = { s, sidOf, rawOf, sids, cls: +Object.keys(cc).sort((a, b) => cc[b] - cc[a])[0] || 9999, full: null, per: {} };   /* 이 컴퓨터에 저장된 원자료로 다시 묶음 (학번 연결이 바로 반영되게) */
+      SES[s.id] = { s, sidOf, rawOf, rawUid, sids, cls: +Object.keys(cc).sort((a, b) => cc[b] - cc[a])[0] || 9999, full: null, per: {} };   /* 이 컴퓨터에 저장된 원자료로 다시 묶음 (학번 연결이 바로 반영되게) */
       sids.forEach((sid) => { (STU[sid] = STU[sid] || { sid, sess: new Set() }).sess.add(s.id); });
     }
     $('#load').textContent = (TERM ? TERM.name + ' · ' : '') + '수업 ' + sessions.length + '개 · 학생 ' + Object.keys(STU).length + '명';
     if (!TERMS.length && tab !== 'adm') { go('adm'); }
     route();
+    maintain();
   } catch (e) { $('#load').textContent = errMsg(e); }
   FORCE = false; $('#bReload').disabled = false;
 }
-function normA(x, S) { const l = x.lesson || S.s.lesson || ''; const it = x.item || x.pushId; return { ...x, lesson: l, item: it, key: l + '|' + it, sid: canon(x.sid || S.sidOf[x.uid] || '?'), sess: S.s.id }; }
-function normQ(q, S) { return { ...q, lesson: q.lesson || S.s.lesson || '', sid: canon(q.sid || S.sidOf[q.uid] || '?'), sess: S.s.id }; }
+function normA(x, S) { const l = x.lesson || S.s.lesson || ''; const it = x.item || x.pushId, r = String(x.sid || S.rawUid[x.uid] || '?').trim(); return { ...x, lesson: l, item: it, key: l + '|' + it, sid0: r, sid: canon(r), sess: S.s.id }; }
+function normQ(q, S) { const r = String(q.sid || S.rawUid[q.uid] || '?').trim(); return { ...q, lesson: q.lesson || S.s.lesson || '', sid0: r, sid: canon(r), sess: S.s.id }; }
 /* 한 수업 전체 (반·수업 화면) */
 async function full(id) {
   const S = SES[id]; if (S.full) return S.full;
+  if (S.s.summarized) {   // 요약된 수업: 학생 요약에서
+    const R = await fromSums(S, S.s.sids || []), sent = {};
+    (S.s.keys || []).forEach((k) => { const l = k.split('|')[0]; (sent[l] = sent[l] || new Set()).add(k); });
+    return (S.full = { ans: R.ans, q: R.q, sent });
+  }
   const c = await cached(keyOf(S.s) + ':full', isLive(S.s), async () => {
     const [a, q] = await Promise.all(['answers', 'questions'].map((n) => getDocs(collection(db, 'sessions', id, n))));
     return { answers: a.docs.map((d) => plain(d.data())), questions: q.docs.map((d) => plain(d.data())) };
@@ -192,6 +198,7 @@ async function mine(id, sid) {
   const S = SES[id];
   if (S.full) return { ans: S.full.ans.filter((x) => x.sid === sid), q: S.full.q.filter((x) => x.sid === sid) };
   if (S.per[sid]) return S.per[sid];
+  if (S.s.summarized) return (S.per[sid] = await fromSums(S, [...(S.rawOf[sid] || new Set([sid]))]));
   const c = await cached(keyOf(S.s) + ':sid:' + sid, isLive(S.s), async () => {
     const out = { answers: [], questions: [] };
     for (const raw of (S.rawOf[sid] || new Set([sid]))) {
@@ -203,6 +210,76 @@ async function mine(id, sid) {
   return (S.per[sid] = { ans: c.answers.map((x) => normA(x, S)), q: c.questions.map((q) => normQ(q, S)) });
 }
 
+/* ---------- 학생별 요약 (원자료 대신 남기는 것) ----------
+   끝난 지 12시간이 지난 수업은 학생마다 요약 한 줄로 정리해 teachers/{선생님}/sum/{학기}__{학번} 에 모으고,
+   1주일 뒤 원자료(학생 답 · 질문 · 입장 기록)를 지운다. 세특 근거 · 근거 상태 · 백업은 요약만으로 만든다. */
+const SUMS = {};   // 학번(입력한 그대로) → { lessons: { 수업코드: { l, at, A:[...], Q:[...] } } }
+const sumRef = (raw) => doc(db, 'teachers', uid, 'sum', TERM.id + '__' + raw);
+async function sumOf(raw) {
+  if (SUMS[raw]) return SUMS[raw];
+  let d = null; try { const s = await getDoc(sumRef(raw)); d = s.exists() ? s.data() : null; } catch (e) {}
+  return (SUMS[raw] = d || { lessons: {} });
+}
+async function loadAllSums() {   // 백업처럼 모두 필요할 때 한 번에
+  const qs = await getDocs(collection(db, 'teachers', uid, 'sum'));
+  qs.docs.forEach((d) => { if (d.id.startsWith(TERM.id + '__')) SUMS[d.id.slice(TERM.id.length + 2)] = d.data(); });
+}
+function compactA(x) {
+  const it = itemOf(x), sc = score(x), v = x.value || {};
+  const o = { item: x.item, lesson: x.lesson, title: x.title || '', correct: x.correct == null ? null : x.correct, at: ms(x.at) };
+  if (sc) o.sc = sc;
+  if (x.extra) { const e = {}; ['conf', 'why', 'missWhy'].forEach((k) => { if (x.extra[k]) e[k] = x.extra[k]; }); if (Object.keys(e).length) o.extra = e; }
+  if (it && it.type === 'exit') o.value = { learn: v.learn || '', change: v.change || '', wonder: v.wonder || '' };
+  else if (Array.isArray(v.recs)) o.value = { recs: v.recs, ...(typeof v.best === 'number' ? { best: v.best } : {}) };
+  else if (v.done) o.value = { done: true };
+  return o;
+}
+async function summarizeOne(s) {
+  const S = SES[s.id], F = await full(s.id), by = {};
+  const raw = (x) => String(x.sid0 || x.sid).trim();
+  F.ans.forEach((x) => { (by[raw(x)] = by[raw(x)] || { l: s.lesson || '', at: ms(s.createdAt), A: [], Q: [] }).A.push(compactA(x)); });
+  F.q.forEach((q) => { (by[raw(q)] = by[raw(q)] || { l: s.lesson || '', at: ms(s.createdAt), A: [], Q: [] }).Q.push({ text: q.text, sceneTitle: q.sceneTitle || '', lesson: q.lesson || s.lesson || '', at: ms(q.at) }); });
+  const raws = [...new Set([].concat(...Object.values(S.rawOf).map((x) => [...x])))];
+  await Promise.all(Object.keys(by).map((r) => setDoc(sumRef(r), { term: TERM.id, sid: r, lessons: { [s.id]: by[r] } }, { merge: true })));
+  const keys = [...new Set(F.ans.map((x) => x.key))];
+  const patch = { summarized: Date.now(), sids: raws, keys, purgeAt: Date.now() + 7 * 864e5 };
+  await setDoc(doc(db, 'sessions', s.id), patch, { merge: true });
+  Object.assign(s, patch); S.full = null; S.per = {}; Object.keys(by).forEach((r) => { delete SUMS[r]; });
+}
+async function purgeOne(s) {
+  for (const c of ['answers', 'questions', 'members']) {
+    const qs = await getDocs(collection(db, 'sessions', s.id, c));
+    for (let i = 0; i < qs.docs.length; i += 20) await Promise.all(qs.docs.slice(i, i + 20).map((d) => deleteDoc(doc(db, 'sessions', s.id, c, d.id))));
+  }
+  await setDoc(doc(db, 'sessions', s.id), { purged: Date.now() }, { merge: true }); s.purged = Date.now();
+  await idelPrefix(keyOf(s));   // 이 컴퓨터에 남은 원자료 사본도 지움
+}
+async function idelPrefix(pre) {
+  try { const d = await idb; await new Promise((ok) => { const t = d.transaction('s', 'readwrite'), st = t.objectStore('s'), r = st.openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return; if (String(c.key).startsWith(pre)) c.delete(); c.continue(); }; t.oncomplete = ok; t.onerror = ok; }); } catch (e) {}
+}
+let MAINT = false;
+async function maintain() {   // 수업 기록을 열 때마다: 끝난 수업 요약 → 1주일 지난 원자료 지우기
+  if (MAINT || !TERM) return; MAINT = true;
+  try {
+    const todo = sessions.filter((s) => !s.summarized && !isLive(s) && SES[s.id]);
+    for (let i = 0; i < todo.length; i += 4) { $('#load').textContent = '끝난 수업 정리 중 ' + Math.min(i + 4, todo.length) + '/' + todo.length; await Promise.all(todo.slice(i, i + 4).map(summarizeOne)); }
+    const old = sessions.filter((s) => s.summarized && !s.purged && Date.now() > (s.purgeAt || 0));
+    for (let i = 0; i < old.length; i++) { $('#load').textContent = '1주일 지난 원자료 지우는 중 ' + (i + 1) + '/' + old.length; await purgeOne(old[i]); }
+    if (todo.length || old.length) { $('#load').textContent = (TERM ? TERM.name + ' · ' : '') + '수업 ' + sessions.length + '개 · 학생 ' + Object.keys(STU).length + '명'; route(); }
+  } catch (e) { console.error(e); $('#load').textContent = '정리하다 멈췄어요: ' + errMsg(e); }
+  MAINT = false;
+}
+/* 요약된 수업의 자료: 그 수업에 들어온 학생들의 요약에서 꺼냄 */
+async function fromSums(S, raws) {
+  const ans = [], q = [];
+  for (const r of raws) {
+    const L = ((await sumOf(r)).lessons || {})[S.s.id]; if (!L) continue;
+    (L.A || []).forEach((x) => ans.push({ ...x, sid0: r, lesson: x.lesson || L.l, key: (x.lesson || L.l) + '|' + x.item, sid: canon(r), sess: S.s.id }));
+    (L.Q || []).forEach((y) => q.push({ ...y, sid0: r, lesson: y.lesson || L.l, sid: canon(r), sess: S.s.id }));
+  }
+  return { ans, q };
+}
+
 /* ---------- 활동 이름 · 값 ---------- */
 const itemOf = (x) => ((LS[x.lesson] || {}).ITEMS || {})[x.item];
 function titleOf(x) {
@@ -210,7 +287,7 @@ function titleOf(x) {
   const S = SES[x.sess], t = x.title || (S && S.s.lesson === x.lesson ? (S.s.titles || [])[+String(x.item).slice(6)] : '') || x.item;
   return String(x.item).startsWith('scene-') ? '직접 해 보기 · ' + String(t).replace(/^\d+\s·\s/, '') : t;
 }
-function score(x) { const L = LS[x.lesson]; try { return L && L.score ? L.score(x.item, x.value) : null; } catch (e) { return null; } }
+function score(x) { if (x.sc) return x.sc; const L = LS[x.lesson]; try { return L && L.score ? L.score(x.item, x.value) : null; } catch (e) { return null; } }
 function cellText(x) {
   if (!x) return '';
   const v = x.value, it = itemOf(x), sc = score(x);
@@ -218,7 +295,7 @@ function cellText(x) {
   if (v && v.done) return '해 봄';
   if (it && it.type === 'exit') return '작성함';
   if (sc) return sc.ok + '/' + sc.total;
-  if (it && it.type === 'choice') return (x.correct ? '○ ' : '✗ ') + (typeof v === 'number' ? (v + 1) + '번' : v);
+  if (it && it.type === 'choice') return (x.correct ? '○' : '✗') + (typeof v === 'number' ? ' ' + (v + 1) + '번' : '');
   if (x.correct === true) return '성공'; if (x.correct === false) return '다시';
   return typeof v === 'object' ? Object.entries(v || {}).map(([k, y]) => k + ' ' + y).join(', ').slice(0, 40) : String(v);
 }
@@ -685,7 +762,7 @@ async function renderEval(pick) {
   $('#vEval').innerHTML = h;
   $('#eCsv').onclick = async (e) => {
     e.stopPropagation();
-    const { makeXlsx, colName, linesFor } = await import('./xlsx-lite.js?v=20261129x');
+    const { makeXlsx, colName, linesFor } = await import('./xlsx-lite.js?v=20261129z');
     const [g, cn] = c.split('-').map(Number), W = 13;
     const sheetFor = (A, ai) => {
       const max = A.items.reduce((n, x) => n + x.max, 0), nc = 4 + A.items.length + 1;
@@ -804,9 +881,10 @@ function bindStep6() {
 
 /* 학기 말 백업: 이 학기 모든 기록을 엑셀 한 파일로 */
 async function backupTerm(btn) {
-  const { makeXlsx } = await import('./xlsx-lite.js?v=20261129x');
+  const { makeXlsx } = await import('./xlsx-lite.js?v=20261129z');
   const ids = sessions.map((s) => s.id);
   try {
+    btn.textContent = '학생 요약 모으는 중'; await loadAllSums();
     for (let i = 0; i < ids.length; i += 6) { btn.textContent = '수업 기록 모으는 중 ' + Math.min(i + 6, ids.length) + '/' + ids.length; await Promise.all(ids.slice(i, i + 6).map((id) => full(id))); }
     const ns = await getDocs(collection(db, 'teachers', uid, 'stu'));   // 학생 메모 · 최종 세특 한 번에
     ns.docs.forEach((d) => { if (d.id.startsWith(TERM.id + '__')) { const sid = d.id.slice(TERM.id.length + 2); NOTES[sid] = { picks: {}, ...d.data() }; } });
@@ -846,7 +924,7 @@ async function wipeTerm(btn) {
   btn.disabled = true;
   try {
     await delSessions(sessions.map((s) => s.id), true);
-    for (const c of ['scores', 'groups', 'stu']) {
+    for (const c of ['scores', 'groups', 'stu', 'sum']) {
       btn.textContent = c + ' 지우는 중…';
       const qs = await getDocs(collection(db, 'teachers', uid, c));
       for (const d of qs.docs) if (d.id.startsWith(TERM.id + '__')) await deleteDoc(doc(db, 'teachers', uid, c, d.id));
@@ -893,11 +971,11 @@ function renderAdm() {
       '<div class="row" style="margin-top:12px"><span>지금 등록된 학생 <b>' + ((t.roster || []).length) + '</b>명</span>' + Object.keys(cls).sort(byNum).map((k) => '<span class="chip">' + k + ' <b>' + cls[k] + '</b></span>').join('') + ((t.roster || []).length ? '<button id="rClear">명렬표 비우기</button>' : '') + '</div>' : '<div class="mute">학기를 먼저 만들어 주세요.</div>') + '</div>';
   if (t && (t.roster || []).length) h += '<div class="card">' + rosterEditor() + '</div>';
   h += unknownCard(unknown) + aliasCard();
-  h += '<div class="card"><h3>③ 수업 기록 정리</h3><p class="mute small">지운 기록은 되살릴 수 없어요. 학생 답, 질문, 입장 기록까지 모두 지워져요.</p>' +
+  h += '<div class="card"><h3>③ 수업 기록 정리</h3><p class="mute small">끝난 지 12시간이 지난 수업은 학생별 요약으로 자동 정리되고, 원자료(학생 답 하나하나 · 입장 기록)는 1주일 뒤 자동으로 지워져요. 세특 근거와 백업은 요약으로 만들어져요. 여기서 지우면 요약에 들어가지 않은 기록은 되살릴 수 없어요.</p>' +
     '<div class="row"><button id="sAll">모두 선택</button><button id="sNone">선택 해제</button><button id="sTest">시험 수업만 선택</button><span class="sp"></span><button id="sDel" class="pri" style="background:var(--no);border-color:var(--no)">선택한 수업 삭제</button></div>' +
     '<div class="tblwrap" style="margin-top:10px"><table><tr><th></th><th class="l">날짜</th><th class="l">차시</th><th>코드</th><th>학생</th><th>명렬표에 있는 학생</th><th>학기</th></tr>' +
     ALL.map((s) => { const S = SES[s.id], sids = S ? S.sids : [], inR = sids.filter((x) => rOf(x)).length;
-      return '<tr><td><input type="checkbox" class="sx" value="' + s.id + '" data-test="' + (S && inR === 0 ? 1 : 0) + '"></td><td class="l">' + dstr(s.createdAt, true) + '</td><td class="l">' + esc((s.lessonTitle || '').replace(/^힘의 작용\s*/, '')) + '</td><td>' + s.id + (isLive(s) ? ' <span class="x small">진행 중</span>' : '') + '</td><td>' + (S ? sids.length : '?') + '</td><td>' + (S ? inR : '?') + '</td><td class="small">' + (inTerm(s) ? '이 학기' : '<span class="mute">다른 기간</span>') + '</td></tr>'; }).join('') +
+      return '<tr><td><input type="checkbox" class="sx" value="' + s.id + '" data-test="' + (S && inR === 0 ? 1 : 0) + '"></td><td class="l">' + dstr(s.createdAt, true) + '</td><td class="l">' + esc((s.lessonTitle || '').replace(/^힘의 작용\s*/, '')) + '</td><td>' + s.id + (isLive(s) ? ' <span class="x small">진행 중</span>' : '') + '</td><td>' + (S ? sids.length : '?') + '</td><td>' + (S ? inR : '?') + '</td><td class="small">' + (inTerm(s) ? '이 학기' : '<span class="mute">다른 기간</span>') + (s.purged ? ' · 요약만' : s.summarized ? ' · 요약됨' : '') + '</td></tr>'; }).join('') +
     '</table></div><p class="mute small">「시험 수업」 = 명렬표에 있는 학생이 한 명도 없는 수업이에요. 다른 기간 수업은 학생 수를 확인하지 않아 ?로 보여요.</p><div id="dMsg" class="small"></div></div>';
   h += planCard() + endCard();
   $('#vAdm').innerHTML = h;
@@ -996,7 +1074,10 @@ async function delSessions(ids, silent) {
         const qs = await getDocs(collection(db, 'sessions', id, c));
         for (let i = 0; i < qs.docs.length; i += 20) await Promise.all(qs.docs.slice(i, i + 20).map((d) => deleteDoc(doc(db, 'sessions', id, c, d.id))));
       }
+      const ss = ALL.find((x) => x.id === id);
+      if (ss && ss.summarized && TERM) for (const r of (ss.sids || [])) { const d = await sumOf(r); if (d.lessons && d.lessons[id]) { delete d.lessons[id]; await setDoc(sumRef(r), { term: TERM.id, sid: r, lessons: d.lessons }); } }   // 요약에서도 빼기
       await deleteDoc(doc(db, 'sessions', id));
+      if (ss) await idelPrefix(keyOf(ss));
     } catch (e) { fail++; console.error(e); if (fail === 1) alert('지우지 못한 수업이 있어요: ' + errMsg(e) + '\nFirebase 보안 규칙을 새로 게시했는지 확인해 주세요.'); }
   }
   const done = '<span class="' + (fail ? 'x' : 'ok2') + '">' + (ids.length - fail) + '개 지웠어요.' + (fail ? ' ' + fail + '개는 지우지 못했어요.' : '') + '</span>';
