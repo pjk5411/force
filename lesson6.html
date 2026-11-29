@@ -1006,27 +1006,34 @@ try{
 (function(){
   var sv=$('#motionSvg'),mode='none',rf=0,P=null;
   var V0=220, X0=70, Y0=430, DT=0.25;
-  /* 힘 크기에 따른 가속도(px/s²) · same/opp/obl은 바람 방향이 일정, perp는 항상 운동 방향과 수직 */
+  /* 힘 크기에 따른 가속도(px/s²) · same/opp/obl은 힘의 방향이 일정, perp는 항상 운동 방향과 수직 */
   var A={none:0,same:120,opp:90,perp:285,obl:150};
   var INFO={none:'힘이 없으면 점 사이 간격이 일정해요 → 같은 빠르기로 같은 방향으로 계속 운동해요.',
     same:'힘이 운동 방향으로 계속 작용 → 점 사이 간격이 점점 넓어져요. 속력이 빨라지고 방향은 그대로.',
     opp:'힘이 운동 반대 방향으로 계속 작용 → 간격이 점점 좁아지다 멈춰요. 속력이 느려지고 방향은 그대로.',
-    perp:'힘이 항상 운동 방향과 수직으로 작용 → 점 사이 간격은 일정하고 운동 방향만 계속 휘어져요.',
+    perp:'힘이 항상 운동 방향과 수직(원의 중심 쪽)으로 작용 → 점 사이 간격은 일정하고 운동 방향만 계속 바뀌어요. 예) 쥐불놀이 깡통, 줄에 매달아 돌리는 공',
     obl:'힘이 운동 방향과 비스듬히 계속 작용 → 간격도 넓어지고 방향도 휘어져요. 속력과 운동 방향이 모두 변해요.'};
   function acc(b){var a=A[mode];if(!a)return [0,0];
     if(mode==='same')return [a,0]; if(mode==='opp')return [-a,0];
     if(mode==='obl')return [a*Math.SQRT1_2,-a*Math.SQRT1_2];
     var sp=Math.hypot(b.vx,b.vy)||1;return [a*b.vy/sp,-a*b.vx/sp]}
   function draw(){var s='';
-    s+=AR(60,590,240,590,G,6)+TX(256,600,'처음 운동 방향',G,26,'start');
+    /* 범례: 화살표 글자는 공 근처에 쓰지 않아 겹치지 않게 */
+    s+=AR(40,600,150,600,G,6)+TX(162,609,'공의 운동 방향 (화살표 길이 = 빠르기)',G,24,'start');
+    s+=AR(640,600,750,600,B,9)+TX(762,609,'공이 받는 힘',B,24,'start');
     if(!P){sv.innerHTML=s;return}
+    var b=P.b,a=acc(b),am=Math.hypot(a[0],a[1]),sp=Math.hypot(b.vx,b.vy);
+    if(mode==='perp'&&am>0){var Rr=sp*sp/am,cxx=b.x+a[0]/am*Rr,cyy=b.y+a[1]/am*Rr;   /* 원의 중심 쪽으로 당기는 줄(쥐불놀이처럼) */
+      s+='<circle cx="'+cxx+'" cy="'+cyy+'" r="6" fill="#8e8e93"/><line x1="'+cxx+'" y1="'+cyy+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#8e8e93" stroke-width="2" stroke-dasharray="6 6"/>'+TX(cxx,cyy+30,'원의 중심','#8e8e93',20)}
     P.pts.forEach(function(p,i){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="16" fill="#FF9F43" opacity=".45"/>'});
-    var b=P.b,a=acc(b),am=Math.hypot(a[0],a[1]);
     s+='<circle cx="'+b.x+'" cy="'+b.y+'" r="22" fill="#FF9F43"/>';
-    var sp=Math.hypot(b.vx,b.vy);
-    if(sp>1)s+=AR(b.x+b.vx/sp*26,b.y+b.vy/sp*26,b.x+b.vx/sp*26+b.vx*.45,b.y+b.vy/sp*26+b.vy*.45,G,5);
-    if(am>0&&!P.stop){var ux=a[0]/am,uy=a[1]/am,L=110,x2=b.x-ux*28,y2=b.y-uy*28,x1=x2-ux*L,y1=y2-uy*L;
-      s+=AR(x1,y1,x2,y2,B,9)+TX(x1-ux*14+(uy?0:0),y1-uy*14+(ux&&!uy?-14:0),'바람(힘)',B,26)}
+    /* 힘 화살표: 공(작용점)에서 시작, 크기는 일정. 운동 방향과 나란하면 옆으로 비켜 그려 겹치지 않게 */
+    if(am>0&&!P.stop){var ux=a[0]/am,uy=a[1]/am,off=0,nx=0,ny=0;
+      if(sp>1&&Math.abs(ux*b.vy/sp-uy*b.vx/sp)<.3){nx=-b.vy/sp;ny=b.vx/sp;off=-34}
+      var fx=b.x+nx*off,fy=b.y+ny*off;
+      s+=AR(fx,fy,fx+ux*100,fy+uy*100,B,8)+(function(){var lx,ly;if(off){lx=fx+ux*55+(fx-b.x)*.8;ly=fy+uy*55+(fy-b.y)*.8}else{var qx=-uy,qy=ux;if(qx*b.vx+qy*b.vy>0){qx=-qx;qy=-qy}lx=fx+ux*55+qx*28;ly=fy+uy*55+qy*28}return TX(lx,ly+8,'힘',B,24)})()}
+    /* 운동 방향 화살표: 길이 = 빠르기(속력) */
+    if(sp>1)s+=AR(b.x,b.y,b.x+b.vx*.3,b.y+b.vy*.3,G,5);
     sv.innerHTML=s}
   function step(dt){var b=P.b;var n=8,h=dt/n;
     for(var k=0;k<n;k++){if(P.stop)break;var a=acc(b);b.vx+=a[0]*h;b.vy+=a[1]*h;
@@ -1035,12 +1042,12 @@ try{
       if(mode==='perp'){var th=Math.atan2(-b.vy,b.vx);P.turn=Math.max(P.turn,th<0?th+2*Math.PI:th)}
       if(b.t-P.last>=DT-1e-9){P.last=b.t;P.pts.push([b.x,b.y])}}}
   function loop(t){var dt=Math.min(.05,(t-(P.lt||t))/1000);P.lt=t;step(dt);draw();var b=P.b;
-    var end=P.stop||b.x>1070||b.x<20||b.y<24||b.y>560||(mode==='perp'&&P.turn>4.9)||b.t>7;
+    var end=P.stop||b.x+b.vx*.3>1085||b.x<20||b.y+b.vy*.3<12||b.y<40||b.y>560||(mode==='perp'&&P.turn>4.9)||b.t>7;
     if(!end)rf=requestAnimationFrame(loop);else{rf=0;$('#motionRes').textContent=INFO[mode]}}
   function run(){cancelAnimationFrame(rf);var x0=mode==='perp'?400:X0;P={b:{x:x0,y:Y0,vx:V0,vy:0,t:0},pts:[[x0,Y0]],last:0,stop:false,turn:0,lt:0};
     $('#motionRes').textContent='공이 움직이는 중… 점은 0.25초마다 찍은 공의 위치예요.';rf=requestAnimationFrame(loop)}
   $('#mBtns').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$$('button',$('#mBtns')).forEach(function(x){x.classList.toggle('sel',x===b)});run()});
-  reg('sc-motion',{enter:function(){P=null;draw();$('#motionRes').textContent='단추를 눌러 공에 바람(힘)을 계속 보내 보세요.'},leave:function(){cancelAnimationFrame(rf);rf=0}});
+  reg('sc-motion',{enter:function(){P=null;draw();$('#motionRes').textContent='단추를 눌러 공에 힘을 계속 줘 보세요.'},leave:function(){cancelAnimationFrame(rf);rf=0}});
 })();
 
 
@@ -1442,6 +1449,6 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script type="module" src="live-tv.js?v=20261129k"></script>
+<script type="module" src="live-tv.js?v=20261129l"></script>
 </body>
 </html>
