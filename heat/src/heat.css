@@ -11,3 +11,7 @@
 .rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
 .rd2 b{font-size:38px}
 .mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}

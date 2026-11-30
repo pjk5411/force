@@ -210,7 +210,7 @@ async function connectClick() {
 function baseInfo() {
   const pushes = {};
   L.scenes.forEach((sc, i) => { const id = pushIdOf(i); if (id) pushes[i] = id; });
-  return { page: (location.pathname.match(/(?:heat\/)?lesson\d+\.html$/) || ['lesson1.html'])[0], tryTitles: Object.fromEntries(L.scenes.map((sc, i) => [i, sc.dataset.try ? L.title(i) : null]).filter((x) => x[1])), joinMode: (sess && sess.joinMode) || 'sid', lesson: LESSON_ID, lessonTitle: LESSON_TITLE, titles: L.scenes.map((_, i) => L.title(i)), pushes, scene: L.cur, step: L.step, sceneTitle: L.title(L.cur) };
+  return { page: (location.pathname.match(/(?:(?:heat\/)?lesson|gas)\d+\.html$/) || ['lesson1.html'])[0], tryTitles: Object.fromEntries(L.scenes.map((sc, i) => [i, sc.dataset.try ? L.title(i) : null]).filter((x) => x[1])), joinMode: (sess && sess.joinMode) || 'sid', lesson: LESSON_ID, lessonTitle: LESSON_TITLE, titles: L.scenes.map((_, i) => L.title(i)), pushes, scene: L.cur, step: L.step, sceneTitle: L.title(L.cur) };
 }
 
 function attach(code) {

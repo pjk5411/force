@@ -1,5 +1,5 @@
 """열 단원 차시 화면 만들기
-사용: python3 heat/tools/build_heat.py 1 20261130f   (저장소 맨 위에서)
+사용: python3 heat/tools/build_heat.py 1 20261130f   (저장소 어디서나) · 여러 차시: build_heat.py all 20261130f
 틀(장면 넘기기 · 판서 · 타이머 · 정답 보기)은 힘 단원 lesson3.html 에서 그대로 가져오고,
 장면은 heat/src/lessonN.scenes.html, 시뮬레이션은 heat/src/lessonN.sims.js 에서 읽어 heat/lessonN.html 을 만든다.
 """
@@ -7,6 +7,11 @@ import sys, re, json, pathlib
 
 R = pathlib.Path(__file__).resolve().parents[2]
 n, V = sys.argv[1], sys.argv[2]
+if n == 'all':
+    import subprocess
+    for f in sorted((R / 'heat' / 'src').glob('lesson*.meta.json')):
+        subprocess.run([sys.executable, __file__, f.name[6:-10], V], check=True)
+    sys.exit(0)
 SRC = R / 'heat' / 'src'
 meta = json.loads((SRC / f'lesson{n}.meta.json').read_text(encoding='utf-8'))
 L = (R / 'lesson3.html').read_text(encoding='utf-8').split('\n')
@@ -31,6 +36,11 @@ head = head[:-len('</style>')] + extra_css + '\n</style>'
 
 frame = rng(461, 729).replace("var SECT={3:'중력'};", 'var SECT=' + json.dumps(meta['sect'], ensure_ascii=False) + ';')
 scenes = (SRC / f'lesson{n}.scenes.html').read_text(encoding='utf-8')
+if meta.get('std'):   # 되풀이 장면과 학생 문항은 meta.json 으로 만듦
+    sys.path.insert(0, str(R / 'heat' / 'tools'))
+    import std_scenes
+    scenes = std_scenes.build_scenes(meta, scenes)
+    (R / f"{meta['id']}.items.js").write_text(std_scenes.build_items(meta, V), encoding='utf-8')
 sims = (SRC / f'lesson{n}.sims.js').read_text(encoding='utf-8')
 common = (SRC / 'heat-common.js').read_text(encoding='utf-8')
 
@@ -44,3 +54,10 @@ out = '\n'.join([
     '</body>', '</html>', ''])
 (R / 'heat' / f'lesson{n}.html').write_text(out, encoding='utf-8')
 print('heat/lesson%s.html (%d KB)' % (n, len(out.encode()) // 1024))
+
+# 게임 모음 heat-games.js = 공통 엔진(앞) + src/games/*.js + 장면 연결(뒤)
+G = sorted((SRC / 'games').glob('*.js'))
+names = [re.search(r"const (\w+) = \{[^\n]*?id: '(\w+)'", f.read_text(encoding='utf-8')) for f in G]
+gm = '\n'.join(f.read_text(encoding='utf-8') for f in G)
+reg = 'const GAMES = { ' + ', '.join(f"{m.group(2)}: {m.group(1)}" for m in names if m) + ' }; let G = GAMES[root.dataset.game]; if (!G) return;\n'
+(R / 'heat' / 'heat-games.js').write_text((SRC / 'games-head.js').read_text(encoding='utf-8') + gm + '\n' + reg + (SRC / 'games-tail.js').read_text(encoding='utf-8'), encoding='utf-8')

@@ -77,3 +77,24 @@ function thermo(c,x,y,h,Tc,lo,hi,dark){
   c.strokeStyle=dark?'#8e8e93':'#8e8e93';c.lineWidth=2;
   for(var t=lo;t<=hi;t+=10){var yy=y+h-(h-14)*(t-lo)/(hi-lo);c.beginPath();c.moveTo(x+w/2+2,yy);c.lineTo(x+w/2+(t%50===0?16:9),yy);c.stroke()}
 }
+
+/* 고르기 장면: 왼쪽 단추 → 오른쪽 그림판
+   D: [{k, btn, path:[[이름,색],...], how:'전도'|..., lines:['설명',...], extra:svg문자열}] */
+var HOWC={'전도':'#FF9F0A','대류':'#30D158','복사':'#FFD60A','단열':'#BF5AF2','비열':'#64D2FF','열팽창':'#FF6A3D'};
+function makePicks(pick,panels,D,w,h){w=w||1080;h=h||760;var out='';
+  D.forEach(function(d){var b=document.createElement('button');b.className='pick';b.dataset.pick=d.k;b.textContent=d.btn;pick.appendChild(b);
+    var s='<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'">';
+    s+=TX(60,80,d.btn,'#f5f5f7',44,'start',700);
+    if(d.how)[].concat(d.how).forEach(function(hw,i){s+='<rect x="'+(60+i*170)+'" y="108" width="150" height="50" rx="25" fill="'+(HOWC[hw]||'#8e8e93')+'"/>'+TX(135+i*170,143,hw,'#000',28,'middle',700)});
+    if(d.path){var n=d.path.length,bw=Math.min(240,(w-120-(n-1)*70)/n),y=230;
+      d.path.forEach(function(p,i){var x=60+i*(bw+70);s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="130" rx="22" fill="'+p[1]+'"/>';
+        var t=p[0].split('|');t.forEach(function(tt,j){s+=TX(x+bw/2,y+65-(t.length-1)*18+j*36+10,tt,'#fff',30,'middle',700)});
+        if(i<n-1){s+=AR(x+bw+8,y+65,x+bw+62,y+65,'#FFD60A',8);if(d.arrows&&d.arrows[i])s+=TX(x+bw+35,y+40,d.arrows[i],'#FFD60A',22)}});}
+    if(d.extra)s+=d.extra;
+    (d.lines||[]).forEach(function(l,i){s+=TX(60,(d.ly||460)+i*58,l,'#f5f5f7',34,'start',500)});
+    out+='<div class="panel" data-panel="'+d.k+'">'+s+'</svg></div>'});
+  panels.insertAdjacentHTML('beforeend',out)}
+
+/* 열화상 색 (낮음 → 높음: 검정·남색·보라·빨강·주황·노랑·흰색) */
+function irColor(f){f=Math.max(0,Math.min(1,f));var S=[[0,[10,10,30]],[.18,[40,20,110]],[.38,[140,30,150]],[.58,[230,50,60]],[.76,[255,140,20]],[.9,[255,220,60]],[1,[255,255,230]]];
+  for(var i=1;i<S.length;i++)if(f<=S[i][0]){var a=S[i-1],b=S[i],u=(f-a[0])/(b[0]-a[0]);return 'rgb('+[0,1,2].map(function(k){return Math.round(a[1][k]+(b[1][k]-a[1][k])*u)}).join(',')+')'}return 'rgb(255,255,230)'}
