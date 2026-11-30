@@ -25,7 +25,8 @@
   <div class="head"><div class="tag">1 태양계 구성 천체 · 탐구</div><h1>태양계에는 어떤 천체가 있을까?</h1></div>
   <div class="abs nonav" id="mbPick" style="left:120px;top:230px;width:560px;display:grid;grid-template-columns:1fr 1fr;gap:16px"></div>
   <div class="abs card" style="left:720px;top:230px;width:1080px;height:760px;padding:0;overflow:hidden" id="mbPanels">
-    <div class="mid mute pickhint" style="position:absolute;left:0;right:0;top:340px;text-align:center">왼쪽에서 하나 골라 보세요</div>
+    <canvas id="mbCv" class="nonav" style="position:absolute;left:0;top:0"></canvas>
+    <div class="mid mute pickhint" style="position:absolute;left:0;right:0;top:560px;text-align:center">왼쪽에서 하나 골라 보세요</div>
   </div>
   <div class="abs card st" data-s="1" style="left:120px;top:690px;width:560px;padding:22px 30px">
     <div class="mid" style="line-height:1.7;font-size:30px">스스로 빛을 내는 천체는<span class="blank" data-s="1" style="min-width:100px"><i class="no">3</i><b class="ans">태양</b></span>뿐이고, 나머지는 햇빛을 반사해서 보여요.</div>
@@ -48,14 +49,16 @@
 
 <!-- ============ 1. 얼마나 넓을까 ============ -->
 <section class="scene s-dark" id="sc-scale" data-title="1 · 해 보기 · 축소 모형으로 본 태양계" data-sec="1">
-  <div class="head"><div class="tag">1 태양계 구성 천체 · 해 보기</div><h1>태양을 공 하나로 줄이면, 지구는 어디에?</h1></div>
-  <div class="abs nonav" id="scPick" style="left:120px;top:210px;display:flex;gap:16px"></div>
-  <svg id="scSvg" class="abs" style="left:120px;top:320px" width="1680" height="660" viewBox="0 0 1680 660"></svg>
-  <div class="abs card st" data-s="1" style="left:1160px;top:200px;width:640px;padding:20px 30px">
-    <div class="mid" style="line-height:1.7;font-size:30px">천체의 크기에 비해 천체 사이의 거리는 매우<span class="blank" data-s="1" style="min-width:110px"><i class="no">4</i><b class="ans">멀다</b></span></div>
+  <div class="head"><div class="tag">1 태양계 구성 천체 · 해 보기</div><h1>실제 비율로 태양에서 출발해 보자</h1></div>
+  <div class="abs nonav" id="scPick" style="left:120px;top:205px;display:flex;gap:12px;align-items:center"><span class="mid mute" style="margin-right:6px">태양 =</span></div>
+  <canvas id="scCv" class="abs pbx nonav" style="left:120px;top:290px"></canvas>
+  <div class="abs nonav" style="left:120px;top:870px;display:flex;gap:14px"><button class="btn" id="scGo">다음 행성으로 출발</button><button class="btn ghost" id="scRe">태양으로</button></div>
+  <div class="abs card" id="scInfo" style="left:640px;top:850px;width:1160px;padding:18px 30px;font-size:30px;line-height:1.5;min-height:120px"></div>
+  <div class="abs card st" data-s="1" style="left:1160px;top:300px;width:620px;padding:18px 28px;z-index:3">
+    <div class="mid" style="line-height:1.6;font-size:30px">천체의 크기에 비해 천체 사이의 거리는 매우<span class="blank" data-s="1" style="min-width:110px"><i class="no">4</i><b class="ans">멀다</b></span></div>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
-  <div class="script">이번에는 실제 비율을 그대로 지켜서 태양계를 줄여 볼게요. 위에서 태양 대신 쓸 공을 골라요. 축구공을 고르면, 지구는 지름 2 mm쯤인 좁쌀만 하고, 태양에서 약 24 m 떨어져 있어요. 교실 앞에서 운동장 쪽으로 한참 가야 하죠. 해왕성은 무려 700 m 넘게 떨어져 있어요. 아래 줄은 거리를 실제 비율로 그린 거예요. 행성이 점보다 작아서 보이지 않을 정도예요. 숫자를 외울 필요는 없어요. (1단계) 핵심은 이거예요. 천체의 크기에 비해 천체 사이의 거리는 매우 멀어요. 그래서 교과서 그림은 크기와 거리를 실제와 다르게 그린 거예요.</div>
+  <div class="script">이번에는 크기와 거리를 실제 비율 그대로 지켜서 태양에서 출발해 볼게요. 화면 왼쪽의 커다란 공이 태양이에요. 「다음 행성으로 출발」을 누르면 실제 비율대로 날아가요. 한참을 날아가도 텅 빈 우주뿐이고, 도착한 지구는 점 하나만 해요. 위에서 태양을 어떤 공으로 바꿀지 고르면 아래에 모형 크기와 거리가 나와요. 태양을 아파트 높이(30 m)만 한 공으로 만들면, 지구는 축구공만 한데 3 km 넘게 떨어져 있어요. 해왕성은 거의 100 km, 다른 도시까지 가야 해요. 숫자를 외울 필요는 없어요. (1단계) 핵심은 이거예요. 천체의 크기에 비해 천체 사이의 거리는 매우 멀어요. 그래서 교과서 그림은 크기와 거리를 실제와 다르게 그린 거예요.</div>
 </section>
 
 <!-- ============ 1. 분류 흐름도 ============ -->

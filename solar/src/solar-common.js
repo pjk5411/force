@@ -73,3 +73,99 @@ function starsSVG(w,h,n,seed){var s='',R=function(i){var v=Math.sin(i*91.17+(see
 /* 케플러 방정식: 평균 근점 이각 M → 이심 근점 이각 E */
 function keplerE(M,e){var E=M;for(var i=0;i<12;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));return E}
 function hiDPI(cv,w,h){var d=Math.min(2,(window.devicePixelRatio||1))*1.25;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w+'px';cv.style.height=h+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return c}
+
+/* ============================================================
+   움직이는 천체 그림 (canvas) · window.SA
+   - 공 모양: 빛이 오는 쪽(la: 천체 중심에서 빛 쪽을 향한 각도)은 밝고 반대쪽은 밤
+   - 자전: 표면 무늬를 구 위의 경도·위도로 두고 돌려서 앞면만 그림
+   - 태양: 쌀알 무늬가 끓듯 밝기가 바뀌고, 가장자리 홍염이 솟았다 가라앉음
+   - 혜성: 꼬리는 늘 태양 반대쪽, 태양에 가까울수록 길고 밝게
+   ============================================================ */
+window.SA=(function(){
+  function R(seed){var s=seed*9301+49297;return function(){s=(s*9301+49297)%233280;return s/233280}}
+  /* 구 위 무늬: [경도, 위도, 크기(반지름 비), 색, 투명도] */
+  var TEX={
+    me:{b:'#9c978f',sp:[[0,.3,.18,'#7b766f',.9],[1.2,-.4,.14,'#7b766f',.8],[2.3,.1,.2,'#86817a',.8],[3.4,-.2,.12,'#77726b',.9],[4.4,.5,.15,'#827d76',.8],[5.4,-.5,.17,'#7b766f',.8],[.6,-.7,.1,'#bdb8b0',.7],[2.9,.6,.09,'#c4bfb7',.7]]},
+    ve:{b:'#e6cf98',band:[['#f2e3bb',-.6,.22],['#d7bc84',-.15,.2],['#f0dfb2',.3,.25],['#d9be86',.7,.15]],bs:.02},
+    ea:{b:'#2a64bd',sp:[[0,.35,.34,'#3d8a45',1],[.5,.1,.25,'#7c9446',1],[2.2,.25,.36,'#4a8c3f',1],[2.6,-.3,.22,'#8a8a4a',1],[4.2,-.25,.3,'#3f8a46',1],[4.9,.5,.2,'#4c8f45',1],[3.6,.05,.15,'#9a8a52',1]],
+        cap:'#f4f7fb',cl:[[.4,.2,.22,'#fff',.75],[1.6,-.1,.3,'#fff',.6],[3.0,.45,.25,'#fff',.7],[4.5,-.35,.28,'#fff',.65],[5.6,.15,.2,'#fff',.7]]},
+    ma:{b:'#c0532f',sp:[[0,.1,.3,'#8a3b22',.8],[1.8,-.2,.25,'#93422a',.7],[3.5,.25,.35,'#8c3d24',.7],[5,-.1,.2,'#8a3b22',.8]],cap:'#fbfbf8',capS:.2},
+    ju:{b:'#d6b38b',band:[['#b8875e',-.78,.13],['#f0dcc0',-.55,.16],['#a8744d',-.3,.14],['#f3e2c8',-.08,.16],['#a97650',.14,.13],['#efdbbf',.33,.12],['#b98a60',.52,.14],['#e3cba8',.74,.15]],sp:[[0,-.32,.2,'#c1502e',.95]],bs:.035},
+    sa:{b:'#e2cd98',band:[['#c9ad72',-.6,.18],['#f0e2bb',-.3,.16],['#d3b77d',-.05,.14],['#efe0b8',.2,.16],['#c8ab70',.5,.2]],bs:.02},
+    ur:{b:'#97d8de',band:[['#b9ecef',-.75,.3],['#86ccd4',.4,.25]],bs:.01},
+    ne:{b:'#3f67d6',band:[['#5a84ee',-.45,.1],['#2f53bb',-.1,.12],['#6b93f5',.35,.08]],sp:[[0,-.25,.18,'#1d3a91',.9],[2.5,.3,.07,'#e6eeff',.9]],bs:.03},
+    mo:{b:'#b4b1aa',sp:[[0,.3,.28,'#8a8780',.8],[.9,.1,.22,'#8f8c85',.8],[1.6,-.3,.18,'#918e87',.7],[3,.2,.25,'#8c8982',.6],[4.4,-.2,.2,'#97948d',.6],[5.3,.5,.12,'#d6d3cc',.8],[2.3,-.6,.1,'#d9d6cf',.8]]},
+    pl:{b:'#c9ad8f',sp:[[0,-.05,.42,'#efe4d3',.95],[2.2,.2,.3,'#8c6a4f',.8],[3.6,-.3,.25,'#94704f',.7],[5,.4,.2,'#a07d5c',.7]]},
+    ce:{b:'#8d8983',sp:[[0,.3,.06,'#f2f2f0',1],[1.3,-.2,.25,'#77736e',.7],[3,.2,.2,'#7a7671',.7],[4.5,-.4,.22,'#7f7b75',.7]]},
+    er:{b:'#dcdcd8',sp:[[1,.2,.3,'#c4c4c0',.6],[3.5,-.3,.25,'#c9c9c5',.6]]},
+    io:{b:'#e6d36a',sp:[[0,.1,.15,'#c4542e',.9],[1.5,-.3,.12,'#3a2a20',.8],[2.8,.4,.18,'#f4efc0',.8],[4.2,-.1,.14,'#b9692e',.9],[5.2,.3,.1,'#3a2a20',.7]]},
+    eu:{b:'#e9e0cf',sp:[[0,.2,.4,'#c8a984',.4],[2.5,-.3,.35,'#c3a07a',.4]]},
+    ga:{b:'#9c9184',sp:[[0,.2,.35,'#6f655a',.7],[2.5,-.2,.3,'#c9bfb2',.6],[4.5,.3,.25,'#6b6156',.6]]},
+    ca:{b:'#6e6458',sp:[[0,.3,.06,'#e6e0d6',.9],[1.5,-.2,.05,'#e6e0d6',.9],[3,.1,.07,'#e6e0d6',.9],[4.6,-.4,.05,'#e6e0d6',.9]]},
+    ti:{b:'#d9a64a',band:[['#e6b95c',-.4,.3],['#c99438',.3,.3]],bs:0}
+  };
+  function spots(c,x,y,r,ph,L){L.forEach(function(f){var lo=f[0]+ph,la=f[1],cz=Math.cos(lo)*Math.cos(la);if(cz<=-.05)return;
+    var px=x+r*Math.sin(lo)*Math.cos(la),py=y-r*Math.sin(la),k=Math.max(.12,cz);c.globalAlpha=(f[4]||1)*Math.min(1,(cz+.05)*4);c.fillStyle=f[3];
+    c.beginPath();c.ellipse(px,py,f[2]*r*Math.max(.15,Math.sqrt(Math.max(0,1-Math.pow(Math.sin(lo)*Math.cos(la),2)))),f[2]*r*Math.max(.25,Math.cos(la)*.6+.4),0,0,6.2832);c.fill()});c.globalAlpha=1}
+  function shade(c,x,y,r,la){var lx=Math.cos(la),ly=Math.sin(la),g=c.createLinearGradient(x+lx*r,y+ly*r,x-lx*r,y-ly*r);
+    g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(0,0,0,.06)');g.addColorStop(.66,'rgba(0,0,0,.32)');g.addColorStop(.8,'rgba(0,0,0,.72)');g.addColorStop(1,'rgba(0,0,0,.9)');
+    c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();
+    var h=c.createRadialGradient(x+lx*r*.45,y+ly*r*.45-r*.1,0,x+lx*r*.45,y+ly*r*.45,r*.9);h.addColorStop(0,'rgba(255,255,255,.22)');h.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=h;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();
+    var l=c.createRadialGradient(x,y,r*.7,x,y,r);l.addColorStop(0,'rgba(0,0,0,0)');l.addColorStop(1,'rgba(0,0,0,.35)');c.fillStyle=l;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+  /* 토성 고리: 뒤쪽 반(half=0) / 앞쪽 반(half=1) */
+  function rings(c,x,y,r,tilt,half,la,k){var A=[[2.27,1.95,'rgba(200,180,140,.75)'],[1.92,1.55,'rgba(232,214,170,.95)'],[1.5,1.24,'rgba(170,150,115,.55)']];if(k==='ur')A=[[1.95,1.9,'rgba(210,240,245,.35)']];
+    c.save();c.translate(x,y);c.rotate(tilt||-.25);A.forEach(function(q){c.fillStyle=q[2];c.beginPath();
+      if(half){c.ellipse(0,0,q[0]*r,q[0]*r*.24,0,0,Math.PI);c.ellipse(0,0,q[1]*r,q[1]*r*.24,0,Math.PI,0,true)}else{c.ellipse(0,0,q[0]*r,q[0]*r*.24,0,Math.PI,2*Math.PI);c.ellipse(0,0,q[1]*r,q[1]*r*.24,0,2*Math.PI,Math.PI,true)}
+      c.fill()});c.restore()}
+  /* 행성·위성·왜소 행성 (k: me ve ea ma ju sa ur ne mo pl ce er io eu ga ca ti), t 초, la 빛 방향 */
+  function body(c,k,x,y,r,t,la,o){o=o||{};var T=TEX[k]||TEX.mo,per=o.per||({ju:8,sa:9,ne:12,ur:14,ea:20,ma:20}[k]||30),ph=t*6.2832/per;
+    if(k==='sa'&&!o.noRing)rings(c,x,y,r,o.tilt,0,la,k);
+    c.save();c.beginPath();c.arc(x,y,r,0,6.2832);c.clip();c.fillStyle=T.b;c.fillRect(x-r,y-r,2*r,2*r);
+    if(T.band)T.band.forEach(function(b,i){c.fillStyle=b[0];c.beginPath();var y0=y+b[1]*r,h=b[2]*r;c.moveTo(x-r,y0);
+      for(var s=0;s<=24;s++){var xx=x-r+2*r*s/24;c.lineTo(xx,y0+Math.sin(s*.9+t*(T.bs||0)*20+i)*h*.12)}for(s=24;s>=0;s--){xx=x-r+2*r*s/24;c.lineTo(xx,y0+h+Math.sin(s*.8-t*(T.bs||0)*20+i*2)*h*.12)}c.fill()});
+    if(T.sp)spots(c,x,y,r,ph,T.sp);
+    if(T.cap){c.fillStyle=T.cap;c.beginPath();c.ellipse(x,y-r*.97,r*(T.capS||.5),r*(T.capS||.5)*.45,0,0,6.2832);c.fill();if(k==='ea'){c.beginPath();c.ellipse(x,y+r*.98,r*.55,r*.18,0,0,6.2832);c.fill()}}
+    if(T.cl)spots(c,x,y,r,ph*1.3+.5,T.cl);
+    if(k==='ti'){c.fillStyle='rgba(240,190,90,.25)';c.fillRect(x-r,y-r,2*r,2*r)}
+    c.restore();shade(c,x,y,r,la==null?Math.PI:la);
+    if(k==='ea'||k==='ve'||k==='ti'){c.strokeStyle=k==='ea'?'rgba(120,180,255,.5)':'rgba(255,220,150,.35)';c.lineWidth=Math.max(1,r*.05);c.beginPath();c.arc(x,y,r*1.02,0,6.2832);c.stroke()}
+    if((k==='sa'||k==='ur')&&!o.noRing){if(k==='ur'){c.save();c.translate(x,y);c.rotate(1.45);c.strokeStyle='rgba(210,240,245,.35)';c.lineWidth=Math.max(1,r*.03);c.beginPath();c.ellipse(0,0,r*1.9,r*.32,0,0,Math.PI);c.stroke();c.restore()}else rings(c,x,y,r,o.tilt,1,la,k)}}
+  /* 태양 */
+  var GR=null;function gran(){if(GR)return GR;var q=R(7),a=[];for(var i=0;i<1400;i++){var rr=Math.sqrt(q()),an=q()*6.2832;a.push([rr*Math.cos(an),rr*Math.sin(an),.012+q()*.02,q()*6.28,.8+q()*1.6])}return GR=a}
+  function sun(c,x,y,r,t,o){o=o||{};var i,g;
+    if(!o.noCorona){var cr=r*(1.9+.05*Math.sin(t*.7));g=c.createRadialGradient(x,y,r*.9,x,y,cr);g.addColorStop(0,'rgba(255,200,80,.55)');g.addColorStop(.35,'rgba(255,150,40,.18)');g.addColorStop(1,'rgba(255,120,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,cr,0,6.2832);c.fill()}
+    /* 홍염: 가장자리에서 솟는 고리 */
+    if(!o.noProm)[[-.7,.15,0],[2.3,.11,2],[3.8,.13,4]].forEach(function(p){var h=r*p[1]*(.6+.4*Math.sin(t*.6+p[2])),a=p[0]+.03*Math.sin(t*.3+p[2]),w=.07;
+      c.strokeStyle='rgba(255,95,45,.9)';c.lineWidth=r*.06;c.lineCap='round';c.shadowColor='#ff4a10';c.shadowBlur=r*.15;c.beginPath();
+      for(var s=0;s<=20;s++){var u=s/20,an=a-w+2*w*u,rr=r+h*Math.sin(Math.PI*u)*(1+.15*Math.sin(t*2+u*6+p[2]));var px=x+Math.cos(an)*rr,py=y+Math.sin(an)*rr;s?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();c.shadowBlur=0});
+    g=c.createRadialGradient(x-r*.1,y-r*.1,0,x,y,r);g.addColorStop(0,'#fff3c4');g.addColorStop(.5,'#ffd24a');g.addColorStop(.85,'#ff9a1a');g.addColorStop(1,'#e8600a');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();
+    c.save();c.beginPath();c.arc(x,y,r,0,6.2832);c.clip();
+    if(r>40){gran().forEach(function(q){var b=.5+.5*Math.sin(t*q[4]+q[3]);c.fillStyle=b>.5?'rgba(255,240,190,'+(.1+.2*(b-.5))+')':'rgba(170,70,0,'+(.12*(.5-b))+')';c.beginPath();c.arc(x+q[0]*r,y+q[1]*r,q[2]*r*(.85+.3*b),0,6.2832);c.fill()});
+      /* 흑점: 태양 자전으로 천천히 이동 */
+      [[0,-.28,.05],[.16,-.36,.025],[.1,-.22,.02],[2.6,.3,.045]].forEach(function(s){var lo=s[0]+t*.05-1,cz=Math.cos(lo);if(cz<.1)return;var px=x+r*Math.sin(lo)*Math.cos(s[1]),py=y-r*Math.sin(s[1]);
+        c.fillStyle='rgba(120,50,10,.55)';c.beginPath();c.ellipse(px,py,s[2]*r*1.6*cz,s[2]*r*1.6,0,0,6.2832);c.fill();c.fillStyle='rgba(40,15,5,.85)';c.beginPath();c.ellipse(px,py,s[2]*r*cz,s[2]*r,0,0,6.2832);c.fill()})}
+    g=c.createRadialGradient(x,y,r*.55,x,y,r);g.addColorStop(0,'rgba(120,40,0,0)');g.addColorStop(1,'rgba(150,50,0,.55)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore()}
+  /* 소행성: 굴러가는 덩어리 */
+  function rock(c,x,y,r,t,seed,la,col){var q=R(seed||3),n=15,pts=[],sp=.4+q()*.6;for(var i=0;i<n;i++)pts.push(.68+q()*.42);
+    var a0=t*sp*.6,sq=.62+.38*Math.abs(Math.cos(t*sp*.5));c.save();c.translate(x,y);c.rotate(a0);c.scale(1,sq);c.beginPath();
+    for(i=0;i<=n;i++){var k=i%n,an=k/n*6.2832,rr=r*pts[k];i?c.lineTo(Math.cos(an)*rr*1.25,Math.sin(an)*rr):c.moveTo(Math.cos(an)*rr*1.25,Math.sin(an)*rr)}c.closePath();
+    c.fillStyle=col||'#857a6e';c.fill();c.clip();for(i=0;i<5;i++){c.fillStyle='rgba(40,30,20,.3)';c.beginPath();c.arc((q()-.5)*r*1.6,(q()-.5)*r,r*(.08+q()*.15),0,6.2832);c.fill()}c.restore();
+    var L=la==null?Math.PI:la;c.save();c.translate(x,y);c.rotate(a0);c.scale(1,sq);c.rotate(-a0);var g=c.createLinearGradient(Math.cos(L)*r*1.2,Math.sin(L)*r*1.2,-Math.cos(L)*r*1.2,-Math.sin(L)*r*1.2);
+    g.addColorStop(0,'rgba(255,255,255,.18)');g.addColorStop(.5,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,.8)');c.rotate(a0);c.beginPath();
+    for(i=0;i<=n;i++){k=i%n;an=k/n*6.2832;rr=r*pts[k];i?c.lineTo(Math.cos(an)*rr*1.25,Math.sin(an)*rr):c.moveTo(Math.cos(an)*rr*1.25,Math.sin(an)*rr)}c.rotate(-a0);c.fillStyle=g;c.fill();c.restore()}
+  /* 혜성: (x,y) 핵, (sx,sy) 태양 위치, L 꼬리 길이 */
+  function comet(c,x,y,sx,sy,L,t,o){o=o||{};var dx=x-sx,dy=y-sy,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,nx=-uy,ny=ux,w=o.w||Math.max(4,L*.09),i;
+    if(L>4){/* 먼지 꼬리: 조금 휘고 넓게 (궤도 뒤쪽으로) */var bx=o.vx!=null?-o.vx:nx,by=o.vy!=null?-o.vy:ny;
+      var g=c.createLinearGradient(x,y,x+ux*L,y+uy*L);g.addColorStop(0,'rgba(255,245,220,.75)');g.addColorStop(1,'rgba(255,230,180,0)');c.fillStyle=g;c.beginPath();c.moveTo(x+nx*w*.3,y+ny*w*.3);
+      c.quadraticCurveTo(x+ux*L*.5+bx*L*.12+nx*w*1.4,y+uy*L*.5+by*L*.12+ny*w*1.4,x+ux*L*.95+bx*L*.3+nx*w*2.2,y+uy*L*.95+by*L*.3+ny*w*2.2);
+      c.lineTo(x+ux*L*.95+bx*L*.3-nx*w*.6,y+uy*L*.95+by*L*.3-ny*w*.6);c.quadraticCurveTo(x+ux*L*.5-nx*w*.4,y+uy*L*.5-ny*w*.4,x-nx*w*.3,y-ny*w*.3);c.fill();
+      /* 이온 꼬리: 태양 반대쪽으로 곧게, 가늘게 흔들림 */
+      for(i=0;i<3;i++){var LL=L*(1.15+.1*i),wob=Math.sin(t*3+i)*w*.4;g=c.createLinearGradient(x,y,x+ux*LL,y+uy*LL);g.addColorStop(0,'rgba(150,210,255,.8)');g.addColorStop(1,'rgba(90,160,255,0)');
+        c.strokeStyle=g;c.lineWidth=Math.max(1.5,w*.22);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+ux*LL*.5+nx*(wob+(i-1)*w*.4),y+uy*LL*.5+ny*(wob+(i-1)*w*.4),x+ux*LL+nx*(i-1)*w*.7,y+uy*LL+ny*(i-1)*w*.7);c.stroke()}}
+    var cg=c.createRadialGradient(x,y,0,x,y,w*1.6);cg.addColorStop(0,'rgba(255,255,255,1)');cg.addColorStop(.25,'rgba(210,240,255,.8)');cg.addColorStop(1,'rgba(120,200,255,0)');c.fillStyle=cg;c.beginPath();c.arc(x,y,w*1.6,0,6.2832);c.fill()}
+  /* 별 배경 (반짝임) */
+  var ST={};function stars(c,W,H,t,n,seed,drift){var key=W+'x'+H+'x'+n+'x'+(seed||1);if(!ST[key]){var q=R(seed||1),a=[];for(var i=0;i<n;i++)a.push([q()*W,q()*H,q()*1.5+.3,q()*6.28,q()]);ST[key]=a}
+    ST[key].forEach(function(s){var x=((s[0]-(drift||0)*(.3+s[4]))%W+W)%W;c.fillStyle='rgba(255,255,255,'+(.35+.35*Math.sin(t*1.5+s[3]))+')';c.fillRect(x,s[1],s[2],s[2])})}
+  function glow(c,x,y,r,col){var g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+  return {body:body,sun:sun,rock:rock,comet:comet,stars:stars,glow:glow,R:R};
+})();
