@@ -171,3 +171,6 @@ function tri(p,L){p=((p%(2*L))+2*L)%(2*L);return p<L?p:2*L-p}
 function miniBox(c,x,y,w,h,n,sp,t,col,r,seed,stroke){r=r||9;seed=seed||1;rr(c,x,y,w,h,12,'rgba(255,255,255,.06)');if(stroke){c.strokeStyle=stroke;c.lineWidth=3;c.beginPath();c.roundRect(x,y,w,h,12);c.stroke()}
   for(var i=0;i<n;i++){var a=Math.sin(i*12.9898+seed)*43758.5453,b=Math.sin(i*78.233+seed)*12345.678;a-=Math.floor(a);b-=Math.floor(b);var ang=a*6.2832,px=x+r+tri(b*(w-2*r)+Math.cos(ang)*sp*t,w-2*r),py=y+r+tri(a*(h-2*r)+Math.sin(ang)*sp*t,h-2*r);dot(c,px,py,r,col)}}
 function thermoC(c,x,y,h,f,col){rr(c,x-9,y,18,h,9,'#3a3a3c');dot(c,x,y+h+10,15,col||'#FF453A');c.fillStyle=col||'#FF453A';c.fillRect(x-4,y+h-(h-8)*Math.max(0,Math.min(1,f)),8,(h-8)*Math.max(0,Math.min(1,f))+12)}
+
+/* 온도 색: 낮음 파랑 → 높음 주황빨강 (선명하게) */
+function tCol2(T,lo,hi){var f=Math.max(0,Math.min(1,(T-lo)/((hi-lo)||1)));return 'rgb('+Math.round(100+155*f)+','+Math.round(181-70*f)+','+Math.round(246-180*f)+')'}
