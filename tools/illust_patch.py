@@ -11,7 +11,6 @@ MAP = {
     '키보드 자판을 누르는 손': ('key', '0 0 480 230'),
     '밴드형 시계': ('watch', '0 0 480 230'),
     '밴드로 운동하는 사람': ('band', '0 0 480 230'),
-    '나무 스틱을 엇갈리게 끼워 넣는 순서': ('stick', '0 0 1680 228'),
     '책장을 겹친 두 책을 양쪽에서 당기는 두 사람': ('books', '0 0 740 440'),
     '스키 점프 선수': ('ski', '0 0 880 500'),
     '관람차': ('wheel', '0 0 880 500'),
@@ -20,12 +19,16 @@ MAP = {
     '번지점프 하는 사람': ('fall', '0 0 480 220'),
     '위로 던져 올린 공': ('toss', '0 0 480 220'),
 }
+# 선생님이 직접 찍은 사진은 그대로 둔다
+KEEP = {'나무 스틱을 엇갈리게 끼워 넣는 순서'}
 SCRIPT_TAG = '<script src="illust.js?v=%s"></script>\n'
 
 def apply(html):
     def rep(m):
         tag = m.group(0)
         alt = re.search(r'alt="([^"]*)"', tag); alt = alt.group(1) if alt else ''
+        if alt in KEEP:
+            return tag
         if alt not in MAP:
             raise SystemExit('그림 대응표에 없는 원본 그림: ' + alt)
         key, vb = MAP[alt]
@@ -34,7 +37,8 @@ def apply(html):
         st = re.sub(r'object-fit:[^;]*;?', '', st)
         return '<svg class="ill%s" data-ill="%s" viewBox="%s" role="img" aria-label="%s" style="%s;display:block"></svg>' % (cls, key, vb, alt, st)
     html = re.sub(r'<img\b[^>]*src="data:image[^"]*"[^>]*>', rep, html)
-    assert 'src="data:image' not in html
+    left = [t for t in re.findall(r'<img\b[^>]*src="data:image[^"]*"[^>]*>', html) if not any('alt="%s"' % k in t for k in KEEP)]
+    assert not left, left
     # 힘 색 규칙: 탄성력은 파랑 (초록은 운동 방향·속도)
     html = html.replace('<b style="color:#1E8E3E">탄성력</b>', '<b style="color:var(--f2)">탄성력</b>')
     return html
