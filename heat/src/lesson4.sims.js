@@ -3,23 +3,16 @@
    - 대류: heat-common.js 의 Fluid(부력 + 비압축) 로 계산
    - 복사: 직진, 가리개 뒤는 그림자, 받는 열 ∝ 1/거리² (작은 열원 근사)
    ============================================================ */
-try{(function(){var sv=$('#coverSvg');if(!sv)return;
-  var s='<rect x="0" y="470" width="740" height="50" rx="10" fill="#3a3a3c"/>';
-  s+='<rect x="80" y="430" width="300" height="40" rx="8" fill="#555"/><path d="M230 425 q-25 -30 0 -60 q25 30 0 60" fill="#4ea3ff"/>';
-  s+='<rect x="90" y="190" width="280" height="230" rx="14" fill="#6e6e73"/><rect x="104" y="210" width="252" height="196" fill="#2f6fae" opacity=".8"/>';
-  s+='<path d="M230 390 C 330 330 330 250 230 230 C 130 250 130 330 230 390" fill="none" stroke="#FFD60A" stroke-width="7" stroke-dasharray="14 10"/>';
-  s+='<rect x="520" y="200" width="120" height="270" rx="16" fill="#3a3a3c"/>';for(var i=0;i<4;i++)s+='<rect x="540" y="'+(230+i*55)+'" width="80" height="16" rx="8" fill="#FF6A3D"/>';
-  for(var k=-2;k<=2;k++)s+='<line x1="510" y1="'+(330+k*40)+'" x2="420" y2="'+(330+k*70)+'" stroke="#FFD60A" stroke-width="5" stroke-dasharray="12 10"/>';
-  sv.innerHTML=s})()}catch(e){console.warn(e)}
+
 
 try{
 /* 4. 냄비 속 대류 */
 (function(){var cv=$('#cvCv');if(!cv)return;
   var W=1100,H=780,c=hiDPI(cv,W,H),nx=72,ny=45,X0=100,Y0=150,CW=900/nx,CH=560/ny,F,mode='',run=false,rf=0,fl=0;
-  function reset(m){F=new Fluid(nx,ny,{T0:20,buoy:.05,kappa:.06});F.seed(260);mode=m||'';
+  function reset(m){F=new Fluid(nx,ny,{T0:20,buoy:.05,kappa:.06,damp:.05});F.seed(260);mode=m||'';
     var a=Math.round(nx*.38),b=Math.round(nx*.62);
     if(mode==='bot')F.heat=[[a,b,ny-2,ny-1,90,1.5],[1,nx-2,0,0,20,.03]];
-    if(mode==='top')F.heat=[[a,b,0,1,90,1.5]];
+    if(mode==='top')F.heat=[[Math.round(nx*.2),Math.round(nx*.8),0,2,90,5]];F.b=0;/* 위가 따뜻하면 안정한 층: 흐름 없이 전도만 */
     $$('#sc-conv [id^=cv]').forEach(function(){});
     $('#cvBot').className='btn'+(mode==='bot'?'':' ghost');$('#cvTop').className='btn'+(mode==='top'?'':' ghost');draw()}
   function draw(){c.clearRect(0,0,W,H);
@@ -29,9 +22,9 @@ try{
     c.fillStyle='#c7c7cc';c.fillRect(X0-60,Y0-40,60,18);c.fillRect(X0+907,Y0-40,60,18);
     if(mode==='bot'){fl+=.2;for(var k=0;k<5;k++){var x=X0+330+k*60;c.fillStyle='#4ea3ff';c.beginPath();c.moveTo(x,Y0+620);c.quadraticCurveTo(x+18,Y0+600-6*Math.sin(fl+k),x,Y0+578-8*Math.sin(fl*1.3+k));c.quadraticCurveTo(x-18,Y0+600,x,Y0+620);c.fill()}}
     c.fillStyle='#48484a';c.fillRect(X0+250,Y0+622,400,22);
-    if(mode==='top'){c.fillStyle='#FF6A3D';c.fillRect(X0+nx*.38*CW,Y0+4,(nx*.24)*CW,10);c.fillStyle='#a1a1a6';c.font='600 22px Pretendard Variable, system-ui';c.textAlign='center';c.fillText('물 위쪽에 넣은 전열기',X0+450,Y0-14)}
+    if(mode==='top'){c.fillStyle='#FF6A3D';c.fillRect(X0+nx*.2*CW,Y0+4,(nx*.6)*CW,10);c.fillStyle='#a1a1a6';c.font='600 22px Pretendard Variable, system-ui';c.textAlign='center';c.fillText('물 위쪽에 넣은 전열기',X0+450,Y0-14)}
     $('#cvTt').textContent=F.mean(0,Math.floor(ny/4)).toFixed(0);$('#cvTb').textContent=F.mean(Math.floor(ny*3/4),ny-1).toFixed(0)}
-  function loop(){if(!run)return;if(mode)for(var s=0;s<2;s++)F.step(.45);draw();rf=requestAnimationFrame(loop)}
+  function loop(){if(!run)return;if(mode)F.step(.22);draw();rf=requestAnimationFrame(loop)}
   $('#cvBot').addEventListener('click',function(){reset('bot')});$('#cvTop').addEventListener('click',function(){reset('top')});$('#cvRe').addEventListener('click',function(){reset('')});
   reset('');
   reg('sc-conv',{enter:function(){if(!run){run=true;rf=requestAnimationFrame(loop)}},leave:function(){run=false;cancelAnimationFrame(rf)}});
@@ -98,30 +91,53 @@ try{
 }catch(e){console.warn(e)}
 
 try{
-/* 4. 몸으로 표현하기 */
-(function(){var sv=$('#bdSvg');if(!sv)return;
-  var mode='c',run=false,rf=0,t0=0;
-  var TXT={c:'<div class="mid" style="color:#FF9F0A;font-weight:700">전도</div><div class="mid" style="margin-top:10px;line-height:1.6">한 줄로 서서 <b>자리는 그대로</b>.<br>난로 옆 친구부터 공을 빠르게 흔들고, 옆 친구 팔을 쳐서 흔들림을 차례로 전해요.</div>',
-           v:'<div class="mid" style="color:#30D158;font-weight:700">대류</div><div class="mid" style="margin-top:10px;line-height:1.6">난로 옆에서 공을 빠르게 흔들던 친구가 <b>직접 걸어가요</b>. 멀리서 천천히 흔들던 친구는 난로 쪽으로 와요.</div>',
-           r:'<div class="mid" style="color:#FFD60A;font-weight:700">복사</div><div class="mid" style="margin-top:10px;line-height:1.6">멀리 있는 친구가 공을 빠르게 흔드는 친구를 <b>보기만 하고</b> 바로 따라 흔들어요. 사이에 있는 친구는 그대로예요.</div>'};
-  function kid(x,y,a,t,col){var dx=a*Math.sin(t*14);return '<circle cx="'+x+'" cy="'+(y-60)+'" r="26" fill="#e0a66b"/><rect x="'+(x-30)+'" y="'+(y-30)+'" width="60" height="90" rx="22" fill="'+(col||'#5e5ce6')+'"/><circle cx="'+(x+38+dx)+'" cy="'+(y)+'" r="16" fill="#FF9F0A"/>'}
-  function draw(t){var s='<rect x="0" y="560" width="1100" height="60" fill="#3a3a3c"/><rect x="20" y="380" width="70" height="180" rx="10" fill="#3a3a3c"/>';
-    for(var i=0;i<3;i++)s+='<rect x="32" y="'+(400+i*44)+'" width="46" height="14" rx="7" fill="#FF6A3D"/>';
-    var y=470;
-    if(mode==='c'){for(var i=0;i<8;i++){var x=170+i*115,front=t*1.6-i,a=front>0?Math.max(2,16*Math.exp(-i*.18)):2;s+=kid(x,y,a,t+i*.3)}}
-    if(mode==='v'){for(var i=0;i<4;i++){var ph=(t*.12+i/4)%1,x=ph<.5?170+ph*2*800:970-(ph-.5)*2*800,yy=ph<.5?y-120:y+20,a=ph<.5?16-ph*20:3+(ph-.5)*26;s+=kid(x,yy,Math.max(2,a),t+i)}
-      s+='<path d="M160 330 L980 330" stroke="#30D158" stroke-width="4" stroke-dasharray="12 10"/><path d="M980 490 L160 490" stroke="#30D158" stroke-width="4" stroke-dasharray="12 10"/>'}
-    if(mode==='r'){s+=kid(170,y,16,t);for(var i=1;i<6;i++)s+=kid(170+i*130,y,2,t);s+=kid(980,y,t%4>.6?15:2,t,'#bf5af2');
-      s+='<path d="M200 380 L950 380" stroke="#FFD60A" stroke-width="4" stroke-dasharray="12 10"/>'+TX(580,360,'보고 따라 해요','#FFD60A',26)}
-    sv.innerHTML=s}
-  function loop(tt){if(!run)return;draw((tt-t0)/1000);rf=requestAnimationFrame(loop)}
-  function set(m){mode=m;t0=performance.now();$$('#sc-body [data-bd]').forEach(function(b){b.className='btn'+(b.dataset.bd===m?'':' ghost')});$('#bdTxt').innerHTML=TXT[m]}
+/* 4. 몸으로 표현하기 · 학생 = 입자, 공 흔들기 = 입자 운동, 머리 위 막대 = 흔드는 세기(온도) */
+(function(){var cv=$('#bdCv');if(!cv)return;
+  var W=1100,H=640,c=hiDPI(cv,W,H),mode='c',run=false,rf=0,t=0,E=[];
+  var TXT={c:'<div class="mid" style="color:#FF9F0A;font-weight:700">전도</div><div class="mid" style="margin-top:10px;line-height:1.6">한 줄로 서서 <b>자리는 그대로</b>. 난로 옆 친구부터 공을 세게 흔들고, 옆 친구 팔을 쳐서 흔들림을 차례로 전해요.</div>',
+           v:'<div class="mid" style="color:#30D158;font-weight:700">대류</div><div class="mid" style="margin-top:10px;line-height:1.6">난로 옆에서 공을 세게 흔들게 된 친구가 <b>직접 걸어가</b> 그 흔들림을 날라요. 멀리서 약하게 흔들던 친구는 난로 쪽으로 와요.</div>',
+           r:'<div class="mid" style="color:#FFD60A;font-weight:700">복사</div><div class="mid" style="margin-top:10px;line-height:1.6">난로가 <b>빛 공(전자기파)</b>을 곧게 던져요. 공을 받은 친구만 흔들림이 커져요. 사이의 공기 친구들은 공을 거의 받지 않고 통과시켜요(공기는 복사를 거의 흡수하지 않아요).</div>'};
+  var throws=[];
+  function reset(){E=[];for(var i=0;i<7;i++)E.push(i===0&&mode!=='r'?1:.1);t=0;throws=[]}
+  function kid(x,y,e,col){var a=4+26*e,dx=a*Math.sin(t*14+x);
+    dot(c,x,y-80,24,'#e0a66b');rr(c,x-28,y-52,56,90,22,col||'#5e5ce6');dot(c,x+40+dx,y-8,15,'#FF9F0A');
+    rr(c,x-30,y-150,60,14,7,'#3a3a3c');c.fillStyle=tCol2(e,0,1);c.fillRect(x-30,y-150,60*e,14);
+    arrow(c,x+40,y+22,x+40+a,y+22,'#FFD60A',3);arrow(c,x+40,y+22,x+40-a,y+22,'#FFD60A',3)}
+  function heater(){rr(c,20,330,70,200,10,'#3a3a3c');for(var i=0;i<4;i++)rr(c,32,350+i*44,46,14,7,'#FF6A3D')}
+  function draw(dt){c.clearRect(0,0,W,H);c.fillStyle='#2c2c2e';c.fillRect(0,560,W,80);heater();
+    if(mode==='c'){for(var i=1;i<7;i++)E[i]+=dt*1.2*(E[i-1]-E[i])-dt*.05*E[i];for(var j=0;j<7;j++)kid(170+j*140,470,E[j])}
+    if(mode==='v'){for(var k=0;k<5;k++){var ph=(t*.07+k/5)%1,x=ph<.5?170+ph*2*820:990-(ph-.5)*2*820,y=ph<.5?360:520,e=ph<.5?1-ph*1.2:.3+(ph-.5)*1.2;kid(x,y,Math.max(.1,Math.min(1,e)))}
+      c.setLineDash([12,10]);c.strokeStyle='#30D158';c.lineWidth=4;c.beginPath();c.moveTo(160,250);c.lineTo(1000,250);c.stroke();c.beginPath();c.moveTo(1000,600);c.lineTo(160,600);c.stroke();c.setLineDash([])}
+    if(mode==='r'){if(!throws.length||Math.random()<dt*1.5)throws.push({x:90,y:420,u:0});
+      throws.forEach(function(q){q.u+=dt*.9;var x=90+q.u*880;emWave(c,Math.max(90,x-90),420,x,420,t,'#FFD60A',8,30,1)});
+      throws=throws.filter(function(q){if(q.u>=1){E[6]=Math.min(1,E[6]+.12);return false}return true});E[6]=Math.max(.1,E[6]-dt*.04);
+      for(var m=0;m<6;m++)kid(170+m*120,470,.12,'#7a7a90');kid(1010,470,E[6],'#bf5af2');label(c,'공기 친구들 (거의 통과)',470,290,'#a1a1a6',24);label(c,'받는 친구',1010,290,'#bf5af2',24)}
+    label(c,'머리 위 막대: 흔드는 세기(온도)',W-20,40,'#a1a1a6',22,'right')}
+  function loop(ts){var last=loop.l||ts,dt=Math.min(.05,(ts-last)/1000);loop.l=ts;if(!run)return;t+=dt;draw(dt);rf=requestAnimationFrame(loop)}
+  function set(m){mode=m;reset();$$('#sc-body [data-bd]').forEach(function(b){b.className='btn'+(b.dataset.bd===m?'':' ghost')});$('#bdTxt').innerHTML=TXT[m]}
   $$('#sc-body [data-bd]').forEach(function(b){b.addEventListener('click',function(){set(b.dataset.bd)})});
-  set('c');draw(0);
-  reg('sc-body',{enter:function(){if(!run){run=true;t0=performance.now();rf=requestAnimationFrame(loop)}},leave:function(){run=false;cancelAnimationFrame(rf)}});
+  set('c');
+  reg('sc-body',{enter:function(){run=true;loop.l=0;rf=requestAnimationFrame(loop)},leave:function(){run=false;cancelAnimationFrame(rf)}});
 })();
 }catch(e){console.warn(e)}
 
 try{(function(){var sv=$('#qmatchSvg');if(!sv)return;var s='';
   ['(가) 난로 가까이 있으면 따뜻하다.','(나) 뜨거운 국에 담근 숟가락의 손잡이가 따뜻해진다.','(다) 냄비의 아래쪽만 가열해도 물 전체가 뜨거워진다.'].forEach(function(l,i){s+='<rect x="0" y="'+(i*72)+'" width="1400" height="60" rx="12" fill="rgba(255,255,255,.07)"/>'+TX(30,i*72+42,l,'#f5f5f7',32,'start')});
   sv.innerHTML=s})()}catch(e){console.warn(e)}
+
+/* ---------- 표지: 가스레인지 위 냄비(김)와 빨갛게 달아오른 전기난로 · 흐름 화살표 없음 ---------- */
+COVER=function(c,W,H,t){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a0c12');g.addColorStop(1,'#16181e');c.fillStyle=g;c.fillRect(0,0,W,H);sparkles(c,W,H*.5,t,30,'#9fb4c8',4);
+  /* 가스레인지 */rr(c,1000,640,560,90,16,'#2c2c2e');rr(c,1000,640,560,14,7,'#48484a');
+  for(var i=0;i<10;i++){var a=i/10*6.2832,x=1280+Math.cos(a)*70,y=640;c.save();c.translate(x,y);c.scale(1,1+.15*Math.sin(t*20+i));c.fillStyle='rgba(80,160,255,.9)';c.beginPath();c.moveTo(-8,0);c.quadraticCurveTo(0,-36,8,0);c.fill();c.restore()}
+  /* 냄비 */var pg=c.createLinearGradient(1110,0,1450,0);pg.addColorStop(0,'#7d838a');pg.addColorStop(.45,'#d4d8dd');pg.addColorStop(1,'#6b7077');
+  c.fillStyle=pg;c.beginPath();c.moveTo(1110,430);c.lineTo(1450,430);c.lineTo(1440,612);c.quadraticCurveTo(1280,630,1120,612);c.closePath();c.fill();
+  c.fillStyle='#5c6168';c.beginPath();c.ellipse(1280,430,170,26,0,0,6.2832);c.fill();c.fillStyle='#2f6fae';c.beginPath();c.ellipse(1280,436,156,20,0,0,6.2832);c.fill();
+  rr(c,1060,450,60,18,9,'#2c2c2e');rr(c,1440,450,60,18,9,'#2c2c2e');steam(c,1280,410,t,4,'rgba(255,255,255,.35)');
+  /* 전기난로 */rr(c,1610,330,200,400,22,'#3a3a3c');var gl=.6+.4*Math.sin(t*3);for(var j=0;j<5;j++){rr(c,1640,370+j*66,140,18,9,'rgba(255,'+Math.round(90+60*gl)+',40,'+(.7+.3*gl)+')')}
+  var hg=c.createRadialGradient(1710,520,20,1710,520,320);hg.addColorStop(0,'rgba(255,110,40,'+(.25*gl)+')');hg.addColorStop(1,'rgba(255,110,40,0)');c.fillStyle=hg;c.fillRect(1380,200,540,640)};
+END=[
+ function(c,w,h,t){rr(c,90,40,300,220,16,'rgba(47,111,174,.5)');for(var i=0;i<24;i++){var ph=(t*.15+i/24)%1,a=ph*6.2832,x=240+120*Math.sin(a)*(i%2?1:.6),y=150-80*Math.cos(a)*(i%2?1:.6);dot(c,x,y,7,tCol2(Math.cos(a)>0?.3:.9,0,1))}flame(c,240,300,.3,t)},
+ function(c,w,h,t){rr(c,20,80,80,160,10,'#3a3a3c');for(var i=0;i<3;i++)rr(c,32,100+i*44,56,12,6,'#FF6A3D');for(var k=-1;k<=1;k++)emWave(c,110,160+k*40,400,160+k*40,t,'#FFD60A',8,30,.9);dot(c,430,130,20,'#e0a66b');rr(c,410,152,40,90,14,'#5e5ce6')},
+ function(c,w,h,t){var ph=Math.floor(t/3)%3;label(c,['전도','대류','복사'][ph],w/2,40,['#FF9F0A','#30D158','#FFD60A'][ph],30);
+   for(var i=0;i<5;i++){var x=60+i*90,y=200,e=ph===0?Math.max(.1,1-i*.2):ph===1?.3:(i===4?.9:.1);if(ph===1&&i===0){x=60+((t%3)/3)*360}dot(c,x,y-50,16,'#e0a66b');rr(c,x-18,y-32,36,60,12,'#5e5ce6');var a=3+14*e;dot(c,x+26+a*Math.sin(t*14+i),y,9,'#FF9F0A')}
+   if(ph===2)emWave(c,60,150,420,150,t,'#FFD60A',6,26,.9)}];

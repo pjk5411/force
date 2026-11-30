@@ -15,7 +15,7 @@
     <div class="mid st" data-s="2" style="line-height:1.75;margin-top:6px">액체·기체의 입자가 직접 이동하며 열을 전달하는 현상 :<span class="blank" data-s="2" style="min-width:120px"><i class="no">2</i><b class="ans">대류</b></span></div>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
-  <div class="script">냄비 속 물에 톱밥을 띄웠어요. 「아래에서 가열」을 누르면 바닥 가운데가 데워져요. 데워진 물은 부피가 커지고 가벼워져서 위로 올라가고, 위의 찬물은 내려와요. 톱밥이 빙글빙글 도는 게 보이죠? 이 화면은 물의 부력을 실제 식으로 계산했어요. 이번엔 「처음으로」를 누르고 「위에서 가열」을 해 보세요. 데워진 물이 이미 위에 있으니 물이 돌지 않고, 아래쪽은 한참 동안 차가워요. (1단계) 데워진 물은 위로, 찬물은 아래로 움직이며 열을 날라요. (2단계) 이렇게 액체나 기체의 입자가 직접 이동하며 열을 전달하는 것을 대류라고 해요.</div>
+  <div class="script">냄비 속 물에 톱밥을 띄웠어요. 실제 냄비 속 물은 1초에 몇 cm 정도로 천천히 돌아요. 「아래에서 가열」을 누르면 바닥 가운데가 데워져요. 데워진 물은 부피가 커지고 가벼워져서 위로 올라가고, 위의 찬물은 내려와요. 톱밥이 빙글빙글 도는 게 보이죠? 이 화면은 물의 부력을 실제 식으로 계산했어요. 이번엔 「처음으로」를 누르고 「위에서 가열」을 해 보세요. 위쪽 물부터 빨갛게 데워지지만, 데워진 물은 가벼워서 위에 그대로 머물러요. 그래서 물이 돌지 않고, 열은 전도로만 아주 천천히 아래로 내려가 아래쪽은 한참 동안 차가워요. (1단계) 데워진 물은 위로, 찬물은 아래로 움직이며 열을 날라요. (2단계) 이렇게 액체나 기체의 입자가 직접 이동하며 열을 전달하는 것을 대류라고 해요.</div>
 </section>
 
 <!-- ============ 4. 냉난방기는 어디에? ============ -->
@@ -59,13 +59,13 @@
 <section class="scene s-dark" id="sc-body" data-title="4 · 해 보기 · 열의 이동을 몸으로" data-sec="4">
   <div class="head"><div class="tag">4 열의 이동 · 해 보기</div><h1>전도·대류·복사를 몸으로 표현해요</h1></div>
   <div class="abs nonav seg" style="left:120px;top:220px"><button class="btn" data-bd="c">전도</button><button class="btn ghost" data-bd="v">대류</button><button class="btn ghost" data-bd="r">복사</button></div>
-  <svg id="bdSvg" class="abs" style="left:120px;top:320px" width="1100" height="620" viewBox="0 0 1100 620"></svg>
+  <canvas id="bdCv" class="abs pbx nonav" style="left:120px;top:320px"></canvas>
   <div class="abs card" style="left:1260px;top:220px;width:540px;padding:26px 32px" id="bdTxt"></div>
   <div class="abs card st" data-s="1" style="left:1260px;top:640px;width:540px;padding:22px 30px">
-    <div style="font-size:26px;line-height:1.7"><b>전도</b> 자리는 그대로, 흔들림만 옆으로<br><b>대류</b> 공을 든 사람이 직접 이동<br><b>복사</b> 닿지 않아도 보고 바로 따라 함</div>
+    <div style="font-size:26px;line-height:1.7"><b>전도</b> 자리는 그대로, 흔들림만 옆으로<br><b>대류</b> 공을 든 사람이 직접 이동<br><b>복사</b> 빛 공(전자기파)이 곧게 날아가 받은 친구만</div>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
-  <div class="script">모둠별로 열의 이동 방식 하나를 골라 몸으로 표현해 볼 거예요. 동그라미 하나가 학생 한 명, 든 공이 입자예요. 공을 빠르게 흔들수록 온도가 높은 거예요. 전도는 줄을 선 채로 옆 친구 팔을 쳐서 흔들림을 전해요. 대류는 난로 옆에서 공을 빠르게 흔들던 친구가 직접 걸어가서 열을 날라요. 복사는 멀리 있는 친구가 빠르게 흔드는 친구를 보고 바로 따라 흔들어요. (1단계) 세 가지 차이를 정리해 봐요. 모둠 활동은 동영상으로 찍어 공유해도 좋아요.</div>
+  <div class="script">모둠별로 열의 이동 방식 하나를 골라 몸으로 표현해 볼 거예요. 동그라미 하나가 학생 한 명, 든 공이 입자예요. 공을 빠르게 흔들수록 온도가 높은 거예요. 전도는 줄을 선 채로 옆 친구 팔을 쳐서 흔들림을 전해요. 대류는 난로 옆에서 공을 빠르게 흔들던 친구가 직접 걸어가서 열을 날라요. 머리 위 막대는 공을 흔드는 세기, 곧 온도예요. 복사는 난로가 빛 공, 곧 전자기파를 곧게 던지는 것으로 표현해요. 공을 받은 친구만 흔들림이 커지고, 사이에 있는 공기 친구들은 공을 거의 받지 않고 통과시켜요. 실제로 공기는 복사를 거의 흡수하지 않아서 데워지지 않아요. (1단계) 세 가지 차이를 정리해 봐요. 모둠 활동은 동영상으로 찍어 공유해도 좋아요.</div>
 </section>
 
 <!--Q:q-match-->
