@@ -1,0 +1,26 @@
+/* ---------- 기체의 성질 추가 부품 ---------- */
+.warn{display:inline-block;background:#FF453A;color:#fff;font-weight:700;font-size:24px;padding:3px 14px;border-radius:999px;margin-right:10px;vertical-align:middle}
+.okc{display:inline-block;background:#34C759;color:#000;font-weight:700;font-size:24px;padding:3px 14px;border-radius:999px;margin-right:10px;vertical-align:middle}
+.cnt{font-variant-numeric:tabular-nums}
+table.tb.sm{font-size:30px}table.tb.sm td,table.tb.sm th{padding:8px 14px;white-space:nowrap}
+table.tb tr.now td{color:var(--acc);font-weight:700}
+.seg .btn{font-size:26px;padding:12px 28px}
+.pick.big2{display:flex;flex-direction:column;justify-content:center}
+.mdl{background:var(--card);border-radius:18px;padding:18px;cursor:pointer;border:4px solid transparent;transition:border-color .3s,opacity .3s}
+.mdl.right{border-color:#34C759}.mdl.wrong{opacity:.35}
+.mdl .tagx{font-size:28px;font-weight:700;margin-top:6px}
+.mdl .tagx{color:var(--fg)}
+.sortc{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:16px;padding:14px 22px;font-size:30px}
+.sortc .sb{font-size:24px;padding:10px 18px;border-radius:999px;border:2px solid var(--acc);color:var(--acc);background:transparent;font-weight:700}
+.sortc .sb.sel{background:var(--acc);color:#fff}.sortc.ok{box-shadow:0 0 0 4px #34C759}.sortc.no{box-shadow:0 0 0 4px #FF453A}
+/* TV에 띄운 학생용 시뮬레이션 */
+.tvsim{font-size:28px;color:#1d1d1f;background:#fff;border-radius:22px;padding:22px 30px;box-shadow:0 2px 14px rgba(0,0,0,.08)}
+.tvsim .mission{background:#fff4d6;border-radius:14px;padding:12px 18px;font-weight:700}
+.tvsim .sim svg{width:100%;height:auto;display:block}
+.tvsim .chip{flex:1;padding:14px 10px;border-radius:14px;border:3px solid #d2d2d7;background:#fff;font:700 26px/1.2 inherit;color:#1d1d1f;cursor:pointer}
+.tvsim .chip.sel{background:#0066cc;border-color:#0066cc;color:#fff}
+.tvsim .ro{display:flex;justify-content:space-between;font-weight:700;margin-top:10px}
+.tvsim input[type=range]{width:100%;margin:10px 0}
+.tvsim .card{border-radius:14px;font-size:24px;line-height:1.45}
+.tvsim .mute{color:#6e6e73}.tvsim .small{font-size:22px}
+.tvsim.two{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;align-items:start}.tvsim.two>div>.row:first-child{margin-top:0!important}

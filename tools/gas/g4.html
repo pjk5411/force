@@ -1,0 +1,72 @@
+<!-- ============ 1. 예상하기 · 뽁뽁이 ============ -->
+<section class="scene s-dark" id="sc-wrap" data-title="1 · 예상하기 · 눌린 뽁뽁이" data-sec="1" data-push="predict-wrap">
+  <div class="head"><div class="tag">1 생활 속 현상 · 예상하기 (활동지 1번)</div><h1>물건이 뽁뽁이를 누르면?</h1></div>
+  <svg id="wrSvg" class="abs nonav" style="left:120px;top:250px" width="860" height="560" viewBox="0 0 860 560"></svg>
+  <div class="abs nonav seg" style="left:120px;top:850px" id="wrSeg"><button class="btn ghost sel" data-p="0">그대로</button><button class="btn ghost" data-p="1">컵이 부딪혀 누르기</button></div>
+  <div class="abs" style="left:1040px;top:280px;width:760px">{{PRED:predict-wrap}}</div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {{COPY}}
+  <div class="script">뽁뽁이의 동그란 칸마다 공기가 갇혀 있어요. 컵이 부딪혀 누르면 어떻게 될까요? 태블릿으로 예상해 보세요. (정답 보기) 눌리면 칸 속 공기의 부피가 줄고 압력이 커져요. 커진 압력이 컵을 되밀어서 충격을 줄여 줘요.</div>
+</section>
+
+<!-- ============ 1. 산 위의 과자 봉지 ============ -->
+<section class="scene s-light" id="sc-snack" data-title="1 · 높은 산 위의 과자 봉지" data-sec="1">
+  <div class="head"><div class="tag">1 생활 속 현상</div><h1>높은 곳에 가져가면 과자 봉지는?</h1></div>
+  <svg id="snSvg" class="abs nonav" style="left:120px;top:240px;border-radius:18px;background:#f5f5f7" width="1000" height="600" viewBox="0 0 1000 600"></svg>
+  <div class="abs card nonav" style="left:1160px;top:250px;width:640px;padding:26px 36px">
+    <div class="mid" style="font-weight:600">높이 <span id="snHO" style="float:right;color:var(--acc)">0 m</span></div>
+    <input id="snH" type="range" min="0" max="3000" step="100" value="0" style="margin:16px 0" aria-label="높이">
+    <div class="mid mute" style="font-size:26px">한라산 꼭대기는 약 1950 m, 백두산은 약 2750 m예요.</div>
+  </div>
+  <div class="abs card" style="left:1160px;top:520px;width:640px;padding:26px 36px">
+    <div class="line" style="font-size:32px">높이 올라갈수록 바깥 공기의 압력이<span class="blank" data-s="1" style="min-width:130px"><i class="no">1</i><b class="ans">작아져</b></span>봉지 속 기체의 부피가<span class="blank" data-s="2" style="min-width:130px"><i class="no">2</i><b class="ans">늘어난다</b></span>.</div>
+  </div>
+  {{COPY}}
+  <div class="script">높이를 올려 보세요. 높이 올라갈수록 위에 있는 공기가 적어서 바깥 공기의 압력이 작아져요. 봉지 속 기체를 누르는 압력이 작아지니 (1단계) 바깥 압력이 작아지고 (2단계) 봉지 속 기체의 부피가 늘어나 봉지가 빵빵해져요. 비행기 안에서도 같은 일이 일어나요.</div>
+</section>
+
+<!-- ============ 1. 실험 · 바닷속 공기 방울 ============ -->
+<section class="scene s-light" id="sc-bubble" data-title="1 · 실험 · 바닷속 공기 방울" data-sec="1" data-push="sim-bubble">
+  <div class="head"><div class="tag">1 생활 속 현상 · 실험</div><h1>잠수부가 내뿜은 공기 방울은 올라가며?</h1></div>
+  <div class="abs tvsim two nonav" id="tsBubble" style="left:120px;top:228px;width:1680px;height:700px"></div>
+  <div class="abs lv" data-k="sum" style="left:120px;top:945px;width:1680px"></div>
+  {{COPY}}
+  <div class="script">물속에서는 깊을수록 물이 누르는 압력이 커요. 10 m 내려갈 때마다 약 1기압씩 커지죠. 공기 방울을 내보내 보세요. 올라갈수록 물의 압력이 작아지니 방울이 커져요. 출발 깊이를 바꾸면 수면에서의 크기가 어떻게 달라질까요? 태블릿으로 보내면 미션을 해요.</div>
+</section>
+
+<!-- ============ 2. 생활 속 예 골라 보기 ============ -->
+<section class="scene s-gray" id="sc-cases" data-title="2 · 생활 속 압력과 부피 (골라 보기)" data-sec="2">
+  <div class="head"><div class="tag">2 찾아보기</div><h1>압력이 변해서 부피가 달라지는 곳</h1></div>
+  <div class="abs pick" data-pick="bed" style="left:120px;top:250px;width:390px;height:140px"><div class="big">공기 침대</div><div class="sub">압력 ↑ → 부피 ↓</div></div>
+  <div class="abs pick" data-pick="shoe" style="left:550px;top:250px;width:390px;height:140px"><div class="big">운동화 공기 주머니</div><div class="sub">압력 ↑ → 부피 ↓</div></div>
+  <div class="abs pick" data-pick="sky" style="left:980px;top:250px;width:390px;height:140px"><div class="big">하늘로 날아간 풍선</div><div class="sub">압력 ↓ → 부피 ↑</div></div>
+  <div class="abs pick" data-pick="fish" style="left:1410px;top:250px;width:390px;height:140px"><div class="big">깊은 바다 물고기</div><div class="sub">압력 ↓ → 부피 ↑</div></div>
+  <div class="abs pickhint mute" style="left:120px;top:660px;width:1680px;text-align:center;font-size:34px">카드를 눌러 보세요</div>
+  <div class="panel" data-panel="bed"><div class="abs card" style="left:120px;top:430px;width:720px;height:540px"><div class="big">공기 침대</div><div class="mid" style="margin-top:20px">사람이 누우면 침대 속 공기가 받는 압력이 커져 부피가 줄어들어요. 줄어든 만큼 압력이 커져서 몸을 받쳐 줘요.</div></div><div class="abs card" style="left:880px;top:430px;width:920px;height:540px;padding:0;overflow:hidden"><svg id="csBed" viewBox="0 0 920 540" width="920" height="540"></svg></div></div>
+  <div class="panel" data-panel="shoe"><div class="abs card" style="left:120px;top:430px;width:720px;height:540px"><div class="big">운동화 공기 주머니</div><div class="mid" style="margin-top:20px">발이 땅에 닿을 때 공기 주머니가 눌려 부피가 줄고 압력이 커져요. 충격을 흡수하고, 발을 떼면 다시 부풀어요.</div></div><div class="abs card" style="left:880px;top:430px;width:920px;height:540px;padding:0;overflow:hidden"><svg id="csShoe" viewBox="0 0 920 540" width="920" height="540"></svg></div></div>
+  <div class="panel" data-panel="sky"><div class="abs card" style="left:120px;top:430px;width:720px;height:540px"><div class="big">하늘로 날아간 풍선</div><div class="mid" style="margin-top:20px">높이 올라갈수록 바깥 공기의 압력이 작아져 풍선 속 기체의 부피가 점점 커져요. 너무 커지면 터지기도 해요.</div></div><div class="abs card" style="left:880px;top:430px;width:920px;height:540px;padding:0;overflow:hidden"><svg id="csSky" viewBox="0 0 920 540" width="920" height="540"></svg></div></div>
+  <div class="panel" data-panel="fish"><div class="abs card" style="left:120px;top:430px;width:720px;height:540px"><div class="big">깊은 바다 물고기</div><div class="mid" style="margin-top:20px">깊은 바다에서 갑자기 끌어 올리면, 물의 압력이 작아져 몸속 부레의 기체 부피가 크게 늘어나요.</div></div><div class="abs card" style="left:880px;top:430px;width:920px;height:540px;padding:0;overflow:hidden"><svg id="csFish" viewBox="0 0 920 540" width="920" height="540"></svg></div></div>
+  {{COPY}}
+  <div class="script">생활 속에서 보일 법칙을 찾아봐요. 공기 침대와 운동화 공기 주머니는 압력이 커져 부피가 줄어드는 예예요. 하늘로 날아간 풍선과 깊은 바다 물고기는 압력이 작아져 부피가 늘어나는 예예요.</div>
+</section>
+
+<!-- ============ 2. 분류하기 ============ -->
+<section class="scene s-dark" id="sc-sort" data-title="2 · 분류하기 · 보일 법칙일까?" data-sec="2" data-push="predict-sort">
+  <div class="head"><div class="tag">2 찾아보기 · 분류하기 (활동지 2번)</div><h1>압력 때문일까, 온도 때문일까?</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:1100px">{{PRED:predict-sort}}</div>
+  <div class="abs card qa" style="transition-delay:.4s;left:1260px;top:250px;width:540px;padding:30px 36px"><div class="mid"><span class="warn">주의</span>기체의 부피가 변해도 <b>온도가 변해서</b> 생긴 현상은 보일 법칙의 예가 아니에요.</div><div class="mid mute" style="margin-top:16px">탁구공 · 여름 타이어는 온도가 높아진 경우예요. 6~7차시에 배워요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {{COPY}}
+  <div class="script">네 가지 현상을 분류해 봐요. 압력이 변해서 부피가 달라졌으면 보일 법칙이에요. 태블릿으로 골라 보세요. (정답 보기) 과자 봉지와 공기 침대는 보일 법칙이에요. 탁구공과 여름 타이어는 온도가 높아져서 생긴 일이라 보일 법칙의 예가 아니에요.</div>
+</section>
+
+<!-- ============ 2. 확인 문제 ============ -->
+<section class="scene s-dark" id="sc-qlife" data-title="2 · 문제로 확인하기 · 생활 속 보일 법칙" data-sec="2" data-push="q-life">
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:236px;width:1680px;font-size:42px;line-height:1.5">{{GUIDE:q-life}}</div>
+  <div class="abs" style="left:120px;top:370px;width:1680px;display:flex;flex-direction:column;gap:18px">{{CHOICES:q-life}}</div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:850px;width:1680px;padding:22px 44px"><div style="font-size:30px;line-height:1.5">찌그러진 탁구공이 펴지는 것은 뜨거운 물 때문에 <span class="acc">온도</span>가 높아져 기체의 부피가 늘어난 현상이에요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {{COPY}}
+  <div class="script">태블릿으로 문제를 보내요. (정답 단계) 정답은 4번이에요. 탁구공은 온도 때문이에요.</div>
+</section>

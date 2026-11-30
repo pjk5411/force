@@ -1,0 +1,70 @@
+<!-- ============ 1. 예상하기 · 고무공 ============ -->
+<section class="scene s-dark" id="sc-ball" data-title="1 · 예상하기 · 찌그러진 고무공" data-sec="1" data-push="predict-ball">
+  <div class="head"><div class="tag">1 예상하기 (활동지 1번)</div><h1>고무공 위에 앉으면 공 속 공기는?</h1></div>
+  <svg id="ballSvg" class="abs nonav" style="left:120px;top:240px" width="860" height="580" viewBox="0 0 860 580"></svg>
+  <div class="abs nonav seg" style="left:120px;top:850px" id="ballSeg"><button class="btn ghost sel" data-p="0">비어 있을 때</button><button class="btn ghost" data-p="1">한 사람이 앉기</button><button class="btn ghost" data-p="2">더 무거운 사람이 앉기</button></div>
+  <div class="abs" style="left:1040px;top:250px;width:760px">{{PRED:predict-ball}}</div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {{COPY}}
+  <div class="script">단추를 눌러 고무공 위에 사람을 앉혀 보세요. 공 속 파란 점이 공기 입자예요. 먼저 태블릿으로 예상해요. (정답 보기) 공이 찌그러지니 공기의 부피는 줄어들어요. 공기는 빠져나가지 않았으니 입자의 개수는 같아요. 그리고 오늘 실험으로 확인할 것은 압력이에요. 부피가 줄면 압력은 커져요.</div>
+</section>
+
+<!-- ============ 2. 탐구 준비 ============ -->
+<section class="scene s-light" id="sc-setup" data-title="2 · 탐구 준비 · 압력 센서와 주사기" data-sec="2">
+  <div class="head"><div class="tag">2 탐구 · 준비 (활동지 2번)</div><h1>압력 센서로 주사기 속 공기의 압력을 재요</h1></div>
+  <svg id="setSvg" class="abs nonav" style="left:120px;top:240px;border-radius:18px;background:#f5f5f7" width="900" height="600" viewBox="0 0 900 600"></svg>
+  <div class="abs" style="left:1080px;top:250px;width:720px;display:flex;flex-direction:column;gap:18px">
+    <div class="card st" data-s="1" style="padding:22px 30px"><div class="mid"><b class="acc">①</b> 주사기 피스톤을 <b>20 mL</b>에 맞추고 압력 센서에 연결해요.</div></div>
+    <div class="card st" data-s="2" style="padding:22px 30px"><div class="mid"><b class="acc">②</b> 피스톤을 <b>1 mL씩</b> 밀면서 12 mL까지 압력을 기록해요.</div></div>
+    <div class="card st" data-s="3" style="padding:22px 30px"><div class="mid"><span class="warn">주의</span>주사기 <b>몸통을 손으로 감싸 쥐지 않아요.</b> 눈금은 피스톤 고무의 <b>윗부분</b>이 닿은 곳을 읽어요.</div></div>
+  </div>
+  {{COPY}}
+  <div class="script">오늘 쓰는 장치예요. 주사기를 압력 센서에 연결하면 주사기 속 공기의 압력이 화면에 숫자로 나와요. (1단계) 처음에 피스톤을 20 mL에 맞춰요. (2단계) 1 mL씩 밀면서 압력을 기록해요. (3단계) 주의할 점이 두 가지 있어요. 몸통을 손으로 쥐지 않고, 눈금은 피스톤 윗부분에서 읽어요.</div>
+</section>
+
+<!-- ============ 2. 탐구 · 가상 압력 센서 ============ -->
+<section class="scene s-light" id="sc-sensor" data-title="2 · 탐구 · 압력 센서로 재기 (두 그래프 비교)" data-sec="2" data-push="sim-boyle">
+  <div class="head"><div class="tag">2 탐구 · 측정</div><h1>부피를 줄이면 압력은? 손으로 쥐면?</h1></div>
+  <div class="abs tvsim two nonav" id="tsBoyle" style="left:120px;top:228px;width:1680px;height:700px"></div>
+  <div class="abs lv" data-k="sum" style="left:120px;top:945px;width:1680px"></div>
+  {{COPY}}
+  <div class="script">실제 실험처럼 해 보는 가상 압력 센서예요. 피스톤을 1 mL씩 밀며 「이 값 기록하기」를 눌러요. 파란 그래프가 그려져요. 이번엔 「손으로 감싸 쥐기」를 누르고 잠시 기다린 뒤 다시 재 보세요. 손으로 쥐고 잰 값은 빨간 그래프로 따로 그려져요. 두 그래프를 비교해 보세요. 태블릿으로 보내면 각자 해 봐요.</div>
+</section>
+
+<!-- ============ 3. 결과 정리 ============ -->
+<section class="scene s-light" id="sc-result" data-title="3 · 결과 정리 · 부피와 압력" data-sec="3">
+  <div class="head"><div class="tag">3 결과 정리 (활동지 3번)</div><h1>측정 결과를 보고 관계를 찾아요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:860px">
+    <table class="tb sm" id="resTb"></table>
+  </div>
+  <svg id="resSvg" class="abs nonav" style="left:1020px;top:240px;border-radius:18px;background:#f5f5f7" width="780" height="420" viewBox="0 0 780 420"></svg>
+  <div class="abs card" style="left:1020px;top:690px;width:780px;padding:26px 36px">
+    <div class="line" style="font-size:34px">기체의 부피가 줄어들면 압력은<span class="blank" data-s="1" style="min-width:130px"><i class="no">1</i><b class="ans">커진다</b></span>.</div>
+    <div class="line" style="font-size:34px">부피 × 압력의 값은 거의<span class="blank" data-s="2" style="min-width:120px"><i class="no">2</i><b class="ans">일정</b></span>하다.</div>
+  </div>
+  {{COPY}}
+  <div class="script">반 전체가 모은 결과는 대체로 이 표와 비슷해요. 부피가 20에서 12로 줄어드는 동안 압력은 1.00에서 1.67로 커졌어요. (1단계) 부피가 줄어들면 압력은 커져요. (2단계) 오른쪽 칸을 보세요. 부피와 압력을 곱하면 거의 20으로 일정해요. 다음 시간에 이 관계를 더 자세히 배워요.</div>
+</section>
+
+<!-- ============ 3. 확인 문제 · 그래프 ============ -->
+<section class="scene s-dark" id="sc-qgraph" data-title="3 · 문제로 확인하기 · 그래프 해석" data-sec="3" data-push="q-graph">
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:236px;width:1680px;font-size:42px;line-height:1.5">{{GUIDE:q-graph}}</div>
+  <div class="abs" style="left:120px;top:370px;width:1680px;display:flex;flex-direction:column;gap:18px">{{CHOICES:q-graph}}</div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:850px;width:1680px;padding:22px 44px"><div style="font-size:30px;line-height:1.5">그래프는 오른쪽 아래로 내려가는 곡선이에요. 부피가 줄어들수록(왼쪽으로 갈수록) 압력이 <span class="acc">커져요</span>.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {{COPY}}
+  <div class="script">태블릿으로 문제를 보내요. (정답 단계) 정답은 2번이에요. 부피가 줄어들면 압력이 커져요.</div>
+</section>
+
+<!-- ============ 3. 확인 문제 · 손으로 쥐면 ============ -->
+<section class="scene s-dark" id="sc-qhand" data-title="3 · 문제로 확인하기 · 실험할 때 주의할 점" data-sec="3" data-push="q-hand">
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:236px;width:1100px;font-size:42px;line-height:1.5">{{GUIDE:q-hand}}</div>
+  <div class="abs" style="left:120px;top:400px;width:1100px;display:flex;flex-direction:column;gap:18px">{{CHOICES:q-hand:sm}}</div>
+  <svg id="handSvg" class="abs nonav qa" style="left:1260px;top:300px" width="540" height="420" viewBox="0 0 540 420"></svg>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:850px;width:1680px;padding:22px 44px"><div style="font-size:30px;line-height:1.5">손의 열로 기체의 온도가 높아지면, 같은 부피에서도 압력이 더 크게 재져요(빨간 그래프). 부피와 압력의 관계만 알아보려면 <span class="acc">온도를 일정하게</span> 해야 해요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {{COPY}}
+  <div class="script">아까 손으로 쥐고 잰 그래프를 떠올려 보세요. (정답 단계) 정답은 2번이에요. 손의 열 때문에 기체의 온도가 높아져서 압력이 더 크게 재져요. 그래서 온도를 일정하게 해야 해요.</div>
+</section>

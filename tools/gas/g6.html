@@ -1,0 +1,65 @@
+<!-- ============ 1. 예상하기 · 은박 풍선 ============ -->
+<section class="scene s-dark" id="sc-foil" data-title="1 · 예상하기 · 겨울날 은박 풍선" data-sec="1" data-push="predict-foil">
+  <div class="head"><div class="tag">1 예상하기 (활동지 1번)</div><h1>추운 밖과 따뜻한 실내, 풍선 속 기체는?</h1></div>
+  <svg id="flSvg" class="abs nonav" style="left:120px;top:250px" width="860" height="560" viewBox="0 0 860 560"></svg>
+  <div class="abs nonav seg" style="left:120px;top:850px" id="flSeg"><button class="btn ghost sel" data-t="20">따뜻한 실내 (20 °C)</button><button class="btn ghost" data-t="-10">추운 밖 (−10 °C)</button></div>
+  <div class="abs" style="left:1040px;top:250px;width:760px">{{PRED:predict-foil}}</div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {{COPY}}
+  <div class="script">은박 풍선을 들고 밖에 나가 보세요. 단추를 눌러 바꿀 수 있어요. 태블릿으로 예상해요. (정답 보기) 추운 밖에서는 풍선 속 기체의 부피가 줄어들고, 따뜻한 곳에서는 늘어나요. 풍선 속 입자의 개수는 그대로예요. 오늘 실험으로 확인해요.</div>
+</section>
+
+<!-- ============ 1. 탐구 1 · 뜨거운 물과 얼음물 ============ -->
+<section class="scene s-light" id="sc-hot" data-title="1 · 탐구 1 · 뜨거운 물과 얼음물" data-sec="1" data-push="sim-hotcold">
+  <div class="head"><div class="tag">1 탐구 1 (활동지 2번)</div><h1>끝을 막은 주사기를 물에 넣으면?</h1></div>
+  <div class="abs tvsim two nonav" id="tsHot" style="left:120px;top:228px;width:1680px;height:700px"></div>
+  <div class="abs lv" data-k="sum" style="left:120px;top:945px;width:1680px"></div>
+  {{COPY}}
+  <div class="script">끝을 막은 주사기를 뜨거운 물과 얼음물에 차례로 넣어 봐요. 넣자마자 피스톤이 바로 움직이지 않아요. 주사기 속 기체가 데워지거나 식는 데 시간이 걸려요. 피스톤이 멈추면 위치를 기록해요. 태블릿으로 보내면 각자 해 봐요.</div>
+</section>
+
+<!-- ============ 1. 탐구 1 결과 ============ -->
+<section class="scene s-light" id="sc-hotres" data-title="1 · 탐구 1 결과" data-sec="1">
+  <div class="head"><div class="tag">1 탐구 1 · 결과 (활동지 2번)</div><h1>피스톤은 어떻게 움직였나요?</h1></div>
+  <svg id="hrSvg" class="abs nonav" style="left:120px;top:240px;border-radius:18px;background:#f5f5f7" width="900" height="620" viewBox="0 0 900 620"></svg>
+  <div class="abs card" style="left:1080px;top:250px;width:720px;padding:28px 38px">
+    <div class="line" style="font-size:32px">뜨거운 물 : 피스톤이<span class="blank" data-s="1" style="min-width:140px"><i class="no">1</i><b class="ans">올라간다</b></span>→ 부피<span class="blank" data-s="1" style="min-width:120px"><i class="no">2</i><b class="ans">증가</b></span></div>
+    <div class="line" style="font-size:32px">얼음물 : 피스톤이<span class="blank" data-s="2" style="min-width:140px"><i class="no">3</i><b class="ans">내려간다</b></span>→ 부피<span class="blank" data-s="2" style="min-width:120px"><i class="no">4</i><b class="ans">감소</b></span></div>
+  </div>
+  <div class="abs card st" data-s="3" style="left:1080px;top:600px;width:720px;padding:26px 38px"><div class="mid">기체의 온도가 높아지면 부피가 <b class="acc">늘어나고</b>, 낮아지면 부피가 <b class="acc">줄어들어요</b>.</div></div>
+  {{COPY}}
+  <div class="script">세 주사기를 비교해 보세요. 가운데가 실온이에요. (1단계) 뜨거운 물에 넣으면 피스톤이 올라가요. 부피가 늘어났어요. (2단계) 얼음물에 넣으면 피스톤이 내려가요. 부피가 줄었어요. (3단계) 온도가 높아지면 기체의 부피가 늘어나요.</div>
+</section>
+
+<!-- ============ 2. 탐구 2 · 자료로 그래프 그리기 ============ -->
+<section class="scene s-light" id="sc-data" data-title="2 · 탐구 2 · 자료로 그래프 그리기" data-sec="2" data-push="sim-charles">
+  <div class="head"><div class="tag">2 탐구 2 (활동지 3번)</div><h1>온도를 10 °C씩 올리며 잰 부피</h1></div>
+  <div class="abs tvsim two nonav" id="tsCharles" style="left:120px;top:228px;width:1680px;height:700px"></div>
+  <div class="abs lv" data-k="sum" style="left:120px;top:945px;width:1680px"></div>
+  {{COPY}}
+  <div class="script">압력을 일정하게 하고, 물의 온도를 20 °C부터 80 °C까지 10 °C씩 올리며 주사기 속 기체의 부피를 잰 결과예요. 표의 값을 눌러 그래프에 점을 찍어 보세요. 활동지 3번에도 같이 그려요. 태블릿으로 보내면 각자 찍어요.</div>
+</section>
+
+<!-- ============ 3. 결과 정리 ============ -->
+<section class="scene s-light" id="sc-trend" data-title="3 · 결과 정리 · 온도와 부피" data-sec="3">
+  <div class="head"><div class="tag">3 결과 정리 (활동지 3번)</div><h1>그래프에서 무엇을 알 수 있나요?</h1></div>
+  <svg id="trSvg" class="abs nonav" style="left:120px;top:240px;border-radius:18px;background:#f5f5f7" width="900" height="620" viewBox="0 0 900 620"></svg>
+  <div class="abs card" style="left:1080px;top:250px;width:720px;padding:28px 38px">
+    <div class="line" style="font-size:32px">온도가 높아지면 기체의 부피가<span class="blank" data-s="1" style="min-width:140px"><i class="no">5</i><b class="ans">늘어난다</b></span>.</div>
+    <div class="line" style="font-size:32px">온도가 10 °C 오를 때마다 부피가 약 0.9 mL씩<span class="blank" data-s="2" style="min-width:140px"><i class="no">6</i><b class="ans">일정하게</b></span>늘어난다.</div>
+  </div>
+  <div class="abs card st" data-s="3" style="left:1080px;top:620px;width:720px;padding:26px 38px"><div class="mid">그래서 점들이 거의 <b class="acc">한 직선</b> 위에 놓여요. 이 관계는 다음 시간에 자세히 배워요.</div></div>
+  {{COPY}}
+  <div class="script">그래프를 보세요. (1단계) 온도가 높아지면 부피가 늘어나요. (2단계) 10 °C 오를 때마다 늘어나는 양이 거의 같아요. 약 0.9 mL씩이에요. (3단계) 그래서 점들이 한 직선 위에 있어요.</div>
+</section>
+
+<!-- ============ 3. 확인 문제 ============ -->
+<section class="scene s-dark" id="sc-qexp" data-title="3 · 문제로 확인하기 · 무엇을 알아보는 실험일까?" data-sec="3" data-push="q-exp">
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:236px;width:1680px;font-size:42px;line-height:1.5">{{GUIDE:q-exp}}</div>
+  <div class="abs" style="left:120px;top:400px;width:1680px;display:flex;flex-direction:column;gap:18px">{{CHOICES:q-exp}}</div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:850px;width:1680px;padding:22px 44px"><div style="font-size:30px;line-height:1.5">물의 온도를 바꾸어 주사기 속 기체의 <span class="acc">온도</span>를 바꾸고, 피스톤 위치로 <span class="acc">부피</span>를 확인한 실험이에요. 입자 수가 그대로라 질량도 그대로예요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {{COPY}}
+  <div class="script">태블릿으로 문제를 보내요. (정답 단계) 정답은 2번, 온도와 기체의 부피의 관계예요.</div>
+</section>

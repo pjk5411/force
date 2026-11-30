@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>힘의 작용 · 차시 목록</title>
+<title>과학 1학년 · 차시 목록</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -36,6 +36,18 @@ a.c .p{color:#a1a1a6;font-size:15px;margin-top:8px}
     <a class="c" href="lesson6.html"><div class="n">6차시</div><div class="t">부력</div><div class="p">p.170~173 · 부력 측정, 부력의 크기</div></a>
     <a class="c" href="lesson7.html"><div class="n">7차시</div><div class="t">힘과 운동 · 단원 정리</div><div class="p">p.178~181 · 힘의 방향과 운동, 총정리</div></a>
   </div>
+  <div class="tag" style="margin-top:56px">과학 1학년 · Ⅵ. 기체의 성질</div>
+  <h1>차시 목록</h1>
+  <div class="grid">
+    <a class="c" href="gas1.html"><div class="n">1차시</div><div class="t">기체의 압력</div><div class="p">압력의 뜻, 기체의 압력 · 게임 얇은 얼음 건너기</div></a>
+    <a class="c" href="gas2.html"><div class="n">2차시</div><div class="t">기체의 압력과 부피 (탐구)</div><div class="p">압력 센서로 재기, 두 그래프 비교</div></a>
+    <a class="c" href="gas3.html"><div class="n">3차시</div><div class="t">보일 법칙</div><div class="p">반비례, 입자 모형 · 게임 마시멜로 크기 맞추기</div></a>
+    <a class="c" href="gas4.html"><div class="n">4차시</div><div class="t">생활 속 압력과 부피</div><div class="p">과자 봉지, 공기 방울 · 게임 에어 로켓</div></a>
+    <a class="c" href="gas6.html"><div class="n">6차시</div><div class="t">기체의 온도와 부피 (탐구)</div><div class="p">뜨거운 물과 얼음물, 그래프 그리기</div></a>
+    <a class="c" href="gas7.html"><div class="n">7차시</div><div class="t">샤를 법칙</div><div class="p">일정한 비율, 입자 운동 · 게임 열기구 띄우기</div></a>
+    <a class="c" href="gas8.html"><div class="n">8차시</div><div class="t">생활 속 온도와 부피 · 단원 정리</div><div class="p">문제 해결, 짝짓기 · 게임 단원 서바이벌</div></a>
+  </div>
+  <p class="note">5차시(형성평가)와 9차시(대단원 마무리)는 수업 화면 없이 활동지로 해요.</p>
   <div class="row">
     <a href="student.html">학생 입장 화면</a>
     <a href="remote.html">선생님 리모컨</a>
@@ -48,8 +60,8 @@ a.c .p{color:#a1a1a6;font-size:15px;margin-top:8px}
 <script type="module">
 // 차시마다 성취기준 표시 (curriculum.js 와 자동으로 맞춰짐)
 import { LESSONS } from './curriculum.js?v=20261130e';
-document.querySelectorAll('a.c[href^="lesson"]').forEach((a) => {
-  const n = (a.getAttribute('href').match(/lesson(\d+)/) || [])[1], l = LESSONS['force-' + n];
+document.querySelectorAll('a.c').forEach((a) => {
+  const m = a.getAttribute('href').match(/^(lesson|gas)(\d+)/) || [], l = m[1] && LESSONS[(m[1] === 'gas' ? 'gas-' : 'force-') + m[2]];
   if (!l) return;
   const d = document.createElement('div'); d.className = 'p'; d.style.marginTop = '6px'; d.style.color = '#1a73e8';
   d.textContent = l.std.map((c) => '[' + c + ']').join(' '); a.appendChild(d);

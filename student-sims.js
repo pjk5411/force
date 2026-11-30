@@ -1,6 +1,7 @@
 // 학생 기기에서 직접 조작하는 시뮬레이션 모음
 // 각 함수는 (문항, 그릴 곳, 지난번 답)을 받아서 화면을 그리고, 「제출」 때 보낼 값을 돌려주는 함수를 돌려줍니다.
 import { esc } from './live-common.js?v=20261130e';
+import { GAS_SIMS } from './gas-sims.js?v=20261130e';
 
 const SVGW = 600;
 function mission(it) { return '<div class="mission">미션 : ' + esc(it.target.text) + '</div>'; }
@@ -240,4 +241,5 @@ function simMotion(it, el, prev) {
 export const SIMS = {
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
   'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion,
+  ...GAS_SIMS,
 };

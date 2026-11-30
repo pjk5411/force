@@ -1,0 +1,83 @@
+<!-- ============ 1. 예상하기 · 겨울 축구공 ============ -->
+<section class="scene s-dark" id="sc-cold" data-title="1 · 예상하기 · 겨울 운동장의 축구공" data-sec="1" data-push="predict-cold">
+  <div class="head"><div class="tag">1 생활 속 현상 · 예상하기 (활동지 1번)</div><h1>추운 운동장에 둔 축구공 속 기체는?</h1></div>
+  <svg id="cbSvg" class="abs nonav" style="left:120px;top:250px" width="860" height="560" viewBox="0 0 860 560"></svg>
+  <div class="abs nonav seg" style="left:120px;top:850px" id="cbSeg"><button class="btn ghost sel" data-t="20">교실 (20 °C)</button><button class="btn ghost" data-t="-5">겨울 운동장 (−5 °C)</button></div>
+  <div class="abs" style="left:1040px;top:250px;width:760px">{{PRED:predict-cold}}</div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {{COPY}}
+  <div class="script">교실에서 빵빵하던 축구공을 겨울 운동장에 오래 두었어요. 단추로 바꿔 보세요. 태블릿으로 예상해요. (정답 보기) 온도가 낮아지면 입자 운동이 느려져 벽에 부딪히는 세기가 약해지고, 부피가 줄어 공이 말랑해져요. 바람이 샌 게 아니라 입자 수는 그대로예요.</div>
+</section>
+
+<!-- ============ 1. 생활 속 예 ============ -->
+<section class="scene s-gray" id="sc-life2" data-title="1 · 생활 속 온도와 부피 (골라 보기)" data-sec="1">
+  <div class="head"><div class="tag">1 생활 속 현상</div><h1>온도가 변해서 부피가 달라지는 곳</h1></div>
+  <div class="abs pick" data-pick="tire" style="left:120px;top:250px;width:390px;height:140px"><div class="big">여름 자전거 타이어</div><div class="sub">온도 ↑ → 부피 ↑</div></div>
+  <div class="abs pick" data-pick="snack" style="left:550px;top:250px;width:390px;height:140px"><div class="big">햇볕 아래 과자 봉지</div><div class="sub">온도 ↑ → 부피 ↑</div></div>
+  <div class="abs pick" data-pick="bottle" style="left:980px;top:250px;width:390px;height:140px"><div class="big">냉장고 속 페트병</div><div class="sub">온도 ↓ → 부피 ↓</div></div>
+  <div class="abs pick" data-pick="egg" style="left:1410px;top:250px;width:390px;height:140px"><div class="big">끓는 물 속 달걀</div><div class="sub">온도 ↑ → 부피 ↑</div></div>
+  <div class="abs pickhint mute" style="left:120px;top:660px;width:1680px;text-align:center;font-size:34px">카드를 눌러 보세요</div>
+  <div class="panel" data-panel="tire"><div class="abs card" style="left:120px;top:430px;width:720px;height:540px"><div class="big">여름 자전거 타이어</div><div class="mid" style="margin-top:20px">더운 여름에는 타이어 속 공기의 온도가 높아져 부피가 늘어나요. 그래서 여름에는 공기를 조금 덜 넣어요.</div></div><div class="abs card" style="left:880px;top:430px;width:920px;height:540px;padding:0;overflow:hidden"><svg id="lfTire" viewBox="0 0 920 540" width="920" height="540"></svg></div></div>
+  <div class="panel" data-panel="snack"><div class="abs card" style="left:120px;top:430px;width:720px;height:540px"><div class="big">햇볕 아래 과자 봉지</div><div class="mid" style="margin-top:20px">햇볕을 받아 봉지 속 기체의 온도가 높아지면 부피가 늘어나 봉지가 빵빵해져요.</div></div><div class="abs card" style="left:880px;top:430px;width:920px;height:540px;padding:0;overflow:hidden"><svg id="lfSnack" viewBox="0 0 920 540" width="920" height="540"></svg></div></div>
+  <div class="panel" data-panel="bottle"><div class="abs card" style="left:120px;top:430px;width:720px;height:540px"><div class="big">냉장고 속 페트병</div><div class="mid" style="margin-top:20px">뚜껑을 닫은 빈 페트병을 냉장고에 넣으면 속 기체의 온도가 낮아져 부피가 줄어들어 병이 찌그러져요.</div></div><div class="abs card" style="left:880px;top:430px;width:920px;height:540px;padding:0;overflow:hidden"><svg id="lfBottle" viewBox="0 0 920 540" width="920" height="540"></svg></div></div>
+  <div class="panel" data-panel="egg"><div class="abs card" style="left:120px;top:430px;width:720px;height:540px"><div class="big">끓는 물 속 달걀</div><div class="mid" style="margin-top:20px">달걀 둥근 쪽 껍데기 안에는 공기주머니가 있어요. 갑자기 뜨거워지면 공기의 부피가 급히 늘어나 껍데기가 깨지기도 해요.</div></div><div class="abs card" style="left:880px;top:430px;width:920px;height:540px;padding:0;overflow:hidden"><svg id="lfEgg" viewBox="0 0 920 540" width="920" height="540"></svg></div></div>
+  {{COPY}}
+  <div class="script">생활 속에서 샤를 법칙을 찾아봐요. 카드를 눌러 하나씩 살펴보세요. 여름 타이어, 햇볕 아래 과자 봉지, 끓는 물 속 달걀은 온도가 높아져 부피가 늘어난 예예요. 냉장고 속 페트병은 온도가 낮아져 부피가 줄어든 예예요.</div>
+</section>
+
+<!-- ============ 1. 열기구 ============ -->
+<section class="scene s-dark" id="sc-hab" data-title="1 · 열기구는 어떻게 떠오를까?" data-sec="1">
+  <div class="head"><div class="tag">1 생활 속 현상</div><h1>열기구는 어떻게 떠오를까?</h1></div>
+  <svg id="habSvg" class="abs nonav" style="left:120px;top:240px" width="980" height="600" viewBox="0 0 980 600"></svg>
+  <div class="abs nonav seg" style="left:120px;top:860px" id="habSeg"><button class="btn ghost sel" data-b="0">버너 끄기</button><button class="btn ghost" data-b="1">버너 켜기</button></div>
+  <div class="abs card" style="left:1160px;top:250px;width:640px;padding:28px 36px">
+    <div class="line" style="font-size:32px">버너로 데우면 풍선 속 공기의 부피가<span class="blank" data-s="1" style="min-width:130px"><i class="no">1</i><b class="ans">늘어나</b></span>일부가 아래 입구로 빠져나간다.</div>
+    <div class="line st" data-s="2" style="font-size:32px">풍선 속 공기가 <b class="acc">가벼워져서</b> 열기구가 떠오른다.</div>
+  </div>
+  {{COPY}}
+  <div class="script">버너를 켜 보세요. 풍선 속 공기가 데워져 입자가 빨라지고, 부피가 늘어나려 해요. 풍선은 더 커질 수 없으니 (1단계) 늘어난 만큼 일부 공기가 아래 입구로 빠져나가요. (2단계) 풍선 속 공기가 줄어 가벼워지면 열기구가 떠올라요.</div>
+</section>
+
+<!-- ============ 2. 문제 해결 ============ -->
+<section class="scene s-dark" id="sc-solve" data-title="2 · 문제 해결 · 어떻게 할까?" data-sec="2" data-push="predict-solve">
+  <div class="head"><div class="tag">2 문제 해결 (활동지 2번)</div><h1>샤를 법칙으로 해결해 봐요</h1></div>
+  <svg id="svSvg" class="abs nonav" style="left:120px;top:240px" width="900" height="600" viewBox="0 0 900 600"></svg>
+  <div class="abs nonav seg" style="left:120px;top:860px" id="svSeg"><button class="btn ghost sel" data-k="pp">탁구공</button><button class="btn ghost" data-k="jar">밀폐 용기</button><button class="btn ghost" data-k="bowl">포개진 그릇</button></div>
+  <div class="abs" style="left:1060px;top:240px;width:740px">{{PRED:predict-solve}}</div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {{COPY}}
+  <div class="script">세 가지 문제를 해결해 봐요. 먼저 태블릿으로 골라 보세요. (정답 보기) 이제 단추를 눌러 확인해요. 탁구공은 뜨거운 물 위에 올리면 속 기체가 늘어나 펴져요. 밀폐 용기는 뜨거운 물에 담그면 속 기체가 늘어나 뚜껑을 밀어 줘요. 포개진 그릇은 아래 그릇을 뜨거운 물에 담그면 두 그릇 사이 공기가 늘어나 위 그릇을 밀어 올려요. 위 그릇에 찬물을 부으면 더 좋아요.</div>
+</section>
+
+<!-- ============ 3. 짝짓기 ============ -->
+<section class="scene s-dark" id="sc-match" data-title="3 · 단원 정리 · 보일 법칙? 샤를 법칙?" data-sec="3" data-push="predict-match">
+  <div class="head"><div class="tag">3 단원 정리 · 짝짓기 (활동지 3번)</div><h1>압력 때문일까, 온도 때문일까?</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:1100px">{{PRED:predict-match}}</div>
+  <div class="abs card" style="left:1260px;top:250px;width:540px;padding:30px 36px"><div class="mid"><b class="acc">보일 법칙</b><br>압력이 변해서 부피가 바뀜<br>(온도 일정)</div><div class="mid" style="margin-top:24px"><b style="color:#FF9F0A">샤를 법칙</b><br>온도가 변해서 부피가 바뀜<br>(압력 일정)</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {{COPY}}
+  <div class="script">단원 전체를 정리해요. 압력이 변해서 부피가 바뀌면 보일 법칙, 온도가 변해서 바뀌면 샤를 법칙이에요. 태블릿으로 짝지어 보세요. (정답 보기) 열기구와 여름 타이어는 샤를 법칙, 고무공과 공기 방울은 보일 법칙이에요.</div>
+</section>
+
+<!-- ============ 3. 단원 정리 ============ -->
+<section class="scene s-light" id="sc-unit" data-title="3 · 단원 정리 · 한눈에 보기" data-sec="3">
+  <div class="head"><div class="tag">3 단원 정리</div><h1>기체의 성질 한눈에</h1></div>
+  <div class="abs card" style="left:120px;top:250px;width:1680px;padding:28px 40px"><div class="line" style="font-size:34px">기체의 압력 : 기체 입자가 끊임없이 운동하며 용기 벽에<span class="blank" data-s="1" style="min-width:130px"><i class="no">1</i><b class="ans">충돌</b></span>해서 생기는 힘이 일정한 면적에 작용하는 것</div></div>
+  <svg id="unSvg" class="abs nonav" style="left:120px;top:400px;border-radius:18px;background:#f5f5f7" width="820" height="400" viewBox="0 0 820 400"></svg>
+  <svg id="unSvg2" class="abs nonav" style="left:980px;top:400px;border-radius:18px;background:#f5f5f7" width="820" height="400" viewBox="0 0 820 400"></svg>
+  <div class="abs card" style="left:120px;top:820px;width:820px;padding:18px 32px"><div class="line" style="font-size:30px">보일 법칙 : 온도 일정, 압력 ↑ → 부피<span class="blank" data-s="2" style="min-width:90px"><i class="no">2</i><b class="ans">↓</b></span>(충돌 횟수 ↑)</div></div>
+  <div class="abs card" style="left:980px;top:820px;width:820px;padding:18px 32px"><div class="line" style="font-size:30px">샤를 법칙 : 압력 일정, 온도 ↑ → 부피<span class="blank" data-s="3" style="min-width:90px"><i class="no">3</i><b class="ans">↑</b></span>(입자 운동 ↑)</div></div>
+  {{COPY}}
+  <div class="script">단원을 한눈에 정리해요. (1단계) 기체의 압력은 입자가 벽에 충돌해서 생겨요. (2단계) 온도가 일정할 때 압력이 커지면 부피가 줄어요. 보일 법칙이에요. (3단계) 압력이 일정할 때 온도가 높아지면 부피가 늘어나요. 샤를 법칙이에요. 두 경우 모두 입자의 개수와 크기는 그대로예요.</div>
+</section>
+
+<!-- ============ 3. 확인 문제 ============ -->
+<section class="scene s-dark" id="sc-qlife2" data-title="3 · 문제로 확인하기 · 같은 원리" data-sec="3" data-push="q-life2">
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:236px;width:1680px;font-size:42px;line-height:1.5">{{GUIDE:q-life2}}</div>
+  <div class="abs" style="left:120px;top:370px;width:1680px;display:flex;flex-direction:column;gap:18px">{{CHOICES:q-life2}}</div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:850px;width:1680px;padding:22px 44px"><div style="font-size:30px;line-height:1.5">햇볕에 둔 과자 봉지는 <span class="acc">온도</span>가 높아져 부피가 늘어난 것(샤를 법칙)이에요. ①②④는 압력이 변한 보일 법칙의 예예요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {{COPY}}
+  <div class="script">태블릿으로 문제를 보내요. (정답 단계) 정답은 3번, 열기구예요. 둘 다 온도가 높아져 부피가 늘어났어요.</div>
+</section>

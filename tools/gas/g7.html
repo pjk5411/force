@@ -1,0 +1,70 @@
+<!-- ============ 1. 스포이트 ============ -->
+<section class="scene s-dark" id="sc-dropper" data-title="1 · 손으로 감싼 스포이트" data-sec="1">
+  <div class="head"><div class="tag">1 샤를 법칙 · 생각 열기</div><h1>스포이트를 손으로 감싸 쥐면?</h1></div>
+  <svg id="drSvg" class="abs nonav" style="left:120px;top:240px" width="1000" height="600" viewBox="0 0 1000 600"></svg>
+  <div class="abs nonav seg" style="left:120px;top:860px" id="drSeg"><button class="btn ghost sel" data-h="0">놓아두기</button><button class="btn ghost" data-h="1">손으로 감싸 쥐기</button></div>
+  <div class="abs" style="left:1180px;top:260px;width:620px;display:flex;flex-direction:column;gap:14px">
+    <div class="card rvc nonav" style="padding:18px 28px;cursor:pointer"><div class="mid" style="font-size:28px">① 손이 직접 잉크를 밀었을까?</div><div class="rvhint mute" style="font-size:22px">눌러서 확인</div><div class="rv mid acc" style="font-size:26px">아니요. 손은 스포이트 고무 부분만 감쌌어요.</div></div>
+    <div class="card rvc nonav" style="padding:18px 28px;cursor:pointer"><div class="mid" style="font-size:28px">② 스포이트 속 공기에 무슨 일이?</div><div class="rvhint mute" style="font-size:22px">눌러서 확인</div><div class="rv mid acc" style="font-size:26px">손의 열로 공기의 온도가 높아져 부피가 늘어났어요.</div></div>
+    <div class="card rvc nonav" style="padding:18px 28px;cursor:pointer"><div class="mid" style="font-size:28px">③ 그래서 잉크는?</div><div class="rvhint mute" style="font-size:22px">눌러서 확인</div><div class="rv mid acc" style="font-size:26px">늘어난 공기가 잉크를 밀어 올렸어요.</div></div>
+  </div>
+  {{COPY}}
+  <div class="script">스포이트를 거꾸로 세우고 잉크 방울로 입구 쪽을 막았어요. 손으로 감싸 쥐어 보세요. 잉크가 움직이죠. 카드를 하나씩 눌러 까닭을 확인해요. 손의 열로 공기의 온도가 높아지면 부피가 늘어나서 잉크를 밀어요.</div>
+</section>
+
+<!-- ============ 1. 샤를 법칙 ============ -->
+<section class="scene s-light" id="sc-charles" data-title="1 · 샤를 법칙" data-sec="1">
+  <div class="head"><div class="tag">1 샤를 법칙</div><h1>온도가 오르면 부피가 일정하게 늘어나요</h1></div>
+  <svg id="chGr" class="abs nonav" style="left:120px;top:240px;border-radius:18px;background:#f5f5f7" width="900" height="620" viewBox="0 0 900 620"></svg>
+  <div class="abs card" style="left:1080px;top:250px;width:720px;padding:28px 38px">
+    <div class="line" style="font-size:34px"><span class="blank" data-s="1" style="min-width:110px"><i class="no">1</i><b class="ans">압력</b></span>이 일정할 때, 기체의 온도가 높아지면 부피가<span class="blank" data-s="2" style="min-width:150px"><i class="no">2</i><b class="ans">일정한 비율</b></span>로 늘어난다.</div>
+    <div class="mid mute st" data-s="2" style="margin-top:12px">이것을 <b class="acc">샤를 법칙</b>이라고 해요.</div>
+  </div>
+  <div class="abs card st" data-s="3" style="left:1080px;top:600px;width:720px;padding:26px 38px"><div class="mid"><span class="warn">주의</span>0 °C에서도 기체의 부피는 <b>0이 아니에요</b>. 그래프는 원점을 지나지 않아요.</div></div>
+  {{COPY}}
+  <div class="script">지난 시간 탐구 2의 그래프예요. 점선은 직선을 0 °C까지 이어 본 거예요. (1단계) 이 관계는 압력이 일정할 때 성립해요. (2단계) 온도가 높아지면 부피가 일정한 비율로 늘어나요. 이것이 샤를 법칙이에요. (3단계) 주의할 점! 0 °C에서도 부피는 0이 아니에요. 그래프가 원점을 지나지 않아요.</div>
+</section>
+
+<!-- ============ 2. 실험 · 온도와 입자 운동 ============ -->
+<section class="scene s-light" id="sc-temp" data-title="2 · 실험 · 온도와 입자 운동" data-sec="2" data-push="sim-temp">
+  <div class="head"><div class="tag">2 입자 모형 · 실험</div><h1>온도를 높이면 입자는 어떻게 움직일까?</h1></div>
+  <div class="abs tvsim two nonav" id="tsTemp" style="left:120px;top:228px;width:1680px;height:700px"></div>
+  <div class="abs lv" data-k="sum" style="left:120px;top:945px;width:1680px"></div>
+  {{COPY}}
+  <div class="script">온도를 바꿔 보세요. 입자에 붙은 화살표 길이가 빠르기예요. 온도를 높이면 입자가 빨라지고, 피스톤이 올라가요. 입자의 개수와 크기는 바뀌지 않아요. 태블릿으로 보내면 각자 해 봐요.</div>
+</section>
+
+<!-- ============ 2. 예상하기 · 온도를 높이면 입자는? ============ -->
+<section class="scene s-dark" id="sc-model2" data-title="2 · 예상하기 · 온도를 높이면 입자는?" data-sec="2" data-push="predict-model2">
+  <div class="head"><div class="tag">2 입자 모형 · 예상하기 (활동지 2번)</div><h1>온도를 높이면 무엇이 달라질까?</h1></div>
+  <svg id="m2Svg" class="abs nonav" style="left:120px;top:250px" width="860" height="580" viewBox="0 0 860 580"></svg>
+  <div class="abs" style="left:1040px;top:240px;width:760px">{{PRED:predict-model2}}</div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:860px;width:1680px;padding:22px 44px"><div style="font-size:30px;line-height:1.5">온도 ↑ → 입자 운동이 빨라짐 → 벽에 <span class="acc">더 세게, 더 자주</span> 충돌 → 피스톤을 밀어 올려 부피 ↑ (입자의 개수와 크기는 그대로)</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {{COPY}}
+  <div class="script">왼쪽은 차가운 기체, 오른쪽은 따뜻한 기체예요. 태블릿으로 예상해 보세요. (정답 보기) 온도가 높아지면 입자가 빨라져 벽에 더 세게 부딪혀요. 그래서 피스톤을 밀어 올려 부피가 늘어나요. 입자의 개수와 크기는 그대로예요.</div>
+</section>
+
+<!-- ============ 2. 확인 문제 · 세 용기 ============ -->
+<section class="scene s-dark" id="sc-abc" data-title="2 · 문제로 확인하기 · 세 용기 비교" data-sec="2" data-push="q-abc">
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:236px;width:1680px;font-size:40px;line-height:1.5">{{GUIDE:q-abc}}</div>
+  <svg id="abcSvg" class="abs nonav" style="left:1100px;top:330px" width="700" height="480" viewBox="0 0 700 480"></svg>
+  <div class="abs" style="left:120px;top:370px;width:940px;display:flex;flex-direction:column;gap:18px">{{CHOICES:q-abc:sm}}</div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:850px;width:1680px;padding:22px 44px"><div style="font-size:30px;line-height:1.5">온도가 가장 높은 (다)에서 입자 운동이 가장 빠르고 부피도 가장 커요. 입자의 개수는 모두 같고, 부피가 클수록 입자 사이의 거리가 멀어요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {{COPY}}
+  <div class="script">세 용기의 기체는 양이 같고 온도만 달라요. 태블릿으로 문제를 보내요. (정답 단계) 정답은 2번이에요. 온도가 가장 높은 (다)에서 입자 운동이 가장 빨라요.</div>
+</section>
+
+<!-- ============ 2. 확인 문제 · 그래프 ============ -->
+<section class="scene s-dark" id="sc-qgraph2" data-title="2 · 문제로 확인하기 · 그래프 고르기" data-sec="2" data-push="q-graph2">
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:236px;width:1680px;font-size:40px;line-height:1.5">{{GUIDE:q-graph2}}</div>
+  <svg id="g4Svg" class="abs nonav" style="left:120px;top:340px" width="1680" height="300" viewBox="0 0 1680 300"></svg>
+  <div class="abs" style="left:120px;top:660px;width:1680px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px 18px">{{CHOICES:q-graph2:sm}}</div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:900px;width:1680px;padding:18px 44px"><div style="font-size:28px;line-height:1.5">가로축이 °C일 때, 0 °C에서도 기체의 부피는 0이 아니므로 세로축의 위쪽에서 시작해 오른쪽 위로 올라가는 직선이에요.</div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {{COPY}}
+  <div class="script">네 그래프를 보고 골라요. (정답 단계) 정답은 2번이에요. 0 °C에서도 부피가 있어요. 1번처럼 원점을 지나면 0 °C에서 부피가 0이라는 뜻이라 틀려요.</div>
+</section>

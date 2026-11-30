@@ -1,0 +1,121 @@
+
+/* ===================== 기체 1차시 : 기체의 압력 ===================== */
+var GC='#64D2FF',AIRC='#8e8e93';
+/* 북극곰 그리기 (옆모습) : pose walk|crawl, x는 몸 가운데, gy는 얼음 표면 */
+function bear(x,gy,pose,t){var s='',W='#F4F1EA',E='#d8d2c4',k=Math.sin(t*4)*6;
+  if(pose==='walk'){s+='<ellipse cx="'+x+'" cy="'+(gy-110)+'" rx="120" ry="58" fill="'+W+'"/>';
+    [[-80,k],[-50,-k],[55,-k],[85,k]].forEach(function(l){s+='<rect x="'+(x+l[0]-14+l[1]*.4)+'" y="'+(gy-90)+'" width="28" height="90" rx="12" fill="'+E+'"/>'});
+    s+='<ellipse cx="'+(x+130)+'" cy="'+(gy-130)+'" rx="44" ry="32" fill="'+W+'"/><circle cx="'+(x+168)+'" cy="'+(gy-126)+'" r="8" fill="#1d1d1f"/><circle cx="'+(x+142)+'" cy="'+(gy-142)+'" r="5" fill="#1d1d1f"/><circle cx="'+(x+112)+'" cy="'+(gy-160)+'" r="10" fill="'+E+'"/>'}
+  else{s+='<ellipse cx="'+x+'" cy="'+(gy-36)+'" rx="150" ry="36" fill="'+W+'"/>';
+    [[-120],[-60],[70],[120]].forEach(function(l){s+='<ellipse cx="'+(x+l[0]+k*.3)+'" cy="'+(gy-6)+'" rx="30" ry="8" fill="'+E+'"/>'});
+    s+='<ellipse cx="'+(x+160)+'" cy="'+(gy-34)+'" rx="42" ry="28" fill="'+W+'"/><circle cx="'+(x+196)+'" cy="'+(gy-30)+'" r="8" fill="#1d1d1f"/><circle cx="'+(x+170)+'" cy="'+(gy-44)+'" r="5" fill="#1d1d1f"/><circle cx="'+(x+142)+'" cy="'+(gy-58)+'" r="10" fill="'+E+'"/>'}
+  return s}
+
+/* 표지 그림 */
+animScene('sc-cover',function(ms){var t=ms/1000,x=60+((t*40)%560);
+  $('#cvSvg').innerHTML='<rect x="0" y="300" width="640" height="180" fill="#9fd3ef" opacity=".35"/><rect x="0" y="300" width="640" height="14" fill="#cfeaf7"/>'+
+    '<g transform="translate('+(x-320)*.0+' 0)">'+bear(x,300,'crawl',t)+'</g>'+'<path d="M80 314 l40 30 l-10 30 M420 314 l-30 40" stroke="#5aa9d6" stroke-width="3" fill="none" opacity=".6"/>'});
+
+/* 1. 북극곰 예상하기 */
+(function(){var pose='walk',st={walk:{a:4*28,t:'닿는 면적 좁음 → 압력 큼'},crawl:{a:300,t:'닿는 면적 넓음 → 압력 작음'}};
+  $$('#bearSeg [data-p]').forEach(function(b){b.addEventListener('click',function(){pose=b.dataset.p;$$('#bearSeg [data-p]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
+  animScene('sc-bear',function(ms){var t=ms/1000,gy=380,x=380,s='';
+    s+='<rect x="0" y="'+gy+'" width="860" height="140" fill="#9fd3ef" opacity=".3"/><rect x="0" y="'+gy+'" width="860" height="10" fill="#cfeaf7"/>'+TX(780,gy+60,'얇은 얼음','#9fd3ef',24,'end');
+    var P=pose==='walk';/* 닿는 곳 표시 */
+    if(P)[-80,-50,55,85].forEach(function(o){s+='<rect x="'+(x+o-16)+'" y="'+(gy)+'" width="32" height="10" fill="#FFD60A"/>'});else s+='<rect x="'+(x-160)+'" y="'+gy+'" width="320" height="10" fill="#FFD60A"/>';
+    if(P){s+='<path d="M'+(x-80)+' '+(gy+10)+' l-20 40 l14 30 M'+(x+85)+' '+(gy+10)+' l24 46 M'+(x+55)+' '+(gy+10)+' l-10 50" stroke="#ff6b6b" stroke-width="4" fill="none" opacity="'+(.6+.4*Math.sin(t*6))+'"/>'}
+    s+=bear(x,gy,pose,t);
+    s+=AR(x,gy-(P?240:160),x,gy-(P?140:50),'#4DA3FF',9)+TX(x+18,gy-(P?200:120),'무게 (같다)','#4DA3FF',26,'start');
+    s+=TX(430,gy+120,st[pose].t,'#FFD60A',30);
+    $('#bearSvg').innerHTML=s},function(){pose='walk';$$('#bearSeg [data-p]').forEach(function(x){x.classList.toggle('sel',x.dataset.p==='walk')})});
+})();
+
+/* 1. 빨대 꽂기 */
+(function(){var e='sharp',d=0;
+  $$('#strawSeg [data-e]').forEach(function(b){b.addEventListener('click',function(){e=b.dataset.e;d=0;$$('#strawSeg [data-e]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
+  animScene('sc-straw',function(){var max=e==='sharp'?120:14;d=Math.min(max,d+(e==='sharp'?1.6:.4));var s='';
+    s+='<path d="M300 300 h220 v240 q0 30 -30 30 h-160 q-30 0 -30 -30z" fill="#FFF4E0" stroke="#c7c7cc" stroke-width="4"/><rect x="300" y="290" width="220" height="16" fill="#e5e5ea"/>'+TX(410,460,'요구르트','#c98b5e',30);
+    var y=300-160+d,sx=410;s+='<rect x="'+(sx-12)+'" y="'+(y-200)+'" width="24" height="200" fill="#FF6A3D"/>';
+    s+=e==='sharp'?'<path d="M'+(sx-12)+' '+y+' L'+(sx+12)+' '+(y-18)+' V'+y+'z" fill="#FF6A3D"/>':'';
+    if(e==='flat'&&d>=14)s+='<path d="M'+(sx-30)+' 300 q30 14 60 0" stroke="#8e8e93" stroke-width="3" fill="none"/>'+TX(sx,560,'포장이 눌리기만 해요','#6e6e73',26);
+    if(e==='sharp'&&d>=120)s+=TX(sx,560,'쏙 들어갔어요!','#1E8E3E',28);
+    s+='<ellipse cx="'+sx+'" cy="'+(y-215)+'" rx="40" ry="22" fill="#F2C49B"/>'+AR(sx+70,y-260,sx+70,y-190,'#1A66D9',8)+TX(sx+84,y-225,'누르는 힘 (같다)','#1A66D9',24,'start');
+    s+='<rect x="'+(sx-(e==='sharp'?3:12))+'" y="296" width="'+(e==='sharp'?6:24)+'" height="8" fill="#FFD60A"/>'+TX(660,320,e==='sharp'?'닿는 면적 좁음':'닿는 면적 넓음','#9A7400',26);
+    $('#strawSvg').innerHTML=s},function(){d=0});
+})();
+
+/* 1. 스펀지와 벽돌 */
+(function(){var n=1,o='lay',dent=8;
+  function tgt(){return Math.min(70,8*n*(o==='up'?3:1))}
+  $$('#prN [data-n]').forEach(function(b){b.addEventListener('click',function(){n=+b.dataset.n;$$('#prN [data-n]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
+  $$('#prO [data-o]').forEach(function(b){b.addEventListener('click',function(){o=b.dataset.o;$$('#prO [data-o]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
+  animScene('sc-press',function(){dent+=(tgt()-dent)*.1;var cx=450,top=380,w=o==='lay'?330:110,h=o==='lay'?70:120,x0=cx-w/2,x1=cx+w/2,s='';
+    s+='<path d="M60 '+top+' H'+(x0-30)+' C'+(x0-10)+' '+top+' '+x0+' '+(top+dent)+' '+x0+' '+(top+dent)+' H'+x1+' C'+x1+' '+(top+dent)+' '+(x1+10)+' '+top+' '+(x1+30)+' '+top+' H840 V530 H60z" fill="#FFE27A" stroke="#D4A91C" stroke-width="4"/>';
+    for(var i=0;i<26;i++)s+='<circle cx="'+(80+(i*97)%740)+'" cy="'+(450+(i*37)%60)+'" r="'+(4+i%3*2)+'" fill="#E8C24A"/>';
+    var y=top+dent;for(var k=0;k<n;k++){y-=h;s+='<rect x="'+x0+'" y="'+y+'" width="'+w+'" height="'+(h-4)+'" rx="6" fill="#C8553D" stroke="#8E3A28" stroke-width="4"/>'}
+    if(o==='up'&&n>1)s+='';
+    s+='<line x1="'+x0+'" y1="'+(top+dent+12)+'" x2="'+x1+'" y2="'+(top+dent+12)+'" stroke="#FF9F0A" stroke-width="6"/>';
+    s+=TX(450,30,'벽돌 '+n+'개 · '+(o==='lay'?'눕히기 (닿는 면적 넓음)':'세우기 (닿는 면적 좁음)'),'#1d1d1f',28)+TX(450,552,'눌린 깊이 '+(dent>40?'아주 깊다':dent>20?'깊다':'얕다'),'#9A7400',26);
+    $('#prSvg').innerHTML=s},function(){n=1;o='lay';dent=8;$$('#prN [data-n]').forEach(function(x){x.classList.toggle('sel',x.dataset.n==='1')});$$('#prO [data-o]').forEach(function(x){x.classList.toggle('sel',x.dataset.o==='lay')})});
+})();
+
+/* 1. 생활 속 압력 그림 */
+animScene('sc-plife',function(ms){var t=ms/1000,el,s;
+  if((el=$('#lfSki'))){var x=(t*120)%1100-100;s='<rect width="920" height="540" fill="#EAF6FF"/><path d="M0 380 L920 300 V540 H0z" fill="#fff"/>';
+    s+='<g transform="translate('+x+' '+(380-x*80/920)+') rotate(-5)"><rect x="-90" y="-8" width="200" height="10" rx="5" fill="#0A84FF"/><rect x="-14" y="-120" width="28" height="112" rx="10" fill="#FF6A3D"/><circle cx="0" cy="-140" r="20" fill="#F2C49B"/></g>';
+    s+=TX(460,500,'넓은 판에 몸무게가 나뉘어 눈에 덜 빠져요','#1d1d1f',26);el.innerHTML=s}
+  if((el=$('#lfSnow'))){s='<rect width="920" height="540" fill="#EAF6FF"/><rect y="330" width="920" height="210" fill="#fff"/>';
+    s+='<ellipse cx="300" cy="350" rx="70" ry="16" fill="#8B5E34"/><rect x="286" y="250" width="28" height="96" rx="10" fill="#636366"/>'+TX(300,400,'설피 : 얕게','#1d1d1f',24);
+    s+='<rect x="600" y="330" width="40" height="70" fill="#d1d1d6"/><rect x="606" y="230" width="28" height="160" rx="10" fill="#636366"/>'+TX(620,440,'맨발 : 깊게','#1d1d1f',24);el.innerHTML=s}
+  if((el=$('#lfCramp'))){s='<rect width="920" height="540" fill="#EAF6FF"/><rect y="360" width="920" height="180" fill="#bfe3f5"/>';
+    s+='<path d="M300 300 h260 q40 0 40 30 v20 h-300z" fill="#48484a"/>';for(var i=0;i<6;i++)s+='<path d="M'+(320+i*44)+' 350 l10 30 l10 -30z" fill="#c7c7cc"/>';
+    s+=TX(460,470,'뾰족한 끝 → 면적 좁음 → 압력 큼 → 얼음에 박힘','#1d1d1f',26);el.innerHTML=s}
+  if((el=$('#lfPin'))){var k=Math.max(0,Math.sin(t*2));s='<rect width="920" height="540" fill="#FFF8F0"/><rect y="380" width="920" height="160" fill="#C9A27A"/>';
+    s+='<g transform="translate(0 '+(k*30)+')"><ellipse cx="460" cy="250" rx="80" ry="18" fill="#FF375F"/><rect x="456" y="250" width="8" height="110" fill="#8e8e93"/><path d="M456 360 l4 20 l4 -20z" fill="#8e8e93"/></g>';
+    s+='<ellipse cx="460" cy="'+(214+k*30)+'" rx="40" ry="20" fill="#F2C49B"/>'+TX(650,250,'넓은 머리 : 손이 덜 아픔','#1d1d1f',24,'start')+TX(650,380,'뾰족한 끝 : 잘 꽂힘','#1d1d1f',24,'start');el.innerHTML=s}
+});
+
+/* 2. 쇠구슬 페트병 흔들기 */
+(function(){
+  var sv=$('#shSvg'),N=$('#shN'),bx=300,by=200,vx=0,vy=0,drag=null,last=null,B=[],hits=[],pf=0,BW=360,BH=180;
+  function set(n){while(B.length<n)B.push({x:rnd(14,BW-14),y:rnd(14,BH-14),vx:0,vy:0});B.length=n}
+  N.addEventListener('input',function(){set(+N.value);$('#shNO').textContent=N.value+'개'});
+  sv.addEventListener('pointerdown',function(e){var p=SP(sv,e);drag={dx:p.x-bx,dy:p.y-by};last=p;sv.setPointerCapture(e.pointerId)});
+  sv.addEventListener('pointermove',function(e){if(!drag)return;var p=SP(sv,e);var nx=cl(p.x-drag.dx,40,500),ny=cl(p.y-drag.dy,40,380);vx=nx-bx;vy=ny-by;bx=nx;by=ny;
+    B.forEach(function(q){q.x-=vx;q.y-=vy})});
+  sv.addEventListener('pointerup',function(){drag=null});
+  animScene('sc-shake',function(ms){
+    B.forEach(function(q){q.vy+=.15;q.x+=q.vx;q.y+=q.vy;
+      if(q.x<12){q.x=12;q.vx=Math.abs(q.vx)*.8+Math.max(0,-vx)*.3}
+      if(q.x>BW-12){hits.push(ms);q.x=BW-12;q.vx=-Math.abs(q.vx)*.8-Math.max(0,vx)*.3;q.f=8}
+      if(q.y<12){q.y=12;q.vy=Math.abs(q.vy)*.8}if(q.y>BH-12){q.y=BH-12;q.vy=-Math.abs(q.vy)*.7}
+      q.vx*=.995;if(q.f)q.f--});
+    if(!drag){vx*=.8;vy*=.8}
+    hits=hits.filter(function(t){return ms-t<1000});pf+=(hits.length-pf)*.1;
+    var s='<rect x="'+bx+'" y="'+by+'" width="'+BW+'" height="'+BH+'" rx="40" fill="rgba(100,210,255,.12)" stroke="#d1d1d6" stroke-width="5"/><rect x="'+(bx-40)+'" y="'+(by+60)+'" width="44" height="60" rx="8" fill="#34C759"/>';
+    B.forEach(function(q){s+='<circle cx="'+(bx+q.x).toFixed(1)+'" cy="'+(by+q.y).toFixed(1)+'" r="11" fill="#c7c7cc" stroke="#8e8e93" stroke-width="2"/>';if(q.f)s+='<circle cx="'+(bx+BW)+'" cy="'+(by+q.y)+'" r="'+(14+(8-q.f)*2)+'" fill="none" stroke="#FFD60A" stroke-width="4" opacity="'+(q.f/8)+'"/>'});
+    s+='<rect x="'+(bx+BW-6)+'" y="'+(by-20)+'" width="70" height="'+(BH+40)+'" rx="30" fill="#F2C49B" opacity=".9"/>'+TX(bx+BW+30,by+BH+60,'손바닥','#F2C49B',22);
+    s+='<rect x="40" y="560" width="600" height="26" rx="13" fill="#3a3a3c"/><rect x="40" y="560" width="'+Math.min(600,pf*12)+'" height="26" rx="13" fill="#FFD60A"/>'+TX(660,582,'손바닥에 느껴지는 힘','#FFD60A',24,'start');
+    s+=TX(450,30,drag?'흔드는 중…':'페트병을 손가락으로 끌어 흔들어 보세요','#a1a1a6',24);
+    sv.innerHTML=s},function(){N.value=20;set(20);$('#shNO').textContent='20개';bx=300;by=200});
+})();
+
+/* 2. 기체의 압력 시뮬레이션 */
+(function(){
+  var g=Gas({b:[40,30,940,690],n:20,v:5,r:12}),N=$('#gsN'),T=$('#gsT'),hist=[],disp=0;
+  function upd(){g.set(+N.value);g.v=5*Math.sqrt((+T.value+273)/293)*1.6-3;$('#gsNO').textContent=N.value+'개';$('#gsTO').textContent=T.value+' °C'}
+  N.addEventListener('input',upd);T.addEventListener('input',upd);
+  animScene('sc-gas',function(ms){var b0=g.hits.l+g.hits.r+g.hits.t+g.hits.b;g.step();var b1=g.hits.l+g.hits.r+g.hits.t+g.hits.b;
+    for(var i=b0;i<b1;i++)hist.push(ms);hist=hist.filter(function(t){return ms-t<1000});
+    /* 압력 ∝ 충돌 횟수 × 한 번 충돌의 세기(빠르기) */
+    disp+=(hist.length*(g.v/5)-disp)*.08;
+    $('#gsSvg').innerHTML='<rect x="30" y="20" width="920" height="680" rx="14" fill="rgba(255,255,255,.03)" stroke="#8e8e93" stroke-width="10"/>'+g.svg(tcol(+T.value));
+    $('#gsHO').textContent=hist.length;$('#gsGauge').innerHTML=gauge(disp,90)},function(){N.value=20;T.value=20;upd();hist=[];disp=0});
+})();
+
+/* 2. 모든 방향 */
+(function(){var g=CGas(450,400,300,34,6,12);
+  animScene('sc-dir',function(){g.step();var tot=g.sec.reduce(function(a,b){return a+b},0),avg=tot/8||1,s='<circle cx="450" cy="400" r="300" fill="rgba(255,55,95,.08)" stroke="#FF375F" stroke-width="6"/>';
+    for(var k=0;k<8;k++){var a=k*Math.PI/4,L=tot<40?20:cl(70*g.sec[k]/avg,10,140);s+=AR(450+Math.cos(a)*310,400+Math.sin(a)*310,450+Math.cos(a)*(310+L),400+Math.sin(a)*(310+L),'#FFD60A',8)}
+    $('#drSvg').innerHTML=s+g.svg(GC)+TX(450,40,'충돌 '+tot+'번','#a1a1a6',26)},function(){g.sec=[0,0,0,0,0,0,0,0]});
+})();
