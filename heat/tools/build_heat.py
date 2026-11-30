@@ -34,7 +34,8 @@ head = re.sub(r'<!--\n=+.*?=+\n-->', '<!--\n 열 단원 ' + n + '차시 · heat/
 extra_css = (SRC / 'heat.css').read_text(encoding='utf-8')
 head = head[:-len('</style>')] + extra_css + '\n</style>'
 
-frame = rng(461, 729).replace("var SECT={3:'중력'};", 'var SECT=' + json.dumps(meta['sect'], ensure_ascii=False) + ';')
+frame = rng(461, 729).replace(
+    'h=Math.min(L,Math.max(26,w*3.4)),hw=h*.55', 'h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5').replace("var SECT={3:'중력'};", 'var SECT=' + json.dumps(meta['sect'], ensure_ascii=False) + ';')
 scenes = (SRC / f'lesson{n}.scenes.html').read_text(encoding='utf-8')
 if meta.get('std'):   # 되풀이 장면과 학생 문항은 meta.json 으로 만듦
     sys.path.insert(0, str(R / 'heat' / 'tools'))
@@ -47,7 +48,7 @@ common = (SRC / 'heat-common.js').read_text(encoding='utf-8')
 out = '\n'.join([
     head, rng(180, 197), scenes, frame,
     rng(1432, 1456),
-    'try{\n' + common + '\n' + sims + '\n}catch(e){console.warn("sim block skipped",e&&e.message)}',
+    'try{\n' + common + '\n' + sims + '\nrunScenes();\n}catch(e){console.warn("sim block skipped",e&&e.message)}',
     rng(1592, 1597),
     f'<script src="heat-games.js?v={V}"></script>',
     f'<script type="module" src="../live-tv.js?v={V}"></script>',

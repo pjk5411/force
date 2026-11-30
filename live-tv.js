@@ -4,6 +4,7 @@
 // - 학생 답을 모아 장면 안의 .lv 칸에 결과를 보여 줌 (선생님이 「결과 보기」를 누를 때만)
 // - 질문은 숫자로만 표시, Q 키로 열기 · 소단원 끝(data-qcheck)에서 한 번 알림
 // - S 또는 / 키 : 단어로 장면 찾아 바로 가기 (연결 없이도 동작)
+import './bigtext.js?v=20261130h';
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,

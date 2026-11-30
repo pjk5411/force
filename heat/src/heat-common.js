@@ -13,7 +13,10 @@ function etaW(Tc){var T=Tc+273.15;return 0.02939*Math.exp(507.88/(T-149.3))}
 /* 스토크스-아인슈타인: 확산 계수 ∝ T/η */
 function diffRatio(Th,Tc){return ((Th+273.15)/etaW(Th))/((Tc+273.15)/etaW(Tc))}
 
-function hiDPI(cv,w,h){var d=Math.min(2,(window.devicePixelRatio||1))*1.25;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w+'px';cv.style.height=h+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return c}
+/* 그림 속 글자도 칠판 뒤에서 보이게: 30px 이하 글자는 1.2배 */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.2):n)+'px'}))}});return c}
+function hiDPI(cv,w,h){var d=Math.min(2,(window.devicePixelRatio||1))*1.25;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w+'px';cv.style.height=h+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
 
 /* 입자 상자
    o: {w,h,n,r,T,m,base(25 ℃에서 화면 평균 속력 px/s),ex(과장 배율, 1=실제),tau(초),col,bg,trace,circle(돋보기 원 모양)} */
@@ -132,3 +135,39 @@ Fluid.prototype.step=function(dt){var F=this,nx=F.nx,ny=F.ny,u=F.u,v=F.v,T=F.T,i
 Fluid.prototype.seed=function(n){this.tr=[];for(var k=0;k<n;k++)this.tr.push([1+Math.random()*(this.nx-3),1+Math.random()*(this.ny-3)])};
 Fluid.prototype.mean=function(j0,j1){var s=0,c=0;for(var j=j0;j<=j1;j++)for(var i=0;i<this.nx;i++){s+=this.T[j*this.nx+i];c++}return s/c};
 function tColor(T,lo,hi){var f=Math.max(0,Math.min(1,(T-lo)/(hi-lo)));return 'rgb('+Math.round(40+215*f)+','+Math.round(110+40*Math.sin(f*3.14)-30*f)+','+Math.round(230-200*f)+')'}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션 카드
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면 카드마다 작은 캔버스에 그린다 (카드는 클릭 순서대로 나타남)
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0,t1=0;
+    function lp2(ts){if(!t1)t1=ts;var t=(ts-t1)/1000;cs.forEach(function(c,i){if(END[i]){c.save();c.clearRect(0,0,+ec[i].dataset.w,+ec[i].dataset.h);END[i](c,+ec[i].dataset.w,+ec[i].dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){t1=0;cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+/* 작은 그림 도구 */
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+/* 전자기파(복사) 한 줄기: x1,y1 → x2,y2 로 나아가는 물결 */
+function emWave(c,x1,y1,x2,y2,t,col,amp,lam,alpha){var L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L;amp=amp||10;lam=lam||40;
+  c.strokeStyle=col||'#FFD60A';c.globalAlpha=alpha==null?.9:alpha;c.lineWidth=3;c.beginPath();
+  for(var s=0;s<=L;s+=3){var ph=(s-t*160)/lam*6.2832,a=amp*Math.sin(ph),x=x1+ux*s-uy*a,y=y1+uy*s+ux*a;s?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();c.globalAlpha=1}
+/* 표지용 반짝이 · 불꽃 · 김 */
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.04+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.25+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+function flame(c,x,y,s,t,k){k=k||0;var f=1+.12*Math.sin(t*9+k)+.06*Math.sin(t*23+k*2);c.save();c.translate(x,y);c.scale(s,s*f);
+  var g=c.createRadialGradient(0,-60,5,0,-50,110);g.addColorStop(0,'#fff6c8');g.addColorStop(.35,'#FFD60A');g.addColorStop(.7,'#FF6A3D');g.addColorStop(1,'rgba(255,69,58,0)');
+  c.fillStyle=g;c.beginPath();c.moveTo(0,-170-12*Math.sin(t*7+k));c.bezierCurveTo(70,-100,80,-30,0,0);c.bezierCurveTo(-80,-30,-60,-110,0,-170-12*Math.sin(t*7+k));c.fill();c.restore()}
+function steam(c,x,y,t,n,col){c.strokeStyle=col||'rgba(255,255,255,.35)';c.lineWidth=6;c.lineCap='round';for(var i=0;i<(n||3);i++){var ph=(t*.5+i/(n||3))%1;c.globalAlpha=.6*(1-ph);c.beginPath();for(var k=0;k<=20;k++){var yy=y-ph*80-k*6,xx=x+(i-1)*28+10*Math.sin(k*.5+t*2+i);k?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke()}c.globalAlpha=1}
+/* 상자 속 입자 (상태 없이 시간으로 계산: 벽에서 튕김) · sp = 빠르기(px/s) */
+function tri(p,L){p=((p%(2*L))+2*L)%(2*L);return p<L?p:2*L-p}
+function miniBox(c,x,y,w,h,n,sp,t,col,r,seed,stroke){r=r||9;seed=seed||1;rr(c,x,y,w,h,12,'rgba(255,255,255,.06)');if(stroke){c.strokeStyle=stroke;c.lineWidth=3;c.beginPath();c.roundRect(x,y,w,h,12);c.stroke()}
+  for(var i=0;i<n;i++){var a=Math.sin(i*12.9898+seed)*43758.5453,b=Math.sin(i*78.233+seed)*12345.678;a-=Math.floor(a);b-=Math.floor(b);var ang=a*6.2832,px=x+r+tri(b*(w-2*r)+Math.cos(ang)*sp*t,w-2*r),py=y+r+tri(a*(h-2*r)+Math.sin(ang)*sp*t,h-2*r);dot(c,px,py,r,col)}}
+function thermoC(c,x,y,h,f,col){rr(c,x-9,y,18,h,9,'#3a3a3c');dot(c,x,y+h+10,15,col||'#FF453A');c.fillStyle=col||'#FF453A';c.fillRect(x-4,y+h-(h-8)*Math.max(0,Math.min(1,f)),8,(h-8)*Math.max(0,Math.min(1,f))+12)}

@@ -20,12 +20,12 @@ def head_scenes(m):
     out = f'''
 <!-- ============ 표지 ============ -->
 <section class="scene s-black" id="sc-cover" data-title="표지 · {n}차시 {m['short']}">
-  <div class="abs" style="left:120px;top:150px;width:900px">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
     <div class="mid mute">과학 1학년 · III. 열 · {n}차시</div>
     <div style="font-size:{c.get('size',130)}px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">{c['title']}</div>
   </div>
-  <svg class="abs" style="left:1060px;top:150px" width="740" height="520" viewBox="0 0 740 520" id="coverSvg"></svg>
-  <div class="abs card" style="left:120px;top:720px;width:1680px;padding:40px 48px">
+  <div class="abs card" style="left:120px;top:770px;width:1680px;padding:34px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
     <div class="mid mute">생각 열기</div>
     <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">{c['hook']}</div>
   </div>
@@ -162,15 +162,16 @@ def tail_scenes(m):
 </section>
 '''
     out += ox_scene(m, 'post')
-    cards = ''.join(f'<div class="card"><div class="mute mid">{a}</div><div class="big" style="margin-top:10px">{b}</div></div>' for a, b in e['cards'])
+    cards = ''.join(f'<div class="card st" data-s="{i + 1}" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">{a}</div><div class="big" style="margin-top:6px;font-size:38px">{b}</div></div>' for i, (a, b) in enumerate(e['cards']))
+    k = len(e['cards']) + 1
     out += f'''
 <!-- ============ 정리 ============ -->
-<section class="scene s-black" id="sc-end" data-title="정리 · 다음 시간 궁금증" data-push="exit">
-  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
-  <div class="abs" style="left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:28px">{cards}</div>
-  <div class="abs card st" data-s="1" style="left:120px;top:690px;width:1680px;padding:34px 44px">
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">누를 때마다 하나씩</span></h1></div>
+  <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:28px">{cards}</div>
+  <div class="abs card st" data-s="{k}" style="left:120px;top:850px;width:1680px;padding:26px 44px">
     <div class="mute mid">{e.get('nextlabel', '다음 시간 궁금증')}</div>
-    <div class="big" style="margin-top:8px;color:#FFD60A">{e['next']}</div>
+    <div class="big" style="margin-top:6px;color:#FFD60A">{e['next']}</div>
   </div>
   {COPY}
   <div class="script">{e['script']}</div>

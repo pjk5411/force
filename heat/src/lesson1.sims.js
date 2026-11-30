@@ -16,14 +16,7 @@ function glass(cx,by,h,wt,id){
   s+='<path d="M'+(cx-wt/2+22)+' '+(yt+30)+' L'+(cx-wb/2+18)+' '+(by-30)+'" stroke="#fff" stroke-opacity=".35" stroke-width="8" stroke-linecap="round"/>';
   return s}
 
-try{
-/* 표지 · 두 컵 */
-(function(){var sv=$('#coverSvg');if(!sv)return;
-  var s='<rect x="0" y="470" width="740" height="50" rx="10" fill="#6b4a2b"/><rect x="0" y="470" width="740" height="10" fill="#8a6440"/>';
-  s+=glass(200,470,330,230,'c1')+glass(540,470,330,230,'c2');
-  s+='<text x="200" y="110" text-anchor="middle" font-size="90" font-weight="700" fill="#64D2FF">?</text><text x="540" y="110" text-anchor="middle" font-size="90" font-weight="700" fill="#FF6A3D">?</text>';
-  sv.innerHTML=s})();
-}catch(e){console.warn(e)}
+
 
 try{
 /* 1. 겉보기엔 같은 두 컵 · 온도계 · 돋보기 */
@@ -171,10 +164,46 @@ try{
 /* 확인 문제 · 입자 모형 (가)(나)(다) : 화살표 길이 = 빠르기 */
 (function(){var sv=$('#qmSvg');if(!sv)return;
   var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
-  var LEN={'가':42,'나':80,'다':18},s='';
+  var LEN={'가':40,'나':72,'다':18},s='';
   ['가','나','다'].forEach(function(k,i){var x0=i*580;s+='<rect x="'+x0+'" y="20" width="520" height="300" rx="18" fill="rgba(255,255,255,.06)" stroke="#8e8e93" stroke-width="2"/>';
-    s+=TX(x0+260,350,'('+k+')','#f5f5f7',32);
-    for(var a=0;a<3;a++)for(var b=0;b<5;b++){var x=x0+60+b*100+(rnd()-.5)*30,y=80+a*90+(rnd()-.5)*24,th=rnd()*6.283,L=LEN[k]*(.8+rnd()*.4);
+    s+=TX(x0+260,352,'('+k+')','#f5f5f7',32);
+    for(var a=0;a<3;a++)for(var b=0;b<5;b++){var x=x0+60+b*100+(rnd()-.5)*24,y=80+a*90+(rnd()-.5)*20,th=rnd()*6.283,L=LEN[k]*(.85+rnd()*.3);
+      /* 화살표 끝이 상자 밖으로 나가면 방향을 바꿈 */
+      for(var tries=0;tries<12;tries++){var ex=x+Math.cos(th)*(19+L),ey=y+Math.sin(th)*(19+L);if(ex>x0+12&&ex<x0+508&&ey>32&&ey<308)break;th+=0.55}
       s+='<circle cx="'+x+'" cy="'+y+'" r="17" fill="#7cc4ff"/>'+AR(x+Math.cos(th)*19,y+Math.sin(th)*19,x+Math.cos(th)*(19+L),y+Math.sin(th)*(19+L),'#FFD60A',4)}});
   sv.innerHTML=s})();
 }catch(e){console.warn(e)}
+
+/* ---------- 표지 모션 (힌트 없음: 두 컵은 똑같이 보이고, 온도계는 높고 낮음을 정하지 않음) ---------- */
+COVER=function(c,W,H,t){
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05070d');g.addColorStop(1,'#0b1422');c.fillStyle=g;c.fillRect(0,0,W,H);
+  /* 빛줄기 */
+  for(var k=0;k<5;k++){var a=-.5+k*.25+.12*Math.sin(t*.4+k);c.save();c.translate(1450,-80);c.rotate(a);var lg=c.createLinearGradient(0,0,0,900);lg.addColorStop(0,'rgba(120,190,255,.16)');lg.addColorStop(1,'rgba(120,190,255,0)');c.fillStyle=lg;c.beginPath();c.moveTo(-30,0);c.lineTo(30,0);c.lineTo(140,900);c.lineTo(-140,900);c.fill();c.restore()}
+  sparkles(c,W,H,t,70,'#9fd6ff',3);
+  /* 탁자 */
+  c.fillStyle='#3b2a1a';c.fillRect(980,700,900,40);c.fillStyle='#5a4028';c.fillRect(980,700,900,8);
+  [1230,1630].forEach(function(cx,i){var top=330,bot=700,wt=250,wb=200;
+    c.save();c.beginPath();c.moveTo(cx-wt/2+10,top+70);c.lineTo(cx+wt/2-10,top+70);c.lineTo(cx+wb/2-8,bot-8);c.lineTo(cx-wb/2+8,bot-8);c.closePath();c.clip();
+    var wg=c.createLinearGradient(cx-wt/2,0,cx+wt/2,0);wg.addColorStop(0,'rgba(90,160,230,.55)');wg.addColorStop(.5,'rgba(170,215,255,.35)');wg.addColorStop(1,'rgba(90,160,230,.55)');c.fillStyle=wg;c.fillRect(cx-wt,top+60,wt*2,400);
+    /* 물속 빛 무늬 (두 컵 똑같이) */
+    for(var j=0;j<9;j++){c.strokeStyle='rgba(255,255,255,'+(.08+.06*Math.sin(t*1.5+j))+')';c.lineWidth=3;c.beginPath();for(var q=0;q<=20;q++){var xx=cx-wt/2+q*wt/20,yy=top+110+j*30+8*Math.sin(q*.7+t*1.8+j);q?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke()}
+    c.restore();
+    c.strokeStyle='rgba(220,230,240,.9)';c.lineWidth=5;c.beginPath();c.moveTo(cx-wt/2,top);c.lineTo(cx-wb/2,bot);c.lineTo(cx+wb/2,bot);c.lineTo(cx+wt/2,top);c.stroke();
+    c.beginPath();c.ellipse(cx,top,wt/2,14,0,0,6.2832);c.stroke();
+    c.strokeStyle='rgba(255,255,255,.25)';c.beginPath();c.ellipse(cx,top+70+3*Math.sin(t*2),wt/2-12,10,0,0,6.2832);c.stroke();
+    /* 물음표 */
+    var bob=12*Math.sin(t*2+i*1.7);c.save();c.globalAlpha=.9;label(c,'?',cx,top-40+bob,'#FFD60A',110);c.restore()});
+  /* 가운데 온도계: 눈금이 오르내리며 "어느 쪽?" */
+  var f=.5+.35*Math.sin(t*1.3);thermoC(c,1430,300,330,f,'#FFD60A');
+  for(var m=0;m<6;m++){c.fillStyle='rgba(255,255,255,.5)';c.fillRect(1446,310+m*55,14,3)}
+};
+/* ---------- 정리 카드 모션 ---------- */
+END=[
+ function(c,w,h,t){var T=.5+.5*Math.sin(t*1.1),sp=40+200*T;miniBox(c,20,20,360,260,18,sp,t,T>.5?'#ff9e80':'#7cc4ff',11,2);thermoC(c,430,30,220,T,'#FF453A');label(c,Math.round(T*100)+' ℃',430,290,'#f5f5f7',22)},
+ function(c,w,h,t){miniBox(c,16,40,210,220,14,50,t,'#7cc4ff',10,5,'#1A66D9');miniBox(c,246,30,210,240,14,220,t,'#ff9e80',10,7,'#C4391B');label(c,'낮은 온도',121,28,'#64D2FF',22);label(c,'높은 온도',351,22,'#FF8A65',22)},
+ function(c,w,h,t){var ph=Math.floor(t/3)%3,u=(t%3)/3,T=.2+.6*u;
+   rr(c,140,170,200,90,14,'rgb('+Math.round(160+90*T)+',120,90)');miniBox(c,150,180,180,70,10,30+200*T,t,'#ffd0b0',7,3);thermoC(c,420,40,200,T,'#FF453A');
+   if(ph===0)flame(c,240,300,.35,t);
+   if(ph===1){var hy=40+60*Math.abs(Math.sin(t*5));c.fillStyle='#8a6440';c.fillRect(232,hy-80,16,80);rr(c,190,hy,100,40,8,'#8e8e93')}
+   if(ph===2){var sx=240+70*Math.sin(t*8);rr(c,sx-60,130,120,36,8,'#d9b77e')}
+   label(c,['가열하기','두드리기','문지르기'][ph],80,40,'#FFD60A',26,'left')}];

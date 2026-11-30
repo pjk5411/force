@@ -1,12 +1,12 @@
 
 <!-- ============ 표지 ============ -->
 <section class="scene s-black" id="sc-cover" data-title="표지 · 1차시 온도와 입자 운동">
-  <div class="abs" style="left:120px;top:150px;width:900px">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
     <div class="mid mute">과학 1학년 · III. 열 · 1차시</div>
     <div style="font-size:130px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">온도와<br>입자 운동</div>
   </div>
-  <svg class="abs" style="left:1060px;top:150px" width="740" height="520" viewBox="0 0 740 520" id="coverSvg"></svg>
-  <div class="abs card" style="left:120px;top:720px;width:1680px;padding:40px 48px">
+  <div class="abs card" style="left:120px;top:770px;width:1680px;padding:34px 48px;background:rgba(18,18,20,.82)">
     <div class="mid mute">생각 열기</div>
     <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">겉보기엔 똑같은 두 컵의 물. 한 컵은 따뜻하고 한 컵은 차갑다면, 무엇이 다를까?</div>
   </div>
@@ -261,18 +261,14 @@
 
 
 <!-- ============ 정리 ============ -->
-<section class="scene s-black" id="sc-end" data-title="정리 · 다음 시간 궁금증" data-push="exit">
-  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
-  <div class="abs" style="left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
-    <div class="card"><div class="mute mid">온도</div><div class="big" style="margin-top:10px">입자 운동이<br>활발한 정도</div></div>
-    <div class="card"><div class="mute mid">온도가 높을수록</div><div class="big" style="margin-top:10px">입자 운동이 활발<br>입자 사이가 조금 멂</div></div>
-    <div class="card"><div class="mute mid">온도를 높이려면</div><div class="big" style="margin-top:10px">가열하기<br>두드리기 · 문지르기</div></div>
-  </div>
-  <div class="abs card st" data-s="1" style="left:120px;top:690px;width:1680px;padding:34px 44px">
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">누를 때마다 하나씩</span></h1></div>
+  <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card st" data-s="1" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">온도</div><div class="big" style="margin-top:6px;font-size:38px">입자 운동이<br>활발한 정도</div></div><div class="card st" data-s="2" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">온도가 높을수록</div><div class="big" style="margin-top:6px;font-size:38px">입자 운동이 활발,<br>입자 사이가 조금 멂</div></div><div class="card st" data-s="3" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">온도를 높이려면</div><div class="big" style="margin-top:6px;font-size:38px">가열하기 ·<br>두드리기 · 문지르기</div></div></div>
+  <div class="abs card st" data-s="4" style="left:120px;top:850px;width:1680px;padding:26px 44px">
     <div class="mute mid">다음 시간 궁금증</div>
-    <div class="big" style="margin-top:8px;color:#FFD60A">갓 삶은 뜨거운 달걀을 찬물에 넣으면, 달걀과 물의 온도는 각각 어떻게 될까?</div>
+    <div class="big" style="margin-top:6px;color:#FFD60A">갓 삶은 뜨거운 달걀을 찬물에 넣으면, 달걀과 물의 온도는 각각 어떻게 될까?</div>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
-  <div class="script">오늘 배운 것을 정리해요. 온도는 입자 운동이 활발한 정도예요. 온도가 높을수록 입자 운동이 활발하고 입자 사이가 조금 멀어요. 가열뿐 아니라 두드리거나 문질러도 온도가 올라가요. 태블릿에 나가기 질문을 보냈어요. (1단계) 다음 시간에는 온도가 다른 두 물체가 만나면 어떻게 되는지 알아봐요.</div>
+  <div class="script">오늘 배운 것을 하나씩 정리해요. (1단계) 온도는 입자 운동이 활발한 정도예요. 온도계가 오르내리는 동안 입자 빠르기를 보세요. (2단계) 온도가 높을수록 입자 운동이 활발하고, 입자 사이가 조금 멀어요. (3단계) 가열뿐 아니라 두드리거나 문질러도 온도가 올라가요. 태블릿에 나가기 질문을 보냈어요. (4단계) 다음 시간에는 온도가 다른 두 물체가 만나면 어떻게 되는지 알아봐요.</div>
 </section>
 
