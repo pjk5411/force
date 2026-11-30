@@ -376,7 +376,7 @@ body.stu .stu-only{display:block}
 
 <!-- ============ 게임 · 최종 온도 맞히기 ============ -->
 <section class="scene s-black" id="sc-game" data-title="2 · 게임 최종 온도 맞히기" data-sec="2" data-tries="1,2,3" data-game="mix">
-  <div class="head"><div class="tag">2 열평형 · 게임</div><h1><span class="mtag">GAME</span>최종 온도 맞히기 <span class="mute" style="font-size:.6em">두 물을 섞으면 몇 ℃가 될까?</span></h1></div>
+  <div class="head"><div class="tag">2 열평형 · 게임</div><h1><span class="mtag">GAME</span>최종 온도 맞히기</h1></div>
   <div class="abs nonav gm" data-game="mix" style="left:120px;top:228px;width:1680px;height:760px"></div>
   <div class="abs lvb" data-k="board" style="left:120px;top:870px;width:1100px;z-index:3"></div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
@@ -908,6 +908,28 @@ function pot(c,x0,x1,y0,y1,waterCol,o){o=o||{};var cx=(x0+x1)/2,rx=(x1-x0)/2,ry=
   c.strokeStyle='#e4e7ea';c.lineWidth=3;c.beginPath();c.ellipse(cx,y0,rx,ry,0,0,6.2832);c.stroke()}
 function gasFlames(c,cx,y,n,pw,t){for(var i=0;i<n;i++){var a=(i/n-.5)*1,x=cx+a*260,h=(24+14*pw)*(1+.15*Math.sin(t*25+i*2));var g=c.createLinearGradient(0,y,0,y-h);g.addColorStop(0,'rgba(60,120,255,.95)');g.addColorStop(.6,'rgba(120,190,255,.8)');g.addColorStop(1,'rgba(160,210,255,0)');c.fillStyle=g;c.beginPath();c.moveTo(x-9,y);c.quadraticCurveTo(x,y-h*1.4,x+9,y);c.fill()}}
 
+
+/* ---------- 실감 나는 대류 상자: Fluid 계산 + 물 입자 무리(점) ----------
+   b=new FBox(nx,ny,{T0,buoy,kappa,damp},점 수); b.tick(t,빠르기); b.draw(c,x,y,w,h,낮은온도,높은온도,모서리) */
+function FBox(nx,ny,o,n){this.F=new Fluid(nx,ny,o);this.F.seed(n||120);this.lt=null}
+FBox.prototype.tick=function(t,sp){var dt=this.lt==null?0:t-this.lt;this.lt=t;if(dt<=0||dt>.2)return;var n=Math.ceil(dt*(sp||10)/.5);for(var k=0;k<n;k++)this.F.step(dt*(sp||10)/n)};
+FBox.prototype.draw=function(c,x,y,w,h,lo,hi,r,noBg){var F=this.F,cw=w/F.nx,ch=h/F.ny;c.save();c.beginPath();c.roundRect(x,y,w,h,r||0);c.clip();
+  if(!noBg){c.fillStyle='#163a63';c.fillRect(x,y,w,h);c.globalAlpha=.55;for(var j=0;j<F.ny;j++)for(var i=0;i<F.nx;i++){c.fillStyle=tColor(F.T[j*F.nx+i],lo,hi);c.fillRect(x+i*cw,y+j*ch,cw+.6,ch+.6)}c.globalAlpha=1}
+  var rad=Math.max(2.5,Math.min(6,w/90));F.tr.forEach(function(q){dot(c,x+q[0]*cw,y+q[1]*ch,rad,tCol2(F.samp(F.T,q[0],q[1]),lo,hi))});c.restore()};
+/* 단면을 보여 주는 냄비: 금속 벽 + 속의 물(FBox) + 가스불 + 금속 손잡이(전도 입자) + 옆의 손(복사)
+   st: 상태 객체(처음엔 {}) · o.handle, o.hand, o.fire(0~3) */
+function potCut(c,x,y,w,h,t,st,o){o=o||{};var fire=o.fire==null?2:o.fire;
+  if(!st.b){st.b=new FBox(30,20,{T0:25,buoy:.06,kappa:.05,damp:.02},Math.round(70*w/300));st.rod=[];for(var i=0;i<10;i++)st.rod.push(25)}
+  var wall=Math.max(4,w*.03),wy=y+h*.12;
+  st.b.F.heat=fire?[[8,21,18,19,30+25*fire,.35*fire],[0,29,0,0,24,.05]]:[[0,29,0,0,24,.05]];st.b.tick(t,10);
+  /* 불 */if(fire)gasFlames(c,x+w/2,y+h+h*.2,7,fire,t);c.fillStyle='#2c2c2e';c.fillRect(x-w*.1,y+h+h*.2,w*1.2,h*.06);
+  /* 벽(단면) */c.fillStyle='#9aa1a8';c.beginPath();c.roundRect(x-wall,y,w+2*wall,h+wall,[0,0,wall*2,wall*2]);c.fill();
+  st.b.draw(c,x,wy,w,h-(wy-y),20,70,0);c.fillStyle='#d7dbe0';c.fillRect(x-wall,y,wall,h);c.fillRect(x+w,y,wall,h);c.fillRect(x-wall,y+h,w+2*wall,wall);
+  if(o.handle){var hx=x+w+wall,L=w*.75,hy=y+h*.15,lt=st.lt2==null?t:st.lt2,dt=Math.max(0,Math.min(.05,t-lt));st.lt2=t;
+    for(var s=0;s<4;s++){var N=st.rod.slice();for(var k=0;k<10;k++){var Lt=k?st.rod[k-1]:20+30*fire+20,Rt=k<9?st.rod[k+1]:st.rod[k];N[k]+=dt/4*(1.2*(Lt-2*st.rod[k]+Rt)-.02*(st.rod[k]-25))}st.rod=N}
+    rr(c,hx,hy,L,h*.11,h*.05,'#8a8f96');for(var k2=0;k2<10;k2++){var a=1+3*(st.rod[k2]-25)/60;dot(c,hx+(k2+.5)*L/10+a*Math.sin(t*14+k2),hy+h*.055+a*Math.cos(t*12+k2),Math.max(2.5,h*.03),tCol2(st.rod[k2],25,90))}}
+  if(o.hand){var T=st.b.F.mean(0,19),n=Math.max(1,Math.round((T-25)/12));for(var q=0;q<n;q++)emWave(c,x-wall-4,y+h*(.3+.18*q),x-w*.45,y+h*(.35+.18*q),t,'#FFD60A',Math.max(3,h*.03),Math.max(12,h*.1),.9);
+    hand(c,x-w*.62,y+h*.55,Math.max(.25,h/400))}}
 
 /* ============================================================
    열 2차시 · 열평형

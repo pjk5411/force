@@ -391,7 +391,7 @@ body.stu .stu-only{display:block}
 
 <!-- ============ 게임 · 열 이동 분류왕 ============ -->
 <section class="scene s-black" id="sc-game" data-title="4 · 게임 열 이동 분류왕" data-sec="4" data-tries="1,2,3" data-game="sort">
-  <div class="head"><div class="tag">4 대류와 복사 · 게임</div><h1><span class="mtag">GAME</span>열 이동 분류왕 <span class="mute" style="font-size:.6em">전도? 대류? 복사? 빨리 골라라!</span></h1></div>
+  <div class="head"><div class="tag">4 대류와 복사 · 게임</div><h1><span class="mtag">GAME</span>열 이동 분류왕</h1></div>
   <div class="abs nonav gm" data-game="sort" style="left:120px;top:228px;width:1680px;height:760px"></div>
   <div class="abs lvb" data-k="board" style="left:120px;top:870px;width:1100px;z-index:3"></div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
@@ -924,6 +924,28 @@ function pot(c,x0,x1,y0,y1,waterCol,o){o=o||{};var cx=(x0+x1)/2,rx=(x1-x0)/2,ry=
 function gasFlames(c,cx,y,n,pw,t){for(var i=0;i<n;i++){var a=(i/n-.5)*1,x=cx+a*260,h=(24+14*pw)*(1+.15*Math.sin(t*25+i*2));var g=c.createLinearGradient(0,y,0,y-h);g.addColorStop(0,'rgba(60,120,255,.95)');g.addColorStop(.6,'rgba(120,190,255,.8)');g.addColorStop(1,'rgba(160,210,255,0)');c.fillStyle=g;c.beginPath();c.moveTo(x-9,y);c.quadraticCurveTo(x,y-h*1.4,x+9,y);c.fill()}}
 
 
+/* ---------- 실감 나는 대류 상자: Fluid 계산 + 물 입자 무리(점) ----------
+   b=new FBox(nx,ny,{T0,buoy,kappa,damp},점 수); b.tick(t,빠르기); b.draw(c,x,y,w,h,낮은온도,높은온도,모서리) */
+function FBox(nx,ny,o,n){this.F=new Fluid(nx,ny,o);this.F.seed(n||120);this.lt=null}
+FBox.prototype.tick=function(t,sp){var dt=this.lt==null?0:t-this.lt;this.lt=t;if(dt<=0||dt>.2)return;var n=Math.ceil(dt*(sp||10)/.5);for(var k=0;k<n;k++)this.F.step(dt*(sp||10)/n)};
+FBox.prototype.draw=function(c,x,y,w,h,lo,hi,r,noBg){var F=this.F,cw=w/F.nx,ch=h/F.ny;c.save();c.beginPath();c.roundRect(x,y,w,h,r||0);c.clip();
+  if(!noBg){c.fillStyle='#163a63';c.fillRect(x,y,w,h);c.globalAlpha=.55;for(var j=0;j<F.ny;j++)for(var i=0;i<F.nx;i++){c.fillStyle=tColor(F.T[j*F.nx+i],lo,hi);c.fillRect(x+i*cw,y+j*ch,cw+.6,ch+.6)}c.globalAlpha=1}
+  var rad=Math.max(2.5,Math.min(6,w/90));F.tr.forEach(function(q){dot(c,x+q[0]*cw,y+q[1]*ch,rad,tCol2(F.samp(F.T,q[0],q[1]),lo,hi))});c.restore()};
+/* 단면을 보여 주는 냄비: 금속 벽 + 속의 물(FBox) + 가스불 + 금속 손잡이(전도 입자) + 옆의 손(복사)
+   st: 상태 객체(처음엔 {}) · o.handle, o.hand, o.fire(0~3) */
+function potCut(c,x,y,w,h,t,st,o){o=o||{};var fire=o.fire==null?2:o.fire;
+  if(!st.b){st.b=new FBox(30,20,{T0:25,buoy:.06,kappa:.05,damp:.02},Math.round(70*w/300));st.rod=[];for(var i=0;i<10;i++)st.rod.push(25)}
+  var wall=Math.max(4,w*.03),wy=y+h*.12;
+  st.b.F.heat=fire?[[8,21,18,19,30+25*fire,.35*fire],[0,29,0,0,24,.05]]:[[0,29,0,0,24,.05]];st.b.tick(t,10);
+  /* 불 */if(fire)gasFlames(c,x+w/2,y+h+h*.2,7,fire,t);c.fillStyle='#2c2c2e';c.fillRect(x-w*.1,y+h+h*.2,w*1.2,h*.06);
+  /* 벽(단면) */c.fillStyle='#9aa1a8';c.beginPath();c.roundRect(x-wall,y,w+2*wall,h+wall,[0,0,wall*2,wall*2]);c.fill();
+  st.b.draw(c,x,wy,w,h-(wy-y),20,70,0);c.fillStyle='#d7dbe0';c.fillRect(x-wall,y,wall,h);c.fillRect(x+w,y,wall,h);c.fillRect(x-wall,y+h,w+2*wall,wall);
+  if(o.handle){var hx=x+w+wall,L=w*.75,hy=y+h*.15,lt=st.lt2==null?t:st.lt2,dt=Math.max(0,Math.min(.05,t-lt));st.lt2=t;
+    for(var s=0;s<4;s++){var N=st.rod.slice();for(var k=0;k<10;k++){var Lt=k?st.rod[k-1]:20+30*fire+20,Rt=k<9?st.rod[k+1]:st.rod[k];N[k]+=dt/4*(1.2*(Lt-2*st.rod[k]+Rt)-.02*(st.rod[k]-25))}st.rod=N}
+    rr(c,hx,hy,L,h*.11,h*.05,'#8a8f96');for(var k2=0;k2<10;k2++){var a=1+3*(st.rod[k2]-25)/60;dot(c,hx+(k2+.5)*L/10+a*Math.sin(t*14+k2),hy+h*.055+a*Math.cos(t*12+k2),Math.max(2.5,h*.03),tCol2(st.rod[k2],25,90))}}
+  if(o.hand){var T=st.b.F.mean(0,19),n=Math.max(1,Math.round((T-25)/12));for(var q=0;q<n;q++)emWave(c,x-wall-4,y+h*(.3+.18*q),x-w*.45,y+h*(.35+.18*q),t,'#FFD60A',Math.max(3,h*.03),Math.max(12,h*.1),.9);
+    hand(c,x-w*.62,y+h*.55,Math.max(.25,h/400))}}
+
 /* ============================================================
    열 4차시 · 대류와 복사
    - 대류: heat-common.js 의 Fluid(부력 + 비압축) 로 계산
@@ -935,10 +957,10 @@ try{
 /* 4. 냄비 속 대류 */
 (function(){var cv=$('#cvCv');if(!cv)return;
   var W=1100,H=780,c=hiDPI(cv,W,H),nx=72,ny=45,X0=100,Y0=150,CW=900/nx,CH=560/ny,F,mode='',run=false,rf=0,fl=0;
-  function reset(m){F=new Fluid(nx,ny,{T0:20,buoy:.05,kappa:.06,damp:.05});F.seed(260);mode=m||'';
+  function reset(m){F=new Fluid(nx,ny,{T0:20,buoy:.05,kappa:.06,damp:.015});F.seed(260);mode=m||'';
     var a=Math.round(nx*.38),b=Math.round(nx*.62);
-    if(mode==='bot')F.heat=[[a,b,ny-2,ny-1,90,1.5],[1,nx-2,0,0,20,.03]];
-    if(mode==='top')F.heat=[[Math.round(nx*.2),Math.round(nx*.8),0,2,90,5]];F.b=0;/* 위가 따뜻하면 안정한 층: 흐름 없이 전도만 */
+    if(mode==='bot')F.heat=[[a,b,ny-2,ny-1,70,.35],[1,nx-2,0,0,20,.03]];
+    if(mode==='top'){F.heat=[[Math.round(nx*.2),Math.round(nx*.8),0,2,90,5]];F.b=0;}/* 위가 따뜻하면 안정한 층: 흐름 없이 전도만 */
     $$('#sc-conv [id^=cv]').forEach(function(){});
     $('#cvBot').className='btn'+(mode==='bot'?'':' ghost');$('#cvTop').className='btn'+(mode==='top'?'':' ghost');draw()}
   function draw(){c.clearRect(0,0,W,H);
@@ -950,7 +972,7 @@ try{
     c.fillStyle='#48484a';c.fillRect(X0+250,Y0+622,400,22);
     if(mode==='top'){c.fillStyle='#FF6A3D';c.fillRect(X0+nx*.2*CW,Y0+4,(nx*.6)*CW,10);c.fillStyle='#a1a1a6';c.font='600 22px Pretendard Variable, system-ui';c.textAlign='center';c.fillText('물 위쪽에 넣은 전열기',X0+450,Y0-14)}
     $('#cvTt').textContent=F.mean(0,Math.floor(ny/4)).toFixed(0);$('#cvTb').textContent=F.mean(Math.floor(ny*3/4),ny-1).toFixed(0)}
-  function loop(){if(!run)return;if(mode)F.step(.22);draw();rf=requestAnimationFrame(loop)}
+  function loop(){if(!run)return;if(mode){F.step(mode==='top'?.3:.45);if(mode==='bot')F.tr.forEach(function(q){q[0]=Math.max(.5,Math.min(nx-1.5,q[0]+(Math.random()-.5)*.25));q[1]=Math.max(1.2,Math.min(ny-3,q[1]+(Math.random()-.5)*.25))})}draw();rf=requestAnimationFrame(loop)}
   $('#cvBot').addEventListener('click',function(){reset('bot')});$('#cvTop').addEventListener('click',function(){reset('top')});$('#cvRe').addEventListener('click',function(){reset('')});
   reset('');
   reg('sc-conv',{enter:function(){if(!run){run=true;rf=requestAnimationFrame(loop)}},leave:function(){run=false;cancelAnimationFrame(rf)}});
@@ -1061,8 +1083,8 @@ COVER=function(c,W,H,t){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'
   rr(c,1060,450,60,18,9,'#2c2c2e');rr(c,1440,450,60,18,9,'#2c2c2e');steam(c,1280,410,t,4,'rgba(255,255,255,.35)');
   /* 전기난로 */rr(c,1610,330,200,400,22,'#3a3a3c');var gl=.6+.4*Math.sin(t*3);for(var j=0;j<5;j++){rr(c,1640,370+j*66,140,18,9,'rgba(255,'+Math.round(90+60*gl)+',40,'+(.7+.3*gl)+')')}
   var hg=c.createRadialGradient(1710,520,20,1710,520,320);hg.addColorStop(0,'rgba(255,110,40,'+(.25*gl)+')');hg.addColorStop(1,'rgba(255,110,40,0)');c.fillStyle=hg;c.fillRect(1380,200,540,640)};
-END=[
- function(c,w,h,t){rr(c,90,40,300,220,16,'rgba(47,111,174,.5)');for(var i=0;i<24;i++){var ph=(t*.15+i/24)%1,a=ph*6.2832,x=240+120*Math.sin(a)*(i%2?1:.6),y=150-80*Math.cos(a)*(i%2?1:.6);dot(c,x,y,7,tCol2(Math.cos(a)>0?.3:.9,0,1))}flame(c,240,300,.3,t)},
+var E4={};END=[
+ function(c,w,h,t){potCut(c,130,40,220,190,t,E4,{fire:2})},
  function(c,w,h,t){rr(c,20,80,80,160,10,'#3a3a3c');for(var i=0;i<3;i++)rr(c,32,100+i*44,56,12,6,'#FF6A3D');for(var k=-1;k<=1;k++)emWave(c,110,160+k*40,400,160+k*40,t,'#FFD60A',8,30,.9);dot(c,430,130,20,'#e0a66b');rr(c,410,152,40,90,14,'#5e5ce6')},
  function(c,w,h,t){var ph=Math.floor(t/3)%3;label(c,['전도','대류','복사'][ph],w/2,40,['#FF9F0A','#30D158','#FFD60A'][ph],30);
    for(var i=0;i<5;i++){var x=60+i*90,y=200,e=ph===0?Math.max(.1,1-i*.2):ph===1?.3:(i===4?.9:.1);if(ph===1&&i===0){x=60+((t%3)/3)*360}dot(c,x,y-50,16,'#e0a66b');rr(c,x-18,y-32,36,60,12,'#5e5ce6');var a=3+14*e;dot(c,x+26+a*Math.sin(t*14+i),y,9,'#FF9F0A')}

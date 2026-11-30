@@ -9,10 +9,10 @@ try{
 /* 4. 냄비 속 대류 */
 (function(){var cv=$('#cvCv');if(!cv)return;
   var W=1100,H=780,c=hiDPI(cv,W,H),nx=72,ny=45,X0=100,Y0=150,CW=900/nx,CH=560/ny,F,mode='',run=false,rf=0,fl=0;
-  function reset(m){F=new Fluid(nx,ny,{T0:20,buoy:.05,kappa:.06,damp:.05});F.seed(260);mode=m||'';
+  function reset(m){F=new Fluid(nx,ny,{T0:20,buoy:.05,kappa:.06,damp:.015});F.seed(260);mode=m||'';
     var a=Math.round(nx*.38),b=Math.round(nx*.62);
-    if(mode==='bot')F.heat=[[a,b,ny-2,ny-1,90,1.5],[1,nx-2,0,0,20,.03]];
-    if(mode==='top')F.heat=[[Math.round(nx*.2),Math.round(nx*.8),0,2,90,5]];F.b=0;/* 위가 따뜻하면 안정한 층: 흐름 없이 전도만 */
+    if(mode==='bot')F.heat=[[a,b,ny-2,ny-1,70,.35],[1,nx-2,0,0,20,.03]];
+    if(mode==='top'){F.heat=[[Math.round(nx*.2),Math.round(nx*.8),0,2,90,5]];F.b=0;}/* 위가 따뜻하면 안정한 층: 흐름 없이 전도만 */
     $$('#sc-conv [id^=cv]').forEach(function(){});
     $('#cvBot').className='btn'+(mode==='bot'?'':' ghost');$('#cvTop').className='btn'+(mode==='top'?'':' ghost');draw()}
   function draw(){c.clearRect(0,0,W,H);
@@ -24,7 +24,7 @@ try{
     c.fillStyle='#48484a';c.fillRect(X0+250,Y0+622,400,22);
     if(mode==='top'){c.fillStyle='#FF6A3D';c.fillRect(X0+nx*.2*CW,Y0+4,(nx*.6)*CW,10);c.fillStyle='#a1a1a6';c.font='600 22px Pretendard Variable, system-ui';c.textAlign='center';c.fillText('물 위쪽에 넣은 전열기',X0+450,Y0-14)}
     $('#cvTt').textContent=F.mean(0,Math.floor(ny/4)).toFixed(0);$('#cvTb').textContent=F.mean(Math.floor(ny*3/4),ny-1).toFixed(0)}
-  function loop(){if(!run)return;if(mode)F.step(.22);draw();rf=requestAnimationFrame(loop)}
+  function loop(){if(!run)return;if(mode){F.step(mode==='top'?.3:.45);if(mode==='bot')F.tr.forEach(function(q){q[0]=Math.max(.5,Math.min(nx-1.5,q[0]+(Math.random()-.5)*.25));q[1]=Math.max(1.2,Math.min(ny-3,q[1]+(Math.random()-.5)*.25))})}draw();rf=requestAnimationFrame(loop)}
   $('#cvBot').addEventListener('click',function(){reset('bot')});$('#cvTop').addEventListener('click',function(){reset('top')});$('#cvRe').addEventListener('click',function(){reset('')});
   reset('');
   reg('sc-conv',{enter:function(){if(!run){run=true;rf=requestAnimationFrame(loop)}},leave:function(){run=false;cancelAnimationFrame(rf)}});
@@ -135,8 +135,8 @@ COVER=function(c,W,H,t){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'
   rr(c,1060,450,60,18,9,'#2c2c2e');rr(c,1440,450,60,18,9,'#2c2c2e');steam(c,1280,410,t,4,'rgba(255,255,255,.35)');
   /* 전기난로 */rr(c,1610,330,200,400,22,'#3a3a3c');var gl=.6+.4*Math.sin(t*3);for(var j=0;j<5;j++){rr(c,1640,370+j*66,140,18,9,'rgba(255,'+Math.round(90+60*gl)+',40,'+(.7+.3*gl)+')')}
   var hg=c.createRadialGradient(1710,520,20,1710,520,320);hg.addColorStop(0,'rgba(255,110,40,'+(.25*gl)+')');hg.addColorStop(1,'rgba(255,110,40,0)');c.fillStyle=hg;c.fillRect(1380,200,540,640)};
-END=[
- function(c,w,h,t){rr(c,90,40,300,220,16,'rgba(47,111,174,.5)');for(var i=0;i<24;i++){var ph=(t*.15+i/24)%1,a=ph*6.2832,x=240+120*Math.sin(a)*(i%2?1:.6),y=150-80*Math.cos(a)*(i%2?1:.6);dot(c,x,y,7,tCol2(Math.cos(a)>0?.3:.9,0,1))}flame(c,240,300,.3,t)},
+var E4={};END=[
+ function(c,w,h,t){potCut(c,130,40,220,190,t,E4,{fire:2})},
  function(c,w,h,t){rr(c,20,80,80,160,10,'#3a3a3c');for(var i=0;i<3;i++)rr(c,32,100+i*44,56,12,6,'#FF6A3D');for(var k=-1;k<=1;k++)emWave(c,110,160+k*40,400,160+k*40,t,'#FFD60A',8,30,.9);dot(c,430,130,20,'#e0a66b');rr(c,410,152,40,90,14,'#5e5ce6')},
  function(c,w,h,t){var ph=Math.floor(t/3)%3;label(c,['전도','대류','복사'][ph],w/2,40,['#FF9F0A','#30D158','#FFD60A'][ph],30);
    for(var i=0;i<5;i++){var x=60+i*90,y=200,e=ph===0?Math.max(.1,1-i*.2):ph===1?.3:(i===4?.9:.1);if(ph===1&&i===0){x=60+((t%3)/3)*360}dot(c,x,y-50,16,'#e0a66b');rr(c,x-18,y-32,36,60,12,'#5e5ce6');var a=3+14*e;dot(c,x+26+a*Math.sin(t*14+i),y,9,'#FF9F0A')}

@@ -154,7 +154,7 @@ def tail_scenes(m):
         out += f'''
 <!-- ============ 게임 · {g['title']} ============ -->
 <section class="scene s-black" id="sc-game" data-title="{n} · 게임 {g['title']}" data-sec="{n}" data-tries="1,2,3" data-game="{g['id']}">
-  <div class="head"><div class="tag">{n} {m['short']} · 게임</div><h1><span class="mtag">GAME</span>{g['title']} <span class="mute" style="font-size:.6em">{g['sub']}</span></h1></div>
+  <div class="head"><div class="tag">{n} {m['short']} · 게임</div><h1><span class="mtag">GAME</span>{g['title']}</h1></div>
   <div class="abs nonav gm" data-game="{g['id']}" style="left:120px;top:228px;width:1680px;height:760px"></div>
   <div class="abs lvb" data-k="board" style="left:120px;top:870px;width:1100px;z-index:3"></div>
   {COPY}

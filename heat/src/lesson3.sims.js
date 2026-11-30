@@ -131,6 +131,12 @@ try{
 }catch(e){console.warn(e)}
 
 try{
+function finger(c,x,tip){var g=c.createLinearGradient(x-40,0,x+40,0);g.addColorStop(0,'#c98a58');g.addColorStop(.45,'#f0bf92');g.addColorStop(1,'#c27f4e');
+  /* 손등(주먹 쥔 다른 손가락들) */c.fillStyle='#d99c6a';c.beginPath();c.roundRect(x-30,tip-330,190,150,60);c.fill();
+  for(var i=0;i<3;i++){c.fillStyle='#cf915f';c.beginPath();c.roundRect(x+38+i*40,tip-200,40,70,20);c.fill();c.strokeStyle='rgba(120,60,30,.35)';c.lineWidth=2;c.stroke()}
+  /* 집게손가락 */c.fillStyle=g;c.beginPath();c.roundRect(x-34,tip-260,68,262,[30,30,34,34]);c.fill();
+  c.strokeStyle='rgba(120,60,30,.4)';c.lineWidth=2.5;[tip-170,tip-95].forEach(function(y){c.beginPath();c.moveTo(x-20,y);c.quadraticCurveTo(x,y+6,x+20,y);c.stroke()});
+  c.fillStyle='rgba(255,230,215,.85)';c.beginPath();c.roundRect(x-20,tip-62,40,46,[10,10,18,18]);c.fill()}
 /* 3. 같은 온도인데 다른 느낌 · 한 개씩 골라 표에 쌓기 */
 (function(){var cv=$('#feelCv');if(!cv)return;
   var W=860,H=700,c=hiDPI(cv,W,H),sel='',TS=33,TO=15,ES=1000,t=0,run=false,rf=0,done={},shown=33;
@@ -141,41 +147,75 @@ try{
   function draw(){c.clearRect(0,0,W,H);if(!sel){label(c,'위에서 물체를 하나 눌러 보세요',W/2,H/2,'#a1a1a6',30);return}
     var e=EFF[sel],Tc=(ES*TS+e*TO)/(ES+e),q=ES*e/(ES+e);shown+=(Tc-shown)*.06;
     /* 물체 */rr(c,80,420,560,170,20,MATC[sel]);label(c,sel,360,525,'rgba(0,0,0,.55)',46);
-    /* 손 (손바닥을 아래로 대고 있는 모습) */
-    c.fillStyle='#e0a66b';rr(c,190,300,300,120,46,'#e0a66b');for(var i=0;i<4;i++)rr(c,450+i*0,0,0,0,0);rr(c,470,330,110,60,30,'#e0a66b');rr(c,60,250,170,110,30,'#5e5ce6');
-    /* 빠져나가는 열 (노란 점) */
-    var n=Math.round(4+40*Math.min(1,q/1000));for(var k=0;k<n;k++){var ph=((t*1.2+k/n)%1),x=210+(k*53)%260;c.globalAlpha=1-ph;dot(c,x,410+ph*80,5,'#FFD60A')}c.globalAlpha=1;
+    /* 손가락 하나를 위에서 물체에 대고 있는 모습 (손등 쪽은 화면 위로 이어짐) */
+    finger(c,360,418);
+    /* 손가락 끝에서 물체로 빠져나가는 열 (노란 점, 많을수록 빨리 빠져나감) */
+    var n=Math.round(3+30*Math.min(1,q/1000));for(var k=0;k<n;k++){var ph=((t*1.1+k/n)%1),ang=(k/n-.5)*2.2,x=360+Math.sin(ang)*ph*120,y=418+Math.cos(ang)*ph*110;c.globalAlpha=1-ph;dot(c,x,y,5,'#FFD60A')}c.globalAlpha=1;
     /* 온도계 */thermoC(c,740,140,380,(shown-10)/25,'#FF453A');for(var T=10;T<=35;T+=5){var y=140+380-(380-8)*(T-10)/25;c.fillStyle='#8e8e93';c.fillRect(752,y,14,2);label(c,T+'',790,y+8,'#a1a1a6',20,'left')}
     label(c,'손이 느끼는 온도',740,100,'#a1a1a6',24);label(c,shown.toFixed(1)+' ℃',740,70,Tc<22?'#64D2FF':'#FFB36B',40);
-    label(c,'손 33 ℃',200,240,'#e0a66b',24);label(c,'물체 15 ℃',360,640,'#a1a1a6',24)}
+    label(c,'손가락 33 ℃',190,330,'#e0a66b',26);label(c,'물체 15 ℃',360,640,'#a1a1a6',24)}
   function loop(ts){var last=loop.l||ts,dt=Math.min(.05,(ts-last)/1000);loop.l=ts;if(!run)return;t+=dt;draw();rf=requestAnimationFrame(loop)}
   reg('sc-feel',{enter:function(){run=true;loop.l=0;rf=requestAnimationFrame(loop)},leave:function(){run=false;cancelAnimationFrame(rf)}});draw();
 })();
 }catch(e){console.warn(e)}
 
 try{
-/* 3. 생활 속 전도 · 물체 속 입자를 확대해 열이 전도되는 모습 */
-(function(){var p=$('#useCPick');if(!p)return;
-  /* segs: [이름, 칸 수, 전달 빠르기(금속 1), 색] · 왼쪽 끝이 뜨거운 쪽 */
-  var D=[{k:'pan',btn:'프라이팬',hot:'불',segs:[['팬 바닥(금속)',14,1,'#8a8f96'],['손잡이(플라스틱)',8,.03,'#3a3a3c']],txt:'금속 바닥은 열이 빨리 퍼지고, 플라스틱 손잡이는 거의 데워지지 않아요.'},
-    {k:'ladle',btn:'국에 담근 금속 국자',hot:'뜨거운 국',segs:[['국자 몸통(금속)',12,1,'#8a8f96'],['손잡이(금속)',10,1,'#8a8f96']],txt:'모두 금속이라 손잡이 끝까지 열이 전도돼요.'},
-    {k:'potato',btn:'감자와 쇠젓가락',hot:'끓는 물',segs:[['쇠젓가락',22,1,'#8a8f96']],seg2:[['감자 속',22,.04,'#c9a45c']],txt:'위: 쇠젓가락을 따라 열이 빨리 들어가요. 아래: 감자만 있으면 아주 느려요.'},
-    {k:'trivet',btn:'냄비 받침',hot:'뜨거운 냄비',segs:[['나무 받침',10,.04,'#8a6440'],['식탁',12,.04,'#555']],txt:'나무는 열을 잘 전도하지 않아 식탁까지 열이 거의 가지 않아요.'},
-    {k:'mat',btn:'전기장판',hot:'전기장판',segs:[['몸에 닿은 피부',10,.12,'#e0a66b'],['몸 속',12,.12,'#c98d5a']],txt:'장판에 닿은 피부부터 차례로 따뜻해져요.'},
-    {k:'ice',btn:'아이스크림 숟가락',hot:'손',segs:[['알루미늄 숟가락',18,1,'#c4c9cf'],['아이스크림',6,.05,'#d98fb0']],txt:'손의 열이 숟가락 끝까지 빨리 가서 아이스크림이 살짝 녹아요.'}];
-  var P=$('#useCPanels'),W=1080,H=760,cv=document.createElement('canvas');cv.className='pbx';cv.style.position='absolute';cv.style.left='0';cv.style.top='0';P.appendChild(cv);
-  var c=hiDPI(cv,W,H),cur=null,T=[],T2=[],t=0,run=false,rf=0;
-  function cols(segs){var a=[];segs.forEach(function(sg){for(var i=0;i<sg[1];i++)a.push(sg)});return a}
+/* 3. 생활 속 전도 · 실제 상황 그림 위에서, 물체 속 입자(점)가 뜨거운 쪽부터 차례로 흔들리며 색이 변함
+   점의 색 = 온도(파랑 → 빨강), 흔들림 = 입자 운동. 전달 빠르기: 금속 1, 플라스틱·나무·감자 0.03~0.05 (실제 열확산 비 근사) */
+(function(){var p=$('#useCPick');if(!p)return;var W=1080,H=760;
+  function fist(c,x,y,s,fl){c.save();c.translate(x,y);c.scale(fl?-s:s,s);var g=c.createLinearGradient(-40,-40,40,40);g.addColorStop(0,'#f0bf92');g.addColorStop(1,'#c98a58');c.fillStyle=g;c.beginPath();c.roundRect(-38,-40,76,80,26);c.fill();
+    c.strokeStyle='rgba(120,60,30,.4)';c.lineWidth=2.5;for(var i=1;i<4;i++){c.beginPath();c.moveTo(-34,-40+i*20);c.lineTo(10,-40+i*20);c.stroke()}c.fillStyle='#5e5ce6';c.beginPath();c.roundRect(28,-34,60,68,14);c.fill();c.restore()}
+  /* 경로 하나 = 선 모양 물체. segs: [마디 수, 전달 빠르기, 색, 굵기] */
+  function Path(pts,segs,src){this.pts=pts;this.segs=segs;this.src=src;this.k=[];this.col=[];this.w=[];var me=this;segs.forEach(function(sg){for(var i=0;i<sg[0];i++){me.k.push(sg[1]);me.col.push(sg[2]);me.w.push(sg[3]||22)}});this.T=this.k.map(function(){return 0});
+    var L=[0];for(var i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));this.L=L}
+  Path.prototype.at=function(f){var d=f*this.L[this.L.length-1],i=1;while(i<this.L.length-1&&this.L[i]<d)i++;var a=this.pts[i-1],b=this.pts[i],u=(d-this.L[i-1])/Math.max(1e-6,this.L[i]-this.L[i-1]);return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]};
+  Path.prototype.step=function(dt){var T=this.T,k=this.k,n=T.length,sub=Math.ceil(dt*140);for(var s=0;s<sub;s++){var h=dt/sub,N=T.slice();for(var i=0;i<n;i++){var L=i?T[i-1]:this.src(),gl=i?Math.min(k[i],k[i-1]):k[i],R=i<n-1?T[i+1]:T[i],gr=i<n-1?Math.min(k[i],k[i+1]):0;N[i]=T[i]+h*55*(gl*(L-T[i])+gr*(R-T[i]))-h*.02*T[i]}this.T=T=N}};
+  Path.prototype.draw=function(c,t,r){var n=this.T.length;for(var i=0;i<n;i++){var a=this.at(i/n),b=this.at((i+1)/n);c.strokeStyle=this.col[i];c.lineWidth=this.w[i];c.lineCap='butt';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}
+    for(var j=0;j<n;j++){var p=this.at((j+.5)/n),A=1+5*this.T[j];dot(c,p[0]+A*Math.sin(t*15+j*1.7),p[1]+A*Math.cos(t*13+j),r||6,tCol2(this.T[j],0,1))}};
+  function hotLbl(c,x,y,s,col){label(c,s,x,y,col||'#FF9F0A',24)}
+  var D=[
+   {btn:'프라이팬',dy:40,lines:['금속 바닥은 열이 빨리 퍼지지만,','플라스틱 손잡이는 끝까지 거의 데워지지 않아요.'],
+    init:function(){return [new Path([[440,520],[160,520]],[[10,1,'#5d6268',16]],function(){return 1}),new Path([[440,520],[700,520],[740,500],[960,420]],[[10,1,'#5d6268',16],[9,.03,'#4a4a50',26]],function(){return 1})]},
+    bg:function(c,t,P){gasFlames(c,440,580,8,2,t);rr(c,300,590,280,16,6,'#2c2c2e');c.fillStyle='#3a3d42';c.beginPath();c.moveTo(140,500);c.lineTo(720,500);c.lineTo(700,530);c.lineTo(160,530);c.closePath();c.fill();
+      var e=P[0].T[2];if(e>.3){c.fillStyle='#fff';c.beginPath();c.ellipse(420,494,70,10,0,0,6.2832);c.fill();dot(c,420,490,16,'#FFC93C');for(var k=0;k<8;k++){var ph=(t*1.5+k/8)%1;c.globalAlpha=(1-ph)*e;dot(c,370+k*14,488-ph*50,3,'#fff')}c.globalAlpha=1}},
+    fg:function(c){fist(c,990,410,1)},tl:[[440,640,'불'],[960,360,'손']]},
+   {btn:'국에 담근 금속 국자',dy:90,lines:['국자가 모두 금속이라','뜨거운 국의 열이 손잡이 끝까지 전도돼요.'],
+    init:function(){return [new Path([[470,560],[520,430],[600,320],[660,250]],[[22,1,'#8a8f96',12]],function(){return 1})]},
+    bg:function(c,t){var g=c.createLinearGradient(300,0,700,0);g.addColorStop(0,'#5d636a');g.addColorStop(.3,'#cfd4d9');g.addColorStop(1,'#4d5258');c.fillStyle=g;c.fillRect(300,430,400,220);c.fillStyle='#c0592b';c.beginPath();c.ellipse(500,440,190,26,0,0,6.2832);c.fill();steam(c,500,420,t,3,'rgba(255,255,255,.35)');gasFlames(c,500,690,7,2,t)},
+    fg:function(c){c.fillStyle='rgba(192,89,43,.85)';c.fillRect(310,445,380,200);fist(c,685,235,.9)},tl:[[500,735,'뜨거운 국 (아래 불)'],[600,225,'손']]},
+   {btn:'감자와 쇠젓가락',potato:1,lines:['쇠젓가락이 끓는 물의 열을 감자 속까지 빨리 전도해서','젓가락을 꽂은 감자가 속까지 더 빨리 익어요.']},
+   {btn:'냄비 받침',dy:50,lines:['나무 받침은 열을 잘 전도하지 않아서','뜨거운 냄비의 열이 식탁까지 거의 가지 않아요.'],
+    init:function(){return [380,540,700].map(function(x){return new Path([[x,470],[x,560],[x,660]],[[5,.04,'#8a6440',30],[6,.04,'#5a5a5e',30]],function(){return 1})})},
+    bg:function(c,t){c.fillStyle='#5a5a5e';c.fillRect(120,560,840,140);var g=c.createLinearGradient(300,0,780,0);g.addColorStop(0,'#5d636a');g.addColorStop(.3,'#d6dade');g.addColorStop(1,'#4d5258');c.fillStyle=g;c.beginPath();c.roundRect(300,260,480,210,[0,0,30,30]);c.fill();steam(c,540,240,t,3,'rgba(255,255,255,.35)');rr(c,320,470,440,90,10,'#8a6440')},
+    tl:[[540,370,'뜨거운 냄비'],[880,620,'식탁']]},
+   {btn:'전기장판',dy:110,lines:['전기장판에 닿은 피부부터 차례로 따뜻해져요.','몸 속으로 갈수록 천천히 데워져요.'],
+    init:function(){return [300,440,580,720].map(function(x){return new Path([[x,600],[x,480]],[[4,.12,'#e0a66b',40],[6,.12,'#c98d5a',40]],function(){return 1})})},
+    bg:function(c,t){rr(c,120,600,840,40,10,'#c0392b');for(var i=0;i<14;i++){c.strokeStyle='rgba(255,200,120,.5)';c.lineWidth=3;c.beginPath();c.moveTo(140+i*60,605);c.lineTo(140+i*60,635);c.stroke()}
+      rr(c,250,470,520,130,60,'#e0a66b');dot(c,850,520,60,'#e0a66b');c.fillStyle='#4a3a30';c.beginPath();c.arc(870,505,60,Math.PI*1.1,Math.PI*1.9);c.fill();rr(c,150,520,140,70,30,'#e0a66b')},
+    tl:[[540,675,'전기장판'],[520,440,'누워 있는 사람 (몸 속 확대)']]},
+   {btn:'아이스크림 숟가락',lines:['손의 열이 알루미늄 숟가락 끝까지 빨리 전도돼서','숟가락 닿은 곳의 아이스크림이 살짝 녹아요.'],
+    init:function(){return [new Path([[230,300],[520,360],[700,425]],[[20,1,'#c4c9cf',16]],function(){return 1})]},
+    bg:function(c,t,P){c.fillStyle='#e0d6c8';c.beginPath();c.moveTo(600,440);c.lineTo(900,440);c.lineTo(860,600);c.lineTo(640,600);c.closePath();c.fill();c.fillStyle='#f2b6cf';c.beginPath();c.ellipse(750,425,160,60,0,0,6.2832);c.fill();
+      var e=P[0].T[19];if(e>.25){for(var k=0;k<4;k++){var ph=(t*.5+k/4)%1;c.globalAlpha=e;c.fillStyle='#f7cfe0';c.beginPath();c.ellipse(700+k*12,430+ph*40,8,12,0,0,6.2832);c.fill()}c.globalAlpha=1}},
+    fg:function(c){fist(c,210,295,1,1);c.fillStyle='rgba(242,182,207,.9)';c.beginPath();c.ellipse(720,428,70,30,0,0,Math.PI);c.fill()},tl:[[200,225,'손 (따뜻함)'],[760,340,'아이스크림 (차가움)']]}];
+  var P=$('#useCPanels'),cv=document.createElement('canvas');cv.className='pbx';cv.style.position='absolute';cv.style.left='0';cv.style.top='0';P.appendChild(cv);
+  var c=hiDPI(cv,W,H),cur=null,paths=[],t=0,run=false,rf=0,pa=null;
+  /* 감자: 바깥에서 가운데로 들어가는 반지름 방향 마디. 젓가락이 있으면 가운데 마디가 끓는 물과 금속으로 이어짐 */
+  function Pot(){this.a=[];this.b=[];for(var i=0;i<8;i++){this.a.push(0);this.b.push(0)}this.sk=[];for(var j=0;j<14;j++)this.sk.push(0)}
+  Pot.prototype.step=function(dt){var sub=Math.ceil(dt*140),A=this.a,B=this.b,S=this.sk;for(var s=0;s<sub;s++){var h=dt/sub;
+      var Sn=S.slice();for(var j=0;j<14;j++){var L=j?S[j-1]:1,R=j<13?S[j+1]:1;Sn[j]+=h*55*(L-2*S[j]+R)+h*4*((A[7])-S[j])*(j>=5&&j<=8?1:0)}this.sk=S=Sn;
+      [A,B].forEach(function(X,q){var N=X.slice();for(var i=0;i<8;i++){var L=i?X[i-1]:1,R=i<7?X[i+1]:X[i];N[i]+=h*55*.04*(L-X[i]+(i<7?R-X[i]:0));if(q===0&&i>=5)N[i]+=h*1.1*(S[6]-X[i])}for(var k=0;k<8;k++)X[k]=N[k]})}};
+  function drawPotato(c){var pp=pa;c.fillStyle='#2f6fae';c.fillRect(100,300,880,340);gasFlames(c,540,660,10,2,t);for(var k=0;k<10;k++){var ph=(t*.8+k/10)%1;c.globalAlpha=1-ph;dot(c,140+k*85,600-ph*290,5,'rgba(255,255,255,.8)')}c.globalAlpha=1;
+    [[320,pp.a,'쇠젓가락을 꽂은 감자'],[760,pp.b,'그냥 감자']].forEach(function(q,qi){var x=q[0],y=460,X=q[1];for(var i=0;i<8;i++){var r=1-i/8;c.fillStyle=tColor(20+80*X[i],15,100);c.beginPath();c.ellipse(x,y,150*r,110*r,0,0,6.2832);c.fill()}
+      c.strokeStyle='#8a6a3c';c.lineWidth=5;c.beginPath();c.ellipse(x,y,150,110,0,0,6.2832);c.stroke();label(c,q[2],x,330,'#f5f5f7',26);label(c,'가운데 '+(20+80*X[7]).toFixed(0)+' ℃',x,y+150,'#fff',30)});
+    for(var j=0;j<14;j++){var x2=120+j*28.5;c.fillStyle='#9aa0a6';c.fillRect(x2,452,29,14);var A=1+4*pp.sk[j];dot(c,x2+14+A*Math.sin(t*15+j),459+A*Math.cos(t*13+j),5,tCol2(pp.sk[j],0,1))}
+    label(c,'끓는 물 속 감자 (자른 면)',540,160,'#a1a1a6',24)}
+  function draw(){c.clearRect(0,0,W,H);if(!cur)return;label(c,cur.btn,40,60,'#f5f5f7',38,'left');label(c,'점: 물체 속 입자 · 색: 온도 · 흔들림: 입자 운동',40,104,'#a1a1a6',22,'left');
+    if(cur.potato)drawPotato(c);else{c.save();if(cur.dy)c.translate(0,-cur.dy);if(cur.sc){c.translate(W/2,H*.5);c.scale(cur.sc,cur.sc);c.translate(-W/2,-H*.5)}if(cur.bg)cur.bg(c,t,paths);paths.forEach(function(q){q.draw(c,t)});if(cur.fg)cur.fg(c,t);(cur.tl||[]).forEach(function(l){hotLbl(c,l[0],l[1],l[2])});c.restore()}
+    cur.lines.forEach(function(l,i){label(c,l,W/2,H-62+i*40,'#f5f5f7',27)})}
   D.forEach(function(d){var b=document.createElement('button');b.className='pick';b.textContent=d.btn;p.appendChild(b);
-    b.addEventListener('click',function(){$$('#useCPick .pick').forEach(function(x){x.classList.toggle('sel',x===b)});var h=P.querySelector('.pickhint');if(h)h.style.display='none';cur=d;t=0;T=cols(d.segs).map(function(){return 0});T2=d.seg2?cols(d.seg2).map(function(){return 0}):[]})});
-  function stepT(A,cs,dt){for(var k=0;k<8;k++){var h=dt/8,N=A.slice();for(var i=0;i<A.length;i++){var L=i?A[i-1]:100,R=i<A.length-1?A[i+1]:A[i],gl=i?Math.min(cs[i][2],cs[i-1][2]):cs[i][2],gr=i<A.length-1?Math.min(cs[i][2],cs[i+1][2]):0;N[i]=A[i]+h*6*(gl*(L-A[i])+gr*(R-A[i]))}for(var j=0;j<A.length;j++)A[j]=N[j]}}
-  function band(A,cs,y,lab){var x0=150,sp=(W-220)/A.length;label(c,lab,x0-20,y+60,'#FF9F0A',24,'right');rr(c,40,y-6,100,150,14,'#c0392b');label(c,'뜨거움',90,y+76,'#fff',20);
-    var x=x0;cs.forEach(function(sg,i){if(i===0||cs[i-1]!==sg){var n=sg[1];rr(c,x-sp/2+2,y-10,n*sp-4,160,14,sg[3]);c.globalAlpha=1;label(c,sg[0],x+n*sp/2-sp/2,y+182,'#d1d1d6',22);x+=n*sp}});
-    for(var r=0;r<3;r++)for(var i=0;i<A.length;i++){var Tn=A[i],a=1.5+7*Tn/100,px=x0+i*sp+a*Math.sin(t*14+i*1.3+r*2),py=y+25+r*45+a*Math.cos(t*12+i+r);dot(c,px,py,Math.min(13,sp*.38),tCol2(Tn,0,100))}}
-  function draw(){c.clearRect(0,0,W,H);if(!cur)return;label(c,cur.btn,60,70,'#f5f5f7',40,'left');label(c,'물체 속 입자 (확대) · 색: 온도, 흔들림: 입자 운동',60,115,'#a1a1a6',24,'left');
-    band(T,cols(cur.segs),200,cur.hot);if(cur.seg2)band(T2,cols(cur.seg2),460,cur.hot);
-    label(c,cur.txt,W/2,H-40,'#f5f5f7',27)}
-  function loop(ts){var last=loop.l||ts,dt=Math.min(.05,(ts-last)/1000);loop.l=ts;if(!run)return;t+=dt;if(cur){stepT(T,cols(cur.segs),dt);if(cur.seg2)stepT(T2,cols(cur.seg2),dt)}draw();rf=requestAnimationFrame(loop)}
+    b.addEventListener('click',function(){$$('#useCPick .pick').forEach(function(x){x.classList.toggle('sel',x===b)});var h=P.querySelector('.pickhint');if(h)h.style.display='none';cur=d;t=0;paths=d.init?d.init():[];pa=d.potato?new Pot():null})});
+  function loop(ts){var last=loop.l||ts,dt=Math.min(.05,(ts-last)/1000);loop.l=ts;if(!run)return;t+=dt;paths.forEach(function(q){q.step(dt)});if(pa)pa.step(dt);draw();rf=requestAnimationFrame(loop)}
   reg('sc-use',{enter:function(){run=true;loop.l=0;rf=requestAnimationFrame(loop)},leave:function(){run=false;cancelAnimationFrame(rf)}});
 })();
 }catch(e){console.warn(e)}
