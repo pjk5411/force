@@ -16,7 +16,7 @@ const H6 = { gate: true, id: 'pack', n: 6, title: '찜질팩 만들기', link: '
     const keep = Tmax > 60 ? 0 : Tmax <= 40 ? 0 : tau * Math.log((Tmax - 20) / 20) / 60; return { mass, C, Tmax, tau, keep }; },
   down(e) { if (this.anim >= 0) return; const p = pt(e); PACK_M.forEach((m, i) => { const x = 30 + i * 150; if (p.x > x && p.x < x + 136 && p.y > 70 && p.y < 150) this.mi = i; }); this.draw(); },
   run() { if (this.anim >= 0) return; this.anim = 0; CTL.querySelector('[data-r=run]').disabled = true;
-    loop((dt) => { this.anim = Math.min(1, this.anim + dt / 2.5); this.draw(); if (this.anim >= 1) { const r = this.calc(), v = Math.round(r.keep * 10) / 10; this.done = true;
+    loop((dt) => { this.anim = Math.min(1, this.anim + dt / 6); this.draw(); if (this.anim >= 1) { const r = this.calc(), v = Math.round(r.keep * 10) / 10; this.done = true;
       finish(v, PACK_M[this.mi][0] + ' ' + Math.round(r.mass * 1000) + ' g · 최고 ' + r.Tmax.toFixed(0) + ' ℃' + (r.Tmax > 60 ? ' (화상 위험)' : '')); return false; } }); },
   draw() {
     cx.clearRect(0, 0, W, H); const r = this.calc();

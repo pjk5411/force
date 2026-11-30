@@ -33,26 +33,6 @@ try{(function(){var sv=$('#qtSvg');if(!sv)return;
   s+='<line x1="350" y1="30" x2="520" y2="40" stroke="#FFD60A" stroke-width="3"/>'+TX(530,48,'C 마개','#FFD60A',28,'start');
   sv.innerHTML=s})()}catch(e){console.warn(e)}
 
-/* ---------- 마우스·손가락 좌표를 캔버스 좌표로 ---------- */
-function cvPt(cv,e,W,H){var r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return {x:(p.clientX-r.left)*W/r.width,y:(p.clientY-r.top)*H/r.height}}
-function skin(c,x,y,w,h){var g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#f2c194');g.addColorStop(1,'#cf8f5c');return g}
-/* 실제 비율의 손 (손바닥이 오른쪽을 향함) */
-function hand(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);var g=skin(c,-60,-90,120,180);
-  rr(c,-260,-34,200,68,24,'#3a5ea8');rr(c,-80,-30,30,60,10,'#2e4c8a');
-  c.fillStyle=g;c.beginPath();c.roundRect(-55,-52,78,104,26);c.fill();
-  [[-44,8],[-20,9],[4,9],[28,8]].forEach(function(f,i){c.beginPath();c.roundRect(f[0]-f[1],-52-[34,44,42,32][i],f[1]*2,[40,50,48,38][i],f[1]);c.fill()});
-  c.save();c.translate(-50,10);c.rotate(-.9);c.beginPath();c.roundRect(-9,-52,18,52,9);c.fill();c.restore();
-  c.strokeStyle='rgba(120,60,30,.35)';c.lineWidth=2;c.beginPath();c.moveTo(-30,0);c.quadraticCurveTo(0,10,18,-10);c.stroke();c.restore()}
-/* 금속 냄비 (몸통 3D 음영) */
-function pot(c,x0,x1,y0,y1,waterCol,o){o=o||{};var cx=(x0+x1)/2,rx=(x1-x0)/2,ry=rx*.16;
-  var g=c.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'#5d636a');g.addColorStop(.25,'#d6dade');g.addColorStop(.55,'#9aa1a8');g.addColorStop(1,'#4d5258');
-  c.fillStyle=g;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0,y1-ry);c.ellipse(cx,y1-ry,rx,ry,0,Math.PI,0,true);c.lineTo(x1,y0);c.closePath();c.fill();
-  /* 손잡이(금속) */if(o.handle!==false){var hg=c.createLinearGradient(0,y0+30,0,y0+56);hg.addColorStop(0,'#c9ced3');hg.addColorStop(1,'#62686e');c.fillStyle=hg;c.beginPath();c.roundRect(x1-6,y0+30,o.hl||260,26,12);c.fill();c.fillStyle='#2c2c2e';c.beginPath();c.roundRect(x1+(o.hl||260)-110,y0+28,110,30,14);c.fill()}
-  c.fillStyle='#454a50';c.beginPath();c.ellipse(cx,y0,rx,ry,0,0,6.2832);c.fill();
-  c.fillStyle=waterCol||'#2f6fae';c.beginPath();c.ellipse(cx,y0+8,rx-14,ry-5,0,0,6.2832);c.fill();
-  c.strokeStyle='#e4e7ea';c.lineWidth=3;c.beginPath();c.ellipse(cx,y0,rx,ry,0,0,6.2832);c.stroke()}
-function gasFlames(c,cx,y,n,pw,t){for(var i=0;i<n;i++){var a=(i/n-.5)*1,x=cx+a*260,h=(24+14*pw)*(1+.15*Math.sin(t*25+i*2));var g=c.createLinearGradient(0,y,0,y-h);g.addColorStop(0,'rgba(60,120,255,.95)');g.addColorStop(.6,'rgba(120,190,255,.8)');g.addColorStop(1,'rgba(160,210,255,0)');c.fillStyle=g;c.beginPath();c.moveTo(x-9,y);c.quadraticCurveTo(x,y-h*1.4,x+9,y);c.fill()}}
-
 try{
 /* 5. 냄비 하나에 세 가지 · 불 켜기와 세기, 눌러서 확대 */
 (function(){var cv=$('#p3Cv');if(!cv)return;
