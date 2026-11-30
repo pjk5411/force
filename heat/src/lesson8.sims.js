@@ -1,0 +1,43 @@
+/* ============================================================
+   열 8차시 · 단원 정리와 열 사용 설명서
+   ============================================================ */
+try{(function(){var sv=$('#coverSvg');if(!sv)return;var s='';
+  [['온도 · 열평형',150,'#FF6A3D'],['열의 이동',370,'#30D158'],['비열 · 열팽창',590,'#64D2FF']].forEach(function(q,i){s+='<circle cx="'+q[1]+'" cy="'+(i%2?330:220)+'" r="100" fill="'+q[2]+'" opacity=".9"/>'+TX(q[1],(i%2?340:230),q[0],'#000',30,'middle',700)});
+  sv.innerHTML=s})()}catch(e){console.warn(e)}
+
+try{(function(){var sv=$('#mapSvg');if(!sv)return;
+  var C=[760,370],N=[[150,80,'#FF6A3D'],[150,300,'#FF6A3D'],[620,70,'#30D158'],[930,70,'#30D158'],[1240,130,'#30D158'],[1300,350,'#BF5AF2'],[420,600,'#64D2FF'],[1040,600,'#64D2FF']],s='';
+  N.forEach(function(n){s+='<line x1="'+C[0]+'" y1="'+C[1]+'" x2="'+(n[0]+120)+'" y2="'+(n[1]+40)+'" stroke="'+n[2]+'" stroke-width="6" stroke-linecap="round" opacity=".7"/>'});
+  sv.innerHTML=s})()}catch(e){console.warn(e)}
+
+try{(function(){var sv=$('#odSvg');if(!sv)return;
+  var s='<style>.mv{animation:mv 1.2s linear infinite}@keyframes mv{to{stroke-dashoffset:-48}}</style>';
+  s+='<rect x="0" y="0" width="1100" height="780" fill="#1c1c1e"/>';
+  /* 방 */s+='<rect x="160" y="60" width="800" height="440" fill="#2a3442"/><path d="M140 60 L560 0 L980 60" fill="none" stroke="#8a6440" stroke-width="16"/>';
+  /* 방바닥과 구들장 */s+='<rect x="160" y="500" width="800" height="40" fill="#b08b5a"/>';
+  for(var i=0;i<8;i++)s+='<rect x="'+(170+i*98)+'" y="545" width="88" height="46" rx="6" fill="#7d7d82"/>';
+  for(var i=0;i<4;i++)s+='<rect x="'+(200+i*190)+'" y="596" width="40" height="60" fill="#5a5a5e"/>';
+  s+='<rect x="160" y="660" width="800" height="120" fill="#3a2e22"/>';
+  /* 고래(연기 길) */s+='<path d="M120 625 L1000 625" stroke="rgba(255,120,60,.6)" stroke-width="40"/><path d="M120 625 L1000 625" stroke="#FFB36B" stroke-width="5" stroke-dasharray="24 24" class="mv"/>';
+  /* 아궁이와 굴뚝 */s+='<rect x="20" y="560" width="140" height="130" rx="10" fill="#48484a"/><path d="M90 670 q-30 -40 0 -90 q30 50 0 90" fill="#FF6A3D"/><path d="M90 670 q-14 -22 0 -50 q14 28 0 50" fill="#FFD60A"/>';
+  s+='<rect x="1000" y="220" width="60" height="420" fill="#48484a"/>'+TX(1030,200,'굴뚝','#a1a1a6',22)+TX(90,720,'아궁이','#a1a1a6',22);
+  /* 전도 · 대류 · 복사 */
+  s+='<path d="M300 600 L300 520" stroke="#FF9F0A" stroke-width="8" stroke-dasharray="16 16" class="mv"/><path d="M700 600 L700 520" stroke="#FF9F0A" stroke-width="8" stroke-dasharray="16 16" class="mv"/>';
+  s+='<path d="M560 480 C 860 440 860 160 560 120 C 260 160 260 440 560 480" fill="none" stroke="#30D158" stroke-width="7" stroke-dasharray="24 24" class="mv"/>';
+  [0,1,2].forEach(function(k){s+='<path d="M'+(430+k*40)+' 495 q10 -15 0 -30 t0 -30 t0 -30" fill="none" stroke="#FFD60A" stroke-width="5" stroke-dasharray="10 10" class="mv"/>'});
+  /* 앉은 사람 (약 7.5등신) */s+='<circle cx="820" cy="350" r="24" fill="#e0a66b"/><rect x="796" y="378" width="48" height="90" rx="18" fill="#5e5ce6"/><rect x="796" y="460" width="110" height="34" rx="14" fill="#3a3aa0"/>';
+  s+=TX(300,500-10,'전도','#FF9F0A',26)+TX(560,100,'대류','#30D158',26)+TX(500,420,'복사','#FFD60A',26)+TX(560,770,'뜨거운 연기가 지나는 길(고래)','#FFB36B',22);
+  sv.innerHTML=s})()}catch(e){console.warn(e)}
+
+try{(function(){var p=$('#mnPick');if(!p)return;
+  function card(a,b,c){var s='';[['불편한 점','#FF453A',a],['까닭 (열 개념)','#FFD60A',b],['개선 방법','#30D158',c]].forEach(function(r,i){var y=200+i*170;
+    s+='<rect x="60" y="'+y+'" width="960" height="140" rx="20" fill="rgba(255,255,255,.06)"/>'+TX(90,y+46,r[0],r[1],28,'start',700);
+    r[2].split('|').forEach(function(l,j){s+=TX(90,y+92+j*40,l,'#f5f5f7',30,'start',500)})});return s}
+  makePicks(p,$('#mnPanels'),[
+    {k:'mat',btn:'전기장판',extra:card('이불 없이 켜 두면 덜 따뜻하고 전기가 많이 들어요.','데워진 공기가 대류로 빠져나가요.','이불을 덮어 단열해요. 따뜻해지면 끄고 이불만 덮어 둬요.')},
+    {k:'sweet',btn:'모닥불 고구마',extra:card('불 속에 넣으면 겉은 타고 속은 안 익어요.','고구마는 열을 잘 전도하지 않아 겉만 뜨거워져요.','알루미늄박으로 싸요. 열이 박을 따라|고구마 전체로 고르게 전도돼요.')},
+    {k:'pot',btn:'뚝배기 물 끓이기',extra:card('뚝배기로 물을 끓이면 오래 걸려요.','뚝배기는 비열이 커서 천천히 데워져요.','빨리 끓일 땐 금속 냄비, 오래 따뜻하게|먹을 땐 뚝배기에 옮겨 담아요.')},
+    {k:'heater',btn:'천장 난방기',extra:card('난방기를 켜도 발이 시려요.','따뜻한 공기는 위에 머물러요(대류).','바람 방향을 아래로 돌리고,|바닥 쪽 난방을 함께 써요.')},
+    {k:'spoon',btn:'코코아 숟가락',extra:card('금속 숟가락으로 저으면 손잡이가 금방 뜨거워져요.','금속은 열을 잘 전도해요.','나무나 플라스틱 숟가락을 써요.')},
+    {k:'window',btn:'겨울 창가',extra:card('겨울에 창가에 앉으면 추워요.','방의 열이 차가운 유리로 빠져나가고|창가의 찬 공기가 대류로 돌아요.','두꺼운 커튼, 공기층이 있는 단열 필름(뽁뽁이)을 붙여요.')}]);
+})()}catch(e){console.warn(e)}
