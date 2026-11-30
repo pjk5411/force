@@ -4,6 +4,7 @@
 원본의 사진(base64)·시뮬레이션·엔진은 그대로 쓰고, 학생에게 보낼 활동(data-push)과 결과 칸(.lv)을 더한다."""
 import json, re, sys
 from games_scene import game_scene, SCRIPT_TAG
+import illust_patch
 
 SRC, OUTDIR, V = (sys.argv[1:4] + ['', '', ''])[:3] if __name__ == '__main__' else (__import__('os').environ['FORCE_SRC'], '', '')
 s = open(SRC, encoding='utf-8').read()
@@ -678,11 +679,11 @@ if __name__ == '__main__':
         h = head.replace('<title>힘의 작용 · 여러 가지 힘</title>', '<title>%s</title>\n<meta name="lesson" content="force-%d">' % (title, L['n']))
         assert 'name="lesson"' in h
         html = (h + '</style>\n</head>\n' + pre_stage + '\n\n' + '\n\n'.join(scenes) + '\n\n' + chrome + eng + safe_blocks + L.get('js', '') + start +
-                '\n' + SCRIPT_TAG % V + '<script type="module" src="live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
+                '\n' + SCRIPT_TAG % V + illust_patch.SCRIPT_TAG % V + '<script type="module" src="live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
         import solo_patch
         html = html.replace('<div class="mid mute">바람(힘)의 방향</div>', '<div class="mid mute">힘의 방향</div>')
         html = html.replace('홈통 위를 굴러가는 탁구공에 바람을 보낸다고 생각해 봅시다.', '움직이는 공에 힘을 계속 준다고 생각해 봅시다. 초록 화살표는 공의 운동 방향이고 길이는 빠르기예요.')
-        html = solo_patch.apply(html)
+        html = illust_patch.apply(solo_patch.apply(html))
         pushes = re.findall(r'data-push="([^"]+)"', html)
         missing = [p for p in pushes if p not in I and p not in ('ox-pre', 'ox-post', 'exit')]
         assert not missing, (L['n'], missing)

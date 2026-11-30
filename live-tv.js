@@ -7,14 +7,14 @@
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
-} from './live-common.js?v=20261130b';
-import { loadNames, who as whoOf, nextMode, getMode, MODE_LABEL } from './names.js?v=20261130b';
+} from './live-common.js?v=20261130c';
+import { loadNames, who as whoOf, nextMode, getMode, MODE_LABEL } from './names.js?v=20261130c';
 // TV에 학생을 띄울 때(순위표 · 게임)는 이걸 씀: 명렬표 이름 / 번호 / 숨김
 const who = (sid) => whoOf(sid, sess && sess.joinMode);
 window.tvWho = who;
 // 이 수업 화면의 차시 (예: <meta name="lesson" content="force-2">) → 그 차시 문항 파일을 불러옴
 const LESSON_META = (document.querySelector('meta[name="lesson"]') || {}).content || 'force-1';
-const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261130b');
+const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261130c');
 
 const L = window.LESSON;
 const STU = new URLSearchParams(location.search).get('s') === '1';

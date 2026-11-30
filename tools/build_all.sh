@@ -8,5 +8,5 @@ mkdir -p "$OUT"; cd "$R"
 python3 $T/build_force1.py $R/index.html lesson1.html $V
 python3 $T/build_lessons.py $R/index.html . $V >/dev/null
 python3 $T/build_worksheets.py $T/worksheet_template.docx . "$OUT" $R/index.html >/dev/null
-OLD=$(grep -o "v=2026[0-9a-z]*" live-tv.js | head -1 | cut -c3-); [ -n "$OLD" ] && [ "$OLD" != "$V" ] && sed -i "s/$OLD/$V/g" live-tv.js student.html remote.html student-sims.js force-1.items.js names.js records.html lessons.html grade.html xlsx-lite.js
+OLD=$(grep -o "v=2026[0-9a-z]*" live-tv.js | head -1 | cut -c3-); [ -n "$OLD" ] && [ "$OLD" != "$V" ] && sed -i "s/$OLD/$V/g" live-tv.js student.html remote.html student-sims.js force-1.items.js names.js illust.js games.js records.html lessons.html grade.html xlsx-lite.js
 echo "수업 화면 · 활동지 다시 만듦 ($V) · 활동지: $OUT"

@@ -1,6 +1,7 @@
 """force/index.html 에서 1차시 「힘의 표현」 수업 화면(lesson1.html)을 만든다.
 원본의 장면·엔진·사진(base64)은 그대로 쓰고, 새 장면과 실시간 연결 고리를 더한다."""
 from games_scene import game_scene, SCRIPT_TAG
+import illust_patch
 import re, sys
 
 SRC, OUT = sys.argv[1], sys.argv[2]
@@ -313,8 +314,8 @@ new_script = engine + keep + new_js + start
 # ---------- 합치기 ----------
 title_fix = head.replace('<title>힘의 작용 · 여러 가지 힘</title>', '<title>힘의 작용 1차시 · 힘의 표현</title>\n<meta name="lesson" content="force-1">')
 out = (title_fix + '</style>\n</head>\n' + pre_stage + '\n\n' + '\n\n'.join(scenes) + '\n\n' + chrome + new_script +
-       '\n' + SCRIPT_TAG % V + '<script type="module" src="live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
+       '\n' + SCRIPT_TAG % V + illust_patch.SCRIPT_TAG % V + '<script type="module" src="live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
 out = out.replace('/* ---------- 시작', MS_JS + '\n/* ---------- 시작', 1)
-out = solo_patch.apply(out)
+out = illust_patch.apply(solo_patch.apply(out))
 open(OUT, 'w', encoding='utf-8').write(out)
 print('장면', len(scenes), '개 ·', round(len(out) / 1024), 'KB')
