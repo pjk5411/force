@@ -36,6 +36,7 @@ export const UNITS = [
       { id: 'heat-1', n: 1, title: '온도와 입자 운동', std: ['9과03-01'] },
       { id: 'heat-2', n: 2, title: '열평형', std: ['9과03-01'] },
       { id: 'heat-3', n: 3, title: '전도', std: ['9과03-02'] },
+      { id: 'heat-4', n: 4, title: '대류와 복사', std: ['9과03-02'] },
     ],
   },
   {
