@@ -7,14 +7,14 @@
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
-} from './live-common.js?v=20261130d';
-import { loadNames, who as whoOf, nextMode, getMode, MODE_LABEL } from './names.js?v=20261130d';
+} from './live-common.js?v=20261130e';
+import { loadNames, who as whoOf, nextMode, getMode, MODE_LABEL } from './names.js?v=20261130e';
 // TV에 학생을 띄울 때(순위표 · 게임)는 이걸 씀: 명렬표 이름 / 번호 / 숨김
 const who = (sid) => whoOf(sid, sess && sess.joinMode);
 window.tvWho = who;
 // 이 수업 화면의 차시 (예: <meta name="lesson" content="force-2">) → 그 차시 문항 파일을 불러옴
 const LESSON_META = (document.querySelector('meta[name="lesson"]') || {}).content || 'force-1';
-const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261130d');
+const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261130e');
 
 const L = window.LESSON;
 const STU = new URLSearchParams(location.search).get('s') === '1';
@@ -210,7 +210,7 @@ async function connectClick() {
 function baseInfo() {
   const pushes = {};
   L.scenes.forEach((sc, i) => { const id = pushIdOf(i); if (id) pushes[i] = id; });
-  return { page: location.pathname.split('/').pop() || 'lesson1.html', tryTitles: Object.fromEntries(L.scenes.map((sc, i) => [i, sc.dataset.try ? L.title(i) : null]).filter((x) => x[1])), joinMode: (sess && sess.joinMode) || 'sid', lesson: LESSON_ID, lessonTitle: LESSON_TITLE, titles: L.scenes.map((_, i) => L.title(i)), pushes, scene: L.cur, step: L.step, sceneTitle: L.title(L.cur) };
+  return { page: (location.pathname.match(/(?:heat\/)?lesson\d+\.html$/) || ['lesson1.html'])[0], tryTitles: Object.fromEntries(L.scenes.map((sc, i) => [i, sc.dataset.try ? L.title(i) : null]).filter((x) => x[1])), joinMode: (sess && sess.joinMode) || 'sid', lesson: LESSON_ID, lessonTitle: LESSON_TITLE, titles: L.scenes.map((_, i) => L.title(i)), pushes, scene: L.cur, step: L.step, sceneTitle: L.title(L.cur) };
 }
 
 function attach(code) {
@@ -375,7 +375,7 @@ function toggleQr() {
 /* ---------- 선생님 휴대폰 리모컨 QR ---------- */
 function remoteQr() {
   const old = $('#lvQr'); if (old) old.remove();
-  const url = new URL('remote.html', location.href).href.split('?')[0];
+  const url = new URL('remote.html', import.meta.url).href.split('?')[0];
   const o = mk('<div id="lvQr" class="ui"><div class="qb"><img alt="리모컨 QR 코드" src="https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=0&data=' + encodeURIComponent(url) + '"></div>' +
     '<div><div style="font-size:3vh;color:#a1a1a6">선생님 전용</div><div class="c" style="font-size:9vh;letter-spacing:0">휴대폰 리모컨</div><div class="u">' + esc(url.replace(/^https?:\/\//, '')) + '</div>' +
     '<div class="h" style="font-size:3vh;line-height:1.6;margin-top:4vh">1. 휴대폰 카메라로 QR을 찍어요<br>2. 이 노트북과 같은 구글 계정으로 로그인 (처음 한 번만)<br>3. 홈 화면에 추가해 두면 다음부터 바로 열려요</div>' +

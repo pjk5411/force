@@ -20,7 +20,7 @@ export {
 
 // 학생 입장 주소 (QR 코드에 들어감)
 export function studentUrl() {
-  return new URL('student.html', location.href).href.split('?')[0];
+  return new URL('student.html', import.meta.url).href.split('?')[0];
 }
 
 // 선생님 구글 로그인

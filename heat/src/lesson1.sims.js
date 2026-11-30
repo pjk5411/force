@@ -1,0 +1,180 @@
+/* ============================================================
+   열 1차시 · 온도와 입자 운동 · 장면 그림과 시뮬레이션
+   ============================================================ */
+/* 물 부피(4 ℃ 기준 상대값) · 실제 물의 밀도 표(g/cm³)로 보간 */
+var RHO=[[0,.99984],[4,.99997],[10,.99970],[20,.99820],[30,.99565],[40,.99222],[50,.98803],[60,.98320],[70,.97778],[80,.97179],[90,.96531],[100,.95835]];
+function relVol(T){for(var i=1;i<RHO.length;i++)if(T<=RHO[i][0]){var a=RHO[i-1],b=RHO[i],f=(T-a[0])/(b[0]-a[0]);return .99997/(a[1]+(b[1]-a[1])*f)}return .99997/.95835}
+
+/* 유리컵 (같은 모양 두 개) · cx: 가운데, by: 바닥, h: 높이, wt: 위 너비 */
+function glass(cx,by,h,wt,id){
+  var wb=wt*.8,yt=by-h,wl=by-h*.78,f=(by-wl)/h,ww=wb+(wt-wb)*(1-f);
+  var s='<defs><linearGradient id="gw'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#7cc4ff" stop-opacity=".55"/><stop offset=".5" stop-color="#bfe3ff" stop-opacity=".35"/><stop offset="1" stop-color="#7cc4ff" stop-opacity=".55"/></linearGradient></defs>';
+  s+='<path d="M'+(cx-ww/2+5)+' '+wl+' L'+(cx+ww/2-5)+' '+wl+' L'+(cx+wb/2-6)+' '+(by-8)+' L'+(cx-wb/2+6)+' '+(by-8)+'Z" fill="url(#gw'+id+')"/>';
+  s+='<ellipse cx="'+cx+'" cy="'+wl+'" rx="'+(ww/2-5)+'" ry="10" fill="#d6eeff" opacity=".55"/>';
+  s+='<path d="M'+(cx-wt/2)+' '+yt+' L'+(cx-wb/2)+' '+by+' L'+(cx+wb/2)+' '+by+' L'+(cx+wt/2)+' '+yt+'" fill="none" stroke="#d2d2d7" stroke-width="5" stroke-linejoin="round"/>';
+  s+='<ellipse cx="'+cx+'" cy="'+yt+'" rx="'+(wt/2)+'" ry="13" fill="none" stroke="#d2d2d7" stroke-width="4"/>';
+  s+='<path d="M'+(cx-wt/2+22)+' '+(yt+30)+' L'+(cx-wb/2+18)+' '+(by-30)+'" stroke="#fff" stroke-opacity=".35" stroke-width="8" stroke-linecap="round"/>';
+  return s}
+
+try{
+/* 표지 · 두 컵 */
+(function(){var sv=$('#coverSvg');if(!sv)return;
+  var s='<rect x="0" y="470" width="740" height="50" rx="10" fill="#6b4a2b"/><rect x="0" y="470" width="740" height="10" fill="#8a6440"/>';
+  s+=glass(200,470,330,230,'c1')+glass(540,470,330,230,'c2');
+  s+='<text x="200" y="110" text-anchor="middle" font-size="90" font-weight="700" fill="#64D2FF">?</text><text x="540" y="110" text-anchor="middle" font-size="90" font-weight="700" fill="#FF6A3D">?</text>';
+  sv.innerHTML=s})();
+}catch(e){console.warn(e)}
+
+try{
+/* 1. 겉보기엔 같은 두 컵 · 온도계 · 돋보기 */
+(function(){var sv=$('#cupsSvg');if(!sv)return;
+  var GX=[280,800],BY=720,H=400,WT=300,TT=[15,45],thermoOn=false,lensOn=false,rf=0,shown=[20,20];
+  function base(){var s='<rect x="0" y="720" width="1100" height="60" rx="10" fill="#6b4a2b"/><rect x="0" y="720" width="1100" height="10" fill="#8a6440"/>';
+    s+=glass(GX[0],BY,H,WT,'a')+glass(GX[1],BY,H,WT,'b');
+    GX.forEach(function(x,i){ s+='<g id="th'+i+'" style="opacity:'+(thermoOn?1:0)+';transition:opacity .5s">'+
+      '<rect x="'+(x+70)+'" y="330" width="26" height="340" rx="13" fill="#f5f5f7" stroke="#8e8e93" stroke-width="2"/>'+
+      '<circle cx="'+(x+83)+'" cy="676" r="22" fill="#FF453A"/><rect id="thb'+i+'" x="'+(x+77)+'" y="600" width="12" height="80" fill="#FF453A"/>'+
+      '<text id="tht'+i+'" x="'+(x+165)+'" y="560" font-size="46" font-weight="700" fill="'+(i?'#FF6A3D':'#64D2FF')+'">-</text></g>'});
+    if(lensOn)GX.forEach(function(x){s+='<path d="M'+(x-60)+' 300 L'+(x-20)+' 470" stroke="#d2d2d7" stroke-opacity=".5" stroke-width="3" stroke-dasharray="8 8" fill="none"/><path d="M'+(x+60)+' 300 L'+(x+20)+' 470" stroke="#d2d2d7" stroke-opacity=".5" stroke-width="3" stroke-dasharray="8 8" fill="none"/>'});
+    sv.innerHTML=s; paintT()}
+  function paintT(){for(var i=0;i<2;i++){var b=$('#thb'+i),t=$('#tht'+i);if(!b)continue;var f=(shown[i]+10)/70,hh=30+250*f;b.setAttribute('y',676-hh);b.setAttribute('height',hh);t.textContent=Math.round(shown[i])+' ℃'}}
+  function anim(){cancelAnimationFrame(rf);var t0=performance.now(),s0=shown.slice();
+    (function f(t){var p=Math.min(1,(t-t0)/1600),e=1-Math.pow(1-p,3);for(var i=0;i<2;i++)shown[i]=s0[i]+(TT[i]-s0[i])*e;paintT();if(p<1)rf=requestAnimationFrame(f)})(t0)}
+  var LA=$('#lensA'),LB=$('#lensB'),bx=[];
+  [LA,LB].forEach(function(cv,i){cv.style.left=(120+GX[i]-150)+'px';cv.style.top=(230+10)+'px';
+    bx[i]=new PBox(cv,{w:300,h:300,n:62,r:14,T:TT[i],ex:4,base:105,tau:.5,circle:true,bg:'#123554',col:'#8fd0ff'})});
+  base();
+  $('#cupThermo').addEventListener('click',function(){thermoOn=!thermoOn;this.classList.toggle('sel',thermoOn);if(!thermoOn)shown=[20,20];base();if(thermoOn){shown=[20,20];paintT();setTimeout(anim,50)}});
+  $('#cupLens').addEventListener('click',function(){lensOn=!lensOn;this.classList.toggle('sel',lensOn);base();
+    [LA,LB].forEach(function(c){c.style.opacity=lensOn?1:0});$('#exCups').classList.toggle('on',lensOn);
+    bx.forEach(function(b){lensOn?b.start():b.stop()})});
+  reg('sc-cups',{enter:function(){bx.forEach(function(b){b.draw();if(lensOn)b.start()})},leave:function(){cancelAnimationFrame(rf);bx.forEach(function(b){b.stop()})}});
+})();
+}catch(e){console.warn(e)}
+
+try{
+/* 1. 해 보기 · 두 물의 입자 운동 (실제 속력 비율) */
+(function(){var A=$('#simA');if(!A)return;
+  var W=760,H=400,H0=H*.84,ex=false,tr=false,bx=[],sl=[$('#tA'),$('#tB')],ov=[$('#vAo'),$('#vBo')],ob=[$('#vAb'),$('#vBb')],to=[$('#tAo'),$('#tBo')],avg=[0,0];
+  function topOf(T){return H-H0*relVol(T)/relVol(0)}
+  [A,$('#simB')].forEach(function(cv,i){var T=+sl[i].value;
+    bx[i]=new PBox(cv,{w:W,h:H,n:140,r:16,T:T,ex:1,base:120,tau:.8,trace:false,bg:'#0d2236',col:'#7cc4ff',air:'rgba(255,255,255,.06)'});
+    bx[i].top=topOf(T); bx[i].place();
+    bx[i].onFrame=function(){var B=bx[i],want=topOf(B.Tset);B.top+=(want-B.top)*.04; /* 물 높이는 천천히 */
+      avg[i]=B.realMean();
+      if(!B._lt||B.t-B._lt>.25){B._lt=B.t;ov[i].textContent=Math.round(avg[i])+' m/s';ob[i].style.width=Math.min(100,avg[i]/800*100)+'%'}
+      var c=B.cx;c.fillStyle='rgba(255,255,255,.55)';c.font='600 20px Pretendard Variable, system-ui';c.textAlign='right';c.fillText('물 높이',W-14,Math.max(24,B.top-8));
+      c.strokeStyle='rgba(255,255,255,.4)';c.setLineDash([8,8]);c.lineWidth=2;c.beginPath();c.moveTo(0,B.top);c.lineTo(W,B.top);c.stroke();c.setLineDash([])};
+    sl[i].addEventListener('input',function(){var T=+this.value;bx[i].Tset=T;to[i].textContent=T+' ℃'});
+  });
+  function setEx(on){ex=on;$('#tgEx').classList.toggle('on',on);$$('.exS').forEach(function(e){e.classList.toggle('on',on)});
+    bx.forEach(function(B){var Tn=B.Tnow(),v0=B.vis(Tn);B.ex=on?5:1;var v1=B.vis(Tn);B.scaleTo(v1/Math.max(1,v0))})}
+  $('#tgEx').addEventListener('click',function(){setEx(!ex)});
+  $('#tgTrace').addEventListener('click',function(){tr=!tr;this.classList.toggle('on',tr);bx.forEach(function(B){B.o.trace=tr;B.trail=[]})});
+  reg('sc-sim',{enter:function(){bx.forEach(function(B){B.start()})},leave:function(){bx.forEach(function(B){B.stop()})}});
+})();
+}catch(e){console.warn(e)}
+
+try{
+/* 1. 잉크 한 방울 · 확산 (스토크스-아인슈타인: D ∝ T/η) */
+(function(){var CA=$('#inkA');if(!CA)return;
+  var W=480,H=640,N=1500,TC=[10,80],D0=110,cups=[],rf=0,t=0,run=false;
+  var Dh=D0*diffRatio(TC[1],TC[0]);
+  [CA,$('#inkB')].forEach(function(cv,i){cups[i]={c:hiDPI(cv,W,H),D:i?Dh:D0,x:new Float32Array(N),y:new Float32Array(N),drop:-1}});
+  var L=40,R=W-40,TOP=110,BOT=H-30;
+  function cupBg(c){c.clearRect(0,0,W,H);
+    c.fillStyle='rgba(124,196,255,.22)';c.fillRect(L,TOP,R-L,BOT-TOP);
+    c.strokeStyle='#d2d2d7';c.lineWidth=5;c.beginPath();c.moveTo(L-6,30);c.lineTo(L-6,BOT+6);c.lineTo(R+6,BOT+6);c.lineTo(R+6,30);c.stroke();
+    c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=3;c.beginPath();c.moveTo(L,TOP);c.lineTo(R,TOP);c.stroke()}
+  function reset(){cancelAnimationFrame(rf);run=false;t=0;cups.forEach(function(u){u.drop=-1;for(var k=0;k<N;k++){u.x[k]=W/2;u.y[k]=0}});draw();$('#inkT').textContent='같은 시간 동안 비교해요.'}
+  function draw(){cups.forEach(function(u){var c=u.c;cupBg(c);
+    if(u.drop>=0&&u.drop<1){var yy=-10+(TOP+60+10)*u.drop;c.fillStyle='#3b1f8f';c.beginPath();c.arc(W/2,yy,11,0,6.2832);c.fill();return}
+    if(u.drop<0)return;
+    c.fillStyle='rgba(60,20,150,.3)';for(var k=0;k<N;k++){c.beginPath();c.arc(u.x[k],u.y[k],4,0,6.2832);c.fill()}})}
+  function loop(tt){var last=loop.l||tt,dt=Math.min(.04,(tt-last)/1000);loop.l=tt;if(!run)return;t+=dt;
+    cups.forEach(function(u){
+      if(u.drop<1){u.drop=Math.min(1,u.drop+dt/.45);if(u.drop>=1){for(var k=0;k<N;k++){u.x[k]=W/2+randn()*7;u.y[k]=TOP+60+randn()*7}}return}
+      var s=Math.sqrt(2*u.D*dt);for(var k=0;k<N;k++){var x=u.x[k]+randn()*s,y=u.y[k]+randn()*s;
+        if(x<L+4)x=2*(L+4)-x;if(x>R-4)x=2*(R-4)-x;if(y<TOP+4)y=2*(TOP+4)-y;if(y>BOT-4)y=2*(BOT-4)-y;u.x[k]=x;u.y[k]=y}});
+    draw();$('#inkT').textContent=t<20?'퍼지는 중…':'같은 시간이 지났어요. 어느 쪽이 더 넓게 퍼졌나요?';
+    if(t<20)rf=requestAnimationFrame(loop);else run=false}
+  $('#inkGo').addEventListener('click',function(){reset();cups.forEach(function(u){u.drop=0});run=true;loop.l=0;rf=requestAnimationFrame(loop)});
+  $('#inkRe').addEventListener('click',reset);
+  reset();
+  reg('sc-ink',{enter:function(){draw()},leave:function(){run=false;cancelAnimationFrame(rf)}});
+})();
+}catch(e){console.warn(e)}
+
+try{
+/* 1. 온도의 뜻 · 가열·냉각 그림 (움직이는 입자 상자 두 개) */
+(function(){var sv=$('#defSvg');if(!sv)return;
+  var P=[],rf=0,t0=0;for(var i=0;i<16;i++)P.push([(i%4)+.5+(Math.random()-.5)*.3,Math.floor(i/4)+.5+(Math.random()-.5)*.3,Math.random()*6.28,Math.random()*6.28]);
+  function box(x,hot,t){var g=hot?1.08:1,sz=300,cell=sz/4*(hot?1.0:.94),ox=x+(sz-cell*4)/2,s='<rect x="'+x+'" y="40" width="'+sz+'" height="300" rx="16" fill="'+(hot?'#fde8e3':'#e3f0fd')+'" stroke="'+(hot?'#C4391B':'#1A66D9')+'" stroke-width="3"/>';
+    var amp=hot?16:5,spd=hot?5.5:1.8;
+    P.forEach(function(p){var px=ox+p[0]*cell+Math.sin(t*spd+p[2])*amp,py=40+(300-cell*4)/2+p[1]*cell+Math.cos(t*spd*1.13+p[3])*amp;
+      s+='<circle cx="'+px+'" cy="'+py+'" r="15" fill="'+(hot?'#FF8A65':'#64B5F6')+'"/>'});
+    return s}
+  function draw(t){var s=box(0,false,t)+box(760,true,t);
+    s+=AR(340,150,720,150,'#C4391B',8)+TX(530,128,'가열',  '#C4391B',32)+AR(720,240,340,240,'#1A66D9',8)+TX(530,290,'냉각','#1A66D9',32);
+    s+=TX(150,385,'입자 운동이 둔함','#1A66D9',28)+TX(150,425,'온도가 낮음','#1A66D9',28)+TX(910,385,'입자 운동이 활발','#C4391B',28)+TX(910,425,'온도가 높음','#C4391B',28);
+    sv.innerHTML=s}
+  function loop(t){draw((t-t0)/1000);rf=requestAnimationFrame(loop)}
+  reg('sc-def',{enter:function(){t0=performance.now();cancelAnimationFrame(rf);rf=requestAnimationFrame(loop)},leave:function(){cancelAnimationFrame(rf)}});
+  draw(0);
+})();
+}catch(e){console.warn(e)}
+
+try{
+/* 1. 두드리기 · 문지르기 · 고체 입자 흔들림 (온도에 따른 흔들림, 화면은 과장) */
+(function(){var cv=$('#tapCv');if(!cv)return;
+  var W=1100,H=780,c=hiDPI(cv,W,H),T=20,ROOM=20,TAU=30,rub=false,hitT=-9,rf=0,t=0,run=false,ham=0,sand=0,EX=40;
+  var LX=740,LY=360,LR=280,G=[],sp=56;
+  for(var a=-5;a<=5;a++)for(var b=-5;b<=5;b++){var x=LX+b*sp+(a%2?sp/2:0),y=LY+a*sp*.87;if(Math.hypot(x-LX,y-LY)<LR+30)G.push([x,y,Math.random()*6.28,Math.random()*6.28,9+Math.random()*5,11+Math.random()*5])}
+  function amp(){var k=Math.sqrt((T+273.15)/(ROOM+273.15));return 3.2*(1+EX*(k-1))}
+  function draw(){c.clearRect(0,0,W,H);
+    /* 받침대와 동전 (100원 동전: 지름 24 mm) */
+    c.fillStyle='#3a3a3c';c.fillRect(80,600,420,70);c.fillStyle='#4a4a4e';c.fillRect(80,600,420,12);
+    var heat=Math.max(0,Math.min(1,(T-20)/50));
+    c.fillStyle='rgb('+Math.round(200+40*heat)+','+Math.round(200-40*heat)+','+Math.round(205-80*heat)+')';c.beginPath();c.ellipse(290,592,120,26,0,0,6.2832);c.fill();
+    c.strokeStyle='#8e8e93';c.lineWidth=3;c.stroke();c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(290,592,86,17,0,0,6.2832);c.fill();
+    /* 망치 */
+    var hy=ham>0?380+200*Math.sin(Math.min(1,ham)*Math.PI/2):380;
+    c.save();c.translate(290,hy);c.fillStyle='#8a6440';c.fillRect(-12,-260,24,240);c.fillStyle='#6e6e73';c.fillRect(-70,-20,140,70);c.fillStyle='#8e8e93';c.fillRect(-70,-20,140,14);c.restore();
+    /* 사포 블록 */
+    if(rub||sand>0){var sx=290+Math.sin(t*14)*60*(rub?1:0);c.fillStyle='#b08b5a';c.fillRect(sx-70,520,140,46);c.fillStyle='#d9b77e';c.fillRect(sx-70,556,140,10)}
+    /* 돋보기 연결선 */
+    c.strokeStyle='rgba(210,210,215,.35)';c.lineWidth=3;c.beginPath();c.moveTo(380,575);c.lineTo(LX-LR*.75,LY+LR*.66);c.moveTo(330,566);c.lineTo(LX-LR*.15,LY-LR*.99);c.stroke();
+    /* 확대한 입자 */
+    c.save();c.beginPath();c.arc(LX,LY,LR,0,6.2832);c.clip();c.fillStyle='#1c1c1f';c.fillRect(LX-LR,LY-LR,2*LR,2*LR);
+    var A=amp(),boost=1+1.4*Math.exp(-(t-hitT)/.35);
+    G.forEach(function(p){var dx=A*boost*(.75*Math.sin(p[4]*t+p[2])+.35*Math.sin(p[5]*1.7*t+p[3])),dy=A*boost*(.75*Math.cos(p[5]*t+p[3])+.35*Math.cos(p[4]*1.6*t+p[2]));
+      c.fillStyle='#E0A66B';c.beginPath();c.arc(p[0]+dx,p[1]+dy,21,0,6.2832);c.fill();c.fillStyle='rgba(255,255,255,.3)';c.beginPath();c.arc(p[0]+dx-7,p[1]+dy-7,6,0,6.2832);c.fill()});
+    c.restore();c.strokeStyle='#d2d2d7';c.lineWidth=8;c.beginPath();c.arc(LX,LY,LR,0,6.2832);c.stroke();
+    thermo(c,1068,120,420,T,0,80,true);
+    c.fillStyle='#a1a1a6';c.font='600 24px Pretendard Variable, system-ui';c.textAlign='center';c.fillText('동전 속 입자 (확대)',LX,LY+LR+44);
+    $('#tapT').textContent=T.toFixed(1)+' ℃'}
+  function loop(tt){var last=loop.l||tt,dt=Math.min(.04,(tt-last)/1000);loop.l=tt;if(!run)return;t+=dt;
+    T+=(ROOM-T)*dt/TAU; if(rub)T+=1.5*dt; T=Math.min(80,T);
+    if(ham>0){ham-=dt/.12;if(ham<=0){ham=0;T=Math.min(80,T+0.6);hitT=t;$('#tapMsg').textContent='쾅! 입자들이 더 세게 흔들려요.'}}
+    draw();rf=requestAnimationFrame(loop)}
+  function go(){if(run)return;run=true;loop.l=0;rf=requestAnimationFrame(loop)}
+  $('#tapHit').addEventListener('click',function(){if(ham<=0)ham=1});
+  var rb=$('#tapRub');function on(e){e.preventDefault();rub=true;$('#tapMsg').textContent='슥슥… 문지르는 동안 온도가 올라가요.'}function off(){if(rub){rub=false;$('#tapMsg').textContent='손을 떼면 주변으로 열을 내보내며 천천히 식어요.'}}
+  rb.addEventListener('pointerdown',on);rb.addEventListener('pointerup',off);rb.addEventListener('pointerleave',off);rb.addEventListener('pointercancel',off);
+  $('#tapRe').addEventListener('click',function(){T=ROOM;$('#tapMsg').textContent='가만히 두면 다시 실온(20 ℃)으로 식어요.'});
+  reg('sc-tap',{enter:function(){go()},leave:function(){run=false;rub=false;cancelAnimationFrame(rf)}});
+  draw();
+})();
+}catch(e){console.warn(e)}
+
+try{
+/* 확인 문제 · 입자 모형 (가)(나)(다) : 화살표 길이 = 빠르기 */
+(function(){var sv=$('#qmSvg');if(!sv)return;
+  var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+  var LEN={'가':42,'나':80,'다':18},s='';
+  ['가','나','다'].forEach(function(k,i){var x0=i*580;s+='<rect x="'+x0+'" y="20" width="520" height="300" rx="18" fill="rgba(255,255,255,.06)" stroke="#8e8e93" stroke-width="2"/>';
+    s+=TX(x0+260,350,'('+k+')','#f5f5f7',32);
+    for(var a=0;a<3;a++)for(var b=0;b<5;b++){var x=x0+60+b*100+(rnd()-.5)*30,y=80+a*90+(rnd()-.5)*24,th=rnd()*6.283,L=LEN[k]*(.8+rnd()*.4);
+      s+='<circle cx="'+x+'" cy="'+y+'" r="17" fill="#7cc4ff"/>'+AR(x+Math.cos(th)*19,y+Math.sin(th)*19,x+Math.cos(th)*(19+L),y+Math.sin(th)*(19+L),'#FFD60A',4)}});
+  sv.innerHTML=s})();
+}catch(e){console.warn(e)}

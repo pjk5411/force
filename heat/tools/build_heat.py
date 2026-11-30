@@ -1,0 +1,46 @@
+"""열 단원 차시 화면 만들기
+사용: python3 heat/tools/build_heat.py 1 20261130e   (저장소 맨 위에서)
+틀(장면 넘기기 · 판서 · 타이머 · 정답 보기)은 힘 단원 lesson3.html 에서 그대로 가져오고,
+장면은 heat/src/lessonN.scenes.html, 시뮬레이션은 heat/src/lessonN.sims.js 에서 읽어 heat/lessonN.html 을 만든다.
+"""
+import sys, re, json, pathlib
+
+R = pathlib.Path(__file__).resolve().parents[2]
+n, V = sys.argv[1], sys.argv[2]
+SRC = R / 'heat' / 'src'
+meta = json.loads((SRC / f'lesson{n}.meta.json').read_text(encoding='utf-8'))
+L = (R / 'lesson3.html').read_text(encoding='utf-8').split('\n')
+
+def rng(a, b):  # 1부터 세는 줄 번호, 양 끝 포함
+    return '\n'.join(L[a - 1:b])
+
+# 틀에서 가져오는 부분이 그대로인지 확인 (lesson3.html 이 바뀌면 여기서 멈춤)
+assert L[178] == '</style>', 'lesson3.html 줄 번호가 바뀌었어요: 179'
+assert L[195].startswith('<div id="stage">'), '196'
+assert L[462].startswith('<div id="kw">'), '463'
+assert L[727].startswith('function reg('), '728'
+assert L[1431] == 'try{' and L[1455].startswith('}catch'), '1432~1456'
+assert L[1591].startswith('/* ---------- 시작') and L[1596] == '</script>', '1592~1597'
+
+head = rng(1, 179)
+head = re.sub(r'<title>.*?</title>', f"<title>{meta['title']}</title>", head)
+head = head.replace('<meta name="lesson" content="force-3">', f'<meta name="lesson" content="{meta["id"]}">')
+head = re.sub(r'<!--\n=+.*?=+\n-->', '<!--\n 열 단원 ' + n + '차시 · heat/tools/build_heat.py 가 만든 파일이에요. 고칠 때는 heat/src 의 원본을 고치고 다시 만드세요.\n 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1\n-->', head, flags=re.S)
+extra_css = (SRC / 'heat.css').read_text(encoding='utf-8')
+head = head[:-len('</style>')] + extra_css + '\n</style>'
+
+frame = rng(461, 729).replace("var SECT={3:'중력'};", 'var SECT=' + json.dumps(meta['sect'], ensure_ascii=False) + ';')
+scenes = (SRC / f'lesson{n}.scenes.html').read_text(encoding='utf-8')
+sims = (SRC / f'lesson{n}.sims.js').read_text(encoding='utf-8')
+common = (SRC / 'heat-common.js').read_text(encoding='utf-8')
+
+out = '\n'.join([
+    head, rng(180, 197), scenes, frame,
+    rng(1432, 1456),
+    'try{\n' + common + '\n' + sims + '\n}catch(e){console.warn("sim block skipped",e&&e.message)}',
+    rng(1592, 1597),
+    f'<script src="heat-games.js?v={V}"></script>',
+    f'<script type="module" src="../live-tv.js?v={V}"></script>',
+    '</body>', '</html>', ''])
+(R / 'heat' / f'lesson{n}.html').write_text(out, encoding='utf-8')
+print('heat/lesson%s.html (%d KB)' % (n, len(out.encode()) // 1024))
