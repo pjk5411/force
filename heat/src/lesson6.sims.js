@@ -122,13 +122,13 @@ try{(function(){var p=$('#u6Pick');if(!p)return;
       if(f>.6){c.fillStyle='#f3d27a';c.beginPath();c.ellipse(250,394,50,10,0,0,6.2832);c.fill();for(var k=0;k<10;k++){var ph=(t*1.5+k/10)%1;c.globalAlpha=1-ph;dot(c,210+k*9,390-ph*60,3,'#fff')}c.globalAlpha=1}
       label(c,'금속 팬 '+(20+180*f).toFixed(0)+' ℃',260,500,'#FF9F0A',26);label(c,'같은 불, 같은 질량의 물 '+(20+80*fw).toFixed(0)+' ℃',260,545,'#64D2FF',24);
       axes(c,760,170,260,280);curve(c,760,170,260,280,function(u){return 1-Math.exp(-u*L/1.5)},'#FF9F0A',60);curve(c,760,170,260,280,function(u){return .45*(1-Math.exp(-u*L/12))},'#64D2FF',60);c.fillStyle='#FFD60A';c.fillRect(760+260*tt/L,170,3,280)}},
-    {btn:'해풍과 육풍',how:['비열','대류'],lines:['낮에는 육지가 빨리 데워져 바다에서 육지로 해풍이,','밤에는 육지가 빨리 식어 육지에서 바다로 육풍이 불어요.'],draw:function(c,W,H,t){var L=16,day=(t%L)<8;
-      c.fillStyle=day?'#4a8cc8':'#0b1630';c.fillRect(40,110,1000,380);if(day){dot(c,180,170,36,'#FFD60A')}else{dot(c,180,170,30,'#e5e5ea');dot(c,194,160,26,'#0b1630')}
-      c.fillStyle='#E3B04B';c.fillRect(40,430,500,60);c.fillStyle='#2f6fae';c.fillRect(540,430,500,60);label(c,day?'낮 · 해풍':'밤 · 육풍',540,160,'#FFD60A',34);
-      label(c,day?'육지 (빨리 뜨거워짐)':'육지 (빨리 식음)',290,470,'#3a2000',22);label(c,day?'바다 (천천히)':'바다 (천천히)',790,470,'#fff',22);
-      for(var k=0;k<30;k++){var ph=(t*.08+k/30)%1,x,y,side=day?1:-1,cxL=day?290:790,cxS=day?790:290,P=ph*4;
-        if(P<1){x=cxS+(cxL-cxS)*P;y=410}else if(P<2){x=cxL;y=410-(P-1)*200}else if(P<3){x=cxL+(cxS-cxL)*(P-2);y=210}else{x=cxS;y=210+(P-3)*200}
-        x+=(k%3-1)*30;dot(c,x,y,7,P>1&&P<2?'#FF6A3D':P>3?'#64D2FF':'#ffffff')}}},
+    {btn:'해풍과 육풍',how:['비열','대류'],lines:['낮에는 육지가 빨리 데워져 육지 위 공기가 올라가고 바다에서 육지로 해풍이,','밤에는 육지가 빨리 식어 반대로 육지에서 바다로 육풍이 불어요.'],draw:function(c,W,H,t,s){var L=24,day=(t%L)<L/2;
+      if(!s.b){s.b=new FBox(48,22,{T0:22,buoy:.07,kappa:.03,damp:.03},160)}var F=s.b.F;F.heat=day?[[0,23,21,21,34,.8],[24,47,21,21,22,.8],[0,47,0,0,22,.05]]:[[0,23,21,21,13,.8],[24,47,21,21,22,.8],[0,47,0,0,22,.05]];s.b.tick(t,10);
+      c.fillStyle=day?'#4a8cc8':'#0b1630';c.fillRect(40,110,1000,400);if(day)dot(c,120,160,30,'#FFD60A');else{dot(c,120,160,26,'#e5e5ea');dot(c,134,150,22,'#0b1630')}
+      c.globalAlpha=.35;for(var j=0;j<22;j++)for(var i2=0;i2<48;i2++){c.fillStyle=tColor(F.T[j*48+i2],14,32);c.fillRect(40+i2*1000/48,130+j*380/22,1000/48+.6,380/22+.6)}c.globalAlpha=1;s.b.draw(c,40,130,1000,380,16,30,0,true);
+      c.fillStyle='#E3B04B';c.fillRect(40,510,500,60);c.fillStyle='#2f6fae';c.fillRect(540,510,500,60);
+      var u=0;for(var i=0;i<48;i++)u+=F.u[20*48+i];label(c,(day?'낮 · ':'밤 · ')+(day?'해풍 (바다 → 육지)':'육풍 (육지 → 바다)'),540,160,'#FFD60A',30);
+      label(c,day?'육지 (빨리 뜨거워짐)':'육지 (빨리 식음)',290,550,'#3a2000',22);label(c,'바다 (온도가 천천히 변함)',790,550,'#fff',22);label(c,'점: 공기 · 색: 온도',1030,200,'#e5e5ea',20,'right')}},
     {btn:'우리 몸의 체온',how:['비열'],lines:['몸의 약 70 %는 비열이 큰 물이에요.','바깥 온도가 크게 바뀌어도 체온은 거의 그대로예요.'],draw:function(c,W,H,t){var To=20+15*Math.sin(t*.6);
       var g=c.createLinearGradient(0,110,0,520);g.addColorStop(0,tColor(To,0,40));g.addColorStop(1,'#1c1c1e');c.globalAlpha=.5;c.fillStyle=g;c.fillRect(40,110,1000,410);c.globalAlpha=1;
       var x=420,y=480,h=330,hd=h/7.5;dot(c,x,y-h+hd/2,hd/2,'#e0a66b');rr(c,x-hd*.8,y-h+hd,hd*1.6,h*.4,hd*.5,'#5e5ce6');rr(c,x-hd*.7,y-h*.47,hd*.6,h*.47,hd*.3,'#3a3a6a');rr(c,x+hd*.1,y-h*.47,hd*.6,h*.47,hd*.3,'#3a3a6a');
