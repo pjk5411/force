@@ -1,0 +1,75 @@
+
+<!-- ============ 3. 모닥불 하나, 열이 가는 길 셋 ============ -->
+<section class="scene s-dark" id="sc-fire" data-title="3 · 모닥불에서 열이 가는 길" data-sec="3">
+  <div class="head"><div class="tag">3 열의 이동 · 들어가기</div><h1>모닥불 하나, 열이 가는 길은 셋</h1></div>
+  <svg id="fireSvg" class="abs" style="left:120px;top:220px" width="1100" height="780" viewBox="0 0 1100 780"></svg>
+  <div class="abs card st" data-s="1" style="left:1260px;top:240px;width:540px;padding:26px 34px"><div class="mid"><b style="color:#FF9F0A">① 쇠막대 손잡이</b>가 뜨거워져요.</div><div class="mute" style="font-size:26px;margin-top:6px">고체 속으로 · 오늘 배울 <b>전도</b></div></div>
+  <div class="abs card st" data-s="2" style="left:1260px;top:440px;width:540px;padding:26px 34px"><div class="mid"><b style="color:#30D158">② 주전자의 물</b> 전체가 끓어요.</div><div class="mute" style="font-size:26px;margin-top:6px">액체·기체가 움직이며 · 다음 시간 <b>대류</b></div></div>
+  <div class="abs card st" data-s="3" style="left:1260px;top:640px;width:540px;padding:26px 34px"><div class="mid"><b style="color:#FFD60A">③ 불 옆의 사람</b>이 따뜻해요.</div><div class="mute" style="font-size:26px;margin-top:6px">물질 없이 직접 · 다음 시간 <b>복사</b></div></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">모닥불 하나에서 열이 세 가지 길로 퍼져요. (1단계) 쇠막대를 따라 손잡이까지 열이 가요. 오늘 배울 전도예요. (2단계) 주전자 속 물 전체가 뜨거워지는 건 물이 움직이며 열을 나르는 대류예요. (3단계) 불 옆에 앉으면 닿지 않아도 따뜻한 건 복사예요. 대류와 복사는 다음 시간에 배워요.</div>
+</section>
+
+<!--PREDICT-->
+
+<!-- ============ 3. 전도 · 입자 모형 ============ -->
+<section class="scene s-dark" id="sc-chain" data-title="3 · 전도 · 입자의 운동이 차례로" data-sec="3">
+  <div class="head"><div class="tag">3 전도 · 입자 모형</div><h1>막대 속 입자는 어떻게 열을 전할까?</h1></div>
+  <canvas id="chCv" class="abs pbx nonav" style="left:120px;top:220px"></canvas>
+  <span class="exb on" style="left:140px;top:236px">입자의 흔들림 차이를 키워서 보여 줘요</span>
+  <div class="abs card nonav" style="left:120px;top:800px;width:780px;padding:22px 32px">
+    <div class="seg"><button class="btn" id="chHeat">불 켜기</button><button class="btn ghost" id="chRe">처음으로</button><button class="tog" id="chTrace" style="margin-left:10px"><i></i>입자 하나 표시</button></div>
+  </div>
+  <div class="abs card st" data-s="1" style="left:940px;top:800px;width:860px;padding:22px 34px">
+    <div class="mid" style="line-height:1.7">입자의 운동이 이웃한 입자에 차례로 전달되어 열이 이동하는 현상 :<span class="blank" data-s="1" style="min-width:140px"><i class="no">1</i><b class="ans">전도</b></span></div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">금속 막대 속 입자를 크게 확대했어요. 「불 켜기」를 누르면 왼쪽 끝 입자들이 활발하게 흔들리기 시작해요. 그 흔들림이 옆 입자로, 또 그 옆 입자로 차례로 전해지죠? 막대 아래 색 띠는 온도예요. 「입자 하나 표시」를 켜고 노란 입자를 보세요. 제자리에서 흔들리기만 하고 오른쪽 끝까지 가지 않아요. 입자가 이동하는 게 아니라 운동이 전달되는 거예요. (1단계) 이것을 전도라고 해요.</div>
+</section>
+
+<!-- ============ 3. 탐구 · 열화상 카메라 ============ -->
+<section class="scene s-black" id="sc-ir" data-title="3 · 탐구 · 열화상 카메라로 전도 비교" data-sec="3">
+  <div class="head"><div class="tag">3 전도 · 탐구 (시뮬레이션)</div><h1>열화상 카메라로 세 막대를 비교해요</h1></div>
+  <canvas id="irCv" class="abs pbx nonav" style="left:120px;top:220px"></canvas>
+  <div class="abs card nonav" style="left:1300px;top:220px;width:500px;padding:26px 32px">
+    <div class="seg"><button class="btn" id="irGo">가열하기</button><button class="btn ghost" id="irRe">처음으로</button></div>
+    <div class="rd2" style="margin-top:20px">지난 시간 <b id="irClock">0분 0초</b></div>
+    <div class="mute" style="font-size:24px;margin-top:6px">화면은 실제보다 30배 빠르게 흘러요.</div>
+    <div class="rd2" id="irRead" style="margin-top:16px;font-size:26px;line-height:1.7"></div>
+  </div>
+  <div class="abs card st" data-s="1" style="left:1300px;top:790px;width:500px;padding:22px 32px">
+    <div class="mid" style="line-height:1.8">열이 빨리 전도되는 순서<br><span class="blank" data-s="1" style="min-width:110px"><i class="no">2</i><b class="ans">구리</b></span> &gt; 철 &gt;<span class="blank" data-s="1" style="min-width:110px"><i class="no">3</i><b class="ans">유리</b></span></div>
+    <div class="mid st" data-s="2" style="margin-top:8px">금속은 열을 잘 전도해요.</div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">구리, 철, 유리 막대의 왼쪽 끝을 똑같이 가열하고 열화상 카메라로 찍는 실험이에요. 열화상 카메라는 온도가 높을수록 노랗고 밝게, 낮을수록 어둡게 보여 줘요. 「가열하기」를 누르면 실제 막대의 열 성질로 계산해서 30배 빠르게 보여 줘요. 어느 막대가 가장 먼저 멀리까지 밝아지나요? 오른쪽 숫자는 가열한 끝에서 10 cm 떨어진 곳의 온도예요. (1단계) 구리가 가장 빠르고, 철, 유리 순이에요. 유리는 몇 분이 지나도 거의 그대로죠. (2단계) 금속은 열을 잘 전도해요.</div>
+</section>
+
+<!-- ============ 3. 같은 온도인데 왜 더 차가울까? ============ -->
+<section class="scene s-dark" id="sc-feel" data-title="3 · 같은 온도인데 왜 더 차가울까?" data-sec="3">
+  <div class="head"><div class="tag">3 전도 · 생활 속 궁금증</div><h1>둘 다 15 ℃인데, 왜 철이 더 차가울까?</h1></div>
+  <div class="abs nonav" id="feelPick" style="left:120px;top:220px;width:1680px;display:flex;gap:14px;flex-wrap:wrap"></div>
+  <canvas id="feelCv" class="abs pbx nonav" style="left:120px;top:330px"></canvas>
+  <div class="abs card st" data-s="1" style="left:1240px;top:330px;width:560px;padding:26px 34px">
+    <div class="mid" style="line-height:1.8">온도가 같아도 열을 잘<span class="blank" data-s="1" style="min-width:130px"><i class="no">4</i><b class="ans">전도</b></span>하는 물체는 손의 열을 빨리 가져가서 더 차갑게 느껴진다.</div>
+  </div>
+  <div class="abs card st" data-s="2" style="left:1240px;top:640px;width:560px;padding:24px 34px">
+    <div class="mid" style="line-height:1.6;font-size:28px">차가운 기운이 손으로 오는 것이 아니에요. <b>열이 손에서 물체로</b> 이동해요.</div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">위에서 물체 두 개를 골라 손을 대 보세요. 두 물체 모두 15 ℃예요. 왼쪽 손과 오른쪽 손이 느끼는 온도는 맞닿은 면의 온도예요. 이 값은 피부와 물체의 실제 열 성질로 계산했어요. 나무는 맞닿은 면이 28 ℃쯤이라 덜 차갑고, 철은 16 ℃쯤이라 아주 차가워요. 노란 화살표 굵기는 손에서 빠져나가는 열의 빠르기예요. (1단계) 온도가 같아도 열을 잘 전도하는 물체가 손의 열을 빨리 가져가서 더 차갑게 느껴져요. (2단계) 차가운 기운이 오는 게 아니라 열이 손에서 빠져나가는 거예요.</div>
+</section>
+
+<!-- ============ 3. 생활 속 전도 ============ -->
+<section class="scene s-dark" id="sc-use" data-title="3 · 생활 속 전도" data-sec="3">
+  <div class="head"><div class="tag">3 전도 · 생활 속에서</div><h1>생활 속 전도, 열은 어디로 갈까?</h1></div>
+  <div class="abs nonav" id="useCPick" style="left:120px;top:230px;width:560px;display:grid;grid-template-columns:1fr 1fr;gap:16px"></div>
+  <div class="abs card" style="left:720px;top:230px;width:1080px;height:760px;padding:0;overflow:hidden" id="useCPanels">
+    <div class="mid mute pickhint" style="position:absolute;left:0;right:0;top:340px;text-align:center">왼쪽에서 하나 골라 보세요</div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">생활 속에서 전도를 이용하거나 막는 예예요. 하나씩 고르면서 열이 어디에서 어디로 가는지, 왜 그 재료를 썼는지 이야기해 봐요. 냄비 손잡이처럼 열이 잘 전도되지 않는 재료를 쓰는 곳도 있어요.</div>
+</section>
+
+<!--Q:q-rods-->
+<!--Q:q-cold-->

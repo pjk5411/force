@@ -102,8 +102,9 @@ def q_scene(m, qid, last):
     top = 236 + (60 if len(q['q']) > 44 else 0)
     if sv:
         w, h = sv
-        body = f'<svg id="{q.get("svgid", "sv-" + qid)}" class="abs" style="left:{120 + (1680 - w) // 2}px;top:{top + 80}px" width="{w}" height="{h}" viewBox="0 0 {w} {h}"></svg>'
-        otop = top + 80 + h + 20
+        sy = top + (120 if len(q['q']) > 44 else 80)
+        body = f'<svg id="{q.get("svgid", "sv-" + qid)}" class="abs" style="left:{120 + (1680 - w) // 2}px;top:{sy}px" width="{w}" height="{h}" viewBox="0 0 {w} {h}"></svg>'
+        otop = sy + h + 20
     else:
         body, otop = '', top + 150
     grid = q.get('grid', bool(sv))
@@ -120,7 +121,7 @@ def q_scene(m, qid, last):
   <div class="abs" style="left:120px;top:{top - 10}px;width:1400px;font-size:{38 if len(q['q']) > 44 else 42}px;line-height:1.45">{q['q']}</div>
   {body}
   <div class="abs" style="left:120px;top:{otop}px;width:1680px;{lay}">{opts}</div>
-  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:900px;width:1680px;padding:20px 44px">
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:915px;width:1680px;padding:18px 44px">
     <div style="font-size:29px;line-height:1.5">{q['exp']}</div>
   </div>
   <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>

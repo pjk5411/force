@@ -103,8 +103,8 @@ try{
 
 try{
 /* 확인 문제 그래프 · 열 이동 방향 */
-(function(){var sv=$('#qgSvg');if(sv){var x0=90,y0=260,W=820,s='';
-  function X(t){return x0+t/8*W}function Y(T){return y0-T/80*230}
+(function(){var sv=$('#qgSvg');if(sv){var x0=90,y0=235,W=820,s='';
+  function X(t){return x0+t/8*W}function Y(T){return y0-T/80*205}
   s+='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+y0+'" stroke="#8e8e93" stroke-width="2"/><line x1="'+x0+'" y1="20" x2="'+x0+'" y2="'+y0+'" stroke="#8e8e93" stroke-width="2"/>';
   for(var T=0;T<=80;T+=20){s+=TX(x0-14,Y(T)+8,T,'#a1a1a6',22,'end');if(T)s+='<line x1="'+x0+'" y1="'+Y(T)+'" x2="'+(x0+W)+'" y2="'+Y(T)+'" stroke="#3a3a3c"/>'}
   for(var t=0;t<=8;t++)s+=TX(X(t),y0+28,t,'#a1a1a6',22);
