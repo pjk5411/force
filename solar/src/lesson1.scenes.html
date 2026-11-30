@@ -1,0 +1,75 @@
+
+<!-- ============ 1. 태양계를 내려다보면 ============ -->
+<section class="scene s-black" id="sc-system" data-title="1 · 태양계를 위에서 내려다보면" data-sec="1">
+  <div class="head"><div class="tag">1 태양계 구성 천체 · 들어가기</div><h1>태양계를 위에서 내려다보면</h1></div>
+  <canvas id="sysCv" class="abs pbx nonav" style="left:120px;top:210px"></canvas>
+  <div class="abs exb on" style="left:140px;top:226px">크기와 거리는 실제 비율과 달라요 · 공전 빠르기는 실제 비율</div>
+  <div class="abs card nonav" style="left:1260px;top:210px;width:540px;padding:24px 32px">
+    <div class="seg"><button class="btn" id="sysGo">멈추기</button><button class="btn ghost" id="sysRe">처음으로</button></div>
+    <div class="eqrow" style="margin-top:14px"><span>빠르기</span><input id="sysSp" type="range" min="0" max="4" step="1" value="2" aria-label="빠르기"><b id="sysSpo" style="font-size:26px">1초에 1년</b></div>
+    <label class="tog on" id="sysName" style="margin-top:10px"><i></i>이름 보기</label>
+    <div class="rd2" style="margin-top:12px">지난 시간 <b id="sysT">0.0년</b></div>
+    <div class="mute" style="font-size:22px;margin-top:6px;line-height:1.45">지구가 한 바퀴 돌 때 해왕성은 아주 조금만 움직여요.</div>
+  </div>
+  <div class="abs card st" data-s="1" style="left:1260px;top:600px;width:540px;padding:24px 32px">
+    <div class="mid" style="line-height:1.75">태양계 : 태양과 태양 주위를<span class="blank" data-s="1" style="min-width:110px"><i class="no">1</i><b class="ans">공전</b></span>하는 천체, 그리고 이들이 차지하는<span class="blank" data-s="1" style="min-width:110px"><i class="no">2</i><b class="ans">공간</b></span></div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태양계를 북극 쪽 하늘 위에서 내려다본 모습이에요. 크기와 거리는 화면에 넣으려고 줄였지만, 공전하는 빠르기는 실제 비율 그대로예요. 1초가 1년이에요. 안쪽 행성은 빨리 돌고 바깥쪽 행성은 아주 느리게 돌죠? 화성과 목성 사이에 작은 알갱이처럼 보이는 것들이 소행성이고, 길쭉한 타원을 그리며 들어왔다 나가는 것이 혜성이에요. 혜성 꼬리가 어느 쪽을 향하는지도 잘 보세요. (1단계) 태양과, 태양 주위를 공전하는 천체들, 그리고 이들이 차지하는 공간을 모두 합쳐 태양계라고 해요.</div>
+</section>
+
+<!--PREDICT-->
+
+<!-- ============ 1. 태양계의 가족 ============ -->
+<section class="scene s-dark" id="sc-members" data-title="1 · 탐구 · 태양계 구성 천체의 특징" data-sec="1">
+  <div class="head"><div class="tag">1 태양계 구성 천체 · 탐구</div><h1>태양계에는 어떤 천체가 있을까?</h1></div>
+  <div class="abs nonav" id="mbPick" style="left:120px;top:230px;width:560px;display:grid;grid-template-columns:1fr 1fr;gap:16px"></div>
+  <div class="abs card" style="left:720px;top:230px;width:1080px;height:760px;padding:0;overflow:hidden" id="mbPanels">
+    <div class="mid mute pickhint" style="position:absolute;left:0;right:0;top:340px;text-align:center">왼쪽에서 하나 골라 보세요</div>
+  </div>
+  <div class="abs card st" data-s="1" style="left:120px;top:690px;width:560px;padding:22px 30px">
+    <div class="mid" style="line-height:1.7;font-size:30px">스스로 빛을 내는 천체는<span class="blank" data-s="1" style="min-width:100px"><i class="no">3</i><b class="ans">태양</b></span>뿐이고, 나머지는 햇빛을 반사해서 보여요.</div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태양계 가족을 하나씩 살펴봐요. 모둠별로 맡은 천체를 골라서 특징을 활동지에 정리해도 좋아요. 무엇의 주위를 도는지, 모양이 어떤지, 스스로 빛을 내는지 세 가지를 꼭 확인하세요. (1단계) 태양계에서 스스로 빛을 내는 천체는 태양뿐이에요. 행성, 달, 혜성은 모두 햇빛을 반사해서 밝게 보이는 거예요.</div>
+</section>
+
+<!-- ============ 1. 여덟 행성 ============ -->
+<section class="scene s-black" id="sc-planets" data-title="1 · 여덟 행성의 특징" data-sec="1">
+  <div class="head"><div class="tag">1 태양계 구성 천체 · 행성</div><h1>태양에서 가까운 순서로, 여덟 행성</h1></div>
+  <svg id="plSvg" class="abs nonav" style="left:120px;top:200px" width="1680" height="440" viewBox="0 0 1680 440"></svg>
+  <div class="abs nonav" style="left:1440px;top:150px"><label class="tog" id="plReal"><i></i>실제 크기 비율</label></div>
+  <div class="abs card" id="plCard" style="left:120px;top:660px;width:1680px;height:320px;padding:30px 44px">
+    <div class="mid mute">행성을 눌러 보세요</div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태양에서 가까운 순서대로 수성, 금성, 지구, 화성, 목성, 토성, 천왕성, 해왕성이에요. 행성을 하나씩 눌러 특징을 확인해요. 오른쪽 위 「실제 크기 비율」을 켜면 실제 지름 비율대로 바뀌어요. 지구가 얼마나 작은지, 목성과 토성이 얼마나 큰지 비교해 보세요. 왼쪽 끝의 커다란 곡선은 태양의 가장자리예요. 태양 지름은 지구의 약 109배예요.</div>
+</section>
+
+<!-- ============ 1. 얼마나 넓을까 ============ -->
+<section class="scene s-dark" id="sc-scale" data-title="1 · 해 보기 · 축소 모형으로 본 태양계" data-sec="1">
+  <div class="head"><div class="tag">1 태양계 구성 천체 · 해 보기</div><h1>태양을 공 하나로 줄이면, 지구는 어디에?</h1></div>
+  <div class="abs nonav" id="scPick" style="left:120px;top:210px;display:flex;gap:16px"></div>
+  <svg id="scSvg" class="abs" style="left:120px;top:320px" width="1680" height="660" viewBox="0 0 1680 660"></svg>
+  <div class="abs card st" data-s="1" style="left:1160px;top:200px;width:640px;padding:20px 30px">
+    <div class="mid" style="line-height:1.7;font-size:30px">천체의 크기에 비해 천체 사이의 거리는 매우<span class="blank" data-s="1" style="min-width:110px"><i class="no">4</i><b class="ans">멀다</b></span></div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">이번에는 실제 비율을 그대로 지켜서 태양계를 줄여 볼게요. 위에서 태양 대신 쓸 공을 골라요. 축구공을 고르면, 지구는 지름 2 mm쯤인 좁쌀만 하고, 태양에서 약 24 m 떨어져 있어요. 교실 앞에서 운동장 쪽으로 한참 가야 하죠. 해왕성은 무려 700 m 넘게 떨어져 있어요. 아래 줄은 거리를 실제 비율로 그린 거예요. 행성이 점보다 작아서 보이지 않을 정도예요. 숫자를 외울 필요는 없어요. (1단계) 핵심은 이거예요. 천체의 크기에 비해 천체 사이의 거리는 매우 멀어요. 그래서 교과서 그림은 크기와 거리를 실제와 다르게 그린 거예요.</div>
+</section>
+
+<!-- ============ 1. 분류 흐름도 ============ -->
+<section class="scene s-light" id="sc-sort" data-title="1 · 정리 · 천체 분류 흐름도" data-sec="1">
+  <div class="head"><div class="tag">1 태양계 구성 천체 · 정리</div><h1>질문 몇 개로 천체를 나눠 보자</h1></div>
+  <div class="abs nonav" id="srPick" style="left:120px;top:220px;width:300px;display:flex;flex-direction:column;gap:12px"></div>
+  <svg id="srSvg" class="abs nonav" style="left:460px;top:200px" width="1340" height="650" viewBox="0 0 1340 650"></svg>
+  <div class="abs card nonav" style="left:460px;top:860px;width:1340px;padding:18px 34px;display:flex;align-items:center;gap:24px">
+    <div class="mid" id="srMsg" style="flex:1;line-height:1.5">왼쪽에서 천체를 고르고 「다음 질문」을 눌러요.</div>
+    <button class="btn" id="srNext">다음 질문</button><button class="btn ghost" id="srAll">끝까지</button>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">이제 배운 특징을 질문으로 바꿔서 천체를 나눠 봐요. 왼쪽에서 천체를 하나 고르고 「다음 질문」을 누를 때마다 한 칸씩 내려가요. 누르기 전에 예인지 아니요인지 먼저 말해 보세요. 타이탄은 수성보다 크지만 토성을 돌아서 위성이에요. 세레스는 소행성이 많은 곳에 있지만 둥글어서 왜소 행성이에요. 크기만 보고 나누면 안 된다는 걸 기억해요.</div>
+</section>
+
+<!--Q:q-sat-->
+<!--Q:q-comet-->
