@@ -39,6 +39,7 @@ export const UNITS = [
       { id: 'heat-4', n: 4, title: '대류와 복사', std: ['9과03-02'] },
       { id: 'heat-5', n: 5, title: '열의 이동 정리 · 단열', std: ['9과03-02'] },
       { id: 'heat-6', n: 6, title: '비열', std: ['9과03-03'] },
+      { id: 'heat-7', n: 7, title: '열팽창', std: ['9과03-03'] },
     ],
   },
   {
