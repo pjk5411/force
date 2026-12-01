@@ -31,7 +31,7 @@
 
   function box(html, onReady) {
     close();
-    const b = document.createElement('div'); b.id = 'fbBox'; b.innerHTML = html; document.body.appendChild(b);
+    const b = document.createElement('div'); b.id = 'fbBox'; b.className = 'nonav ui'; b.innerHTML = html; document.body.appendChild(b);
     b.addEventListener('keydown', (e) => e.stopPropagation()); b.addEventListener('keyup', (e) => e.stopPropagation());
     onReady && onReady(b); return b;
   }
@@ -51,7 +51,7 @@
     on = v; let L = document.getElementById('fbLayer');
     if (!on) { if (L) L.remove(); close(); pins(); return; }
     if (!L) {
-      L = document.createElement('div'); L.id = 'fbLayer'; L.innerHTML = '<div class="fbTip">고칠 곳을 누르세요 · 끝내려면 M 또는 Esc</div>'; document.body.appendChild(L);
+      L = document.createElement('div'); L.id = 'fbLayer'; L.className = 'nonav ui'; L.innerHTML = '<div class="fbTip">고칠 곳을 누르세요 · 끝내려면 M 또는 Esc</div>'; document.body.appendChild(L);
       L.addEventListener('pointerdown', (e) => {
         e.preventDefault(); e.stopPropagation();
         const st = stage(), r = st ? st.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
