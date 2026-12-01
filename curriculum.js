@@ -87,6 +87,7 @@ export const UNITS = [
       { id: 'solar-2', n: 2, title: '행성 관측과 행성 분류', std: ['9과07-01'] },
       { id: 'solar-3', n: 3, title: '태양의 표면과 대기', std: ['9과07-02'] },
       { id: 'solar-4', n: 4, title: '태양 활동과 지구', std: ['9과07-02'] },
+      { id: 'solar-5', n: 5, title: '자전과 일주 운동', std: ['9과07-03'] },
     ],
   },
 ];
