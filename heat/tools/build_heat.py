@@ -1,5 +1,5 @@
 """열 단원 차시 화면 만들기
-사용: python3 heat/tools/build_heat.py 1 20261201d   (저장소 어디서나) · 여러 차시: build_heat.py all 20261201d
+사용: python3 heat/tools/build_heat.py 1 20261201e   (저장소 어디서나) · 여러 차시: build_heat.py all 20261201e
 틀(장면 넘기기 · 판서 · 타이머 · 정답 보기)은 힘 단원 lesson3.html 에서 그대로 가져오고,
 장면은 heat/src/lessonN.scenes.html, 시뮬레이션은 heat/src/lessonN.sims.js 에서 읽어 heat/lessonN.html 을 만든다.
 """
