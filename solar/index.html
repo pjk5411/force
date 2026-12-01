@@ -30,6 +30,7 @@ a.c .p{color:#a1a1a6;font-size:15px;margin-top:8px}
   <div class="grid">
     <a class="c" href="lesson1.html"><div class="n">1차시</div><div class="t">태양계 구성 천체</div><div class="p">태양계 내려다보기, 태양계 가족, 여덟 행성, 축소 모형, 분류 흐름도 · 게임 천체 분류 레이스</div></a>
     <a class="c" href="lesson2.html"><div class="n">2차시</div><div class="t">행성 관측과 행성 분류</div><div class="p">가상 망원경(달·목성 위성·토성 고리), 그래프로 두 무리 나누기, 탐사선 단면 모션 · 게임 탐사선 관제소</div></a>
+    <a class="c" href="lesson3.html"><div class="n">3차시</div><div class="t">태양의 표면과 대기</div><div class="p">투영판으로 흑점 이동 관측, 광구·쌀알 무늬(대류)·흑점 확대, 개기 일식으로 보는 채층·코로나·홍염·플레어 · 게임 흑점 추적</div></a>
   </div>
   <div class="row">
     <a href="../student.html">학생 입장 화면</a>
@@ -42,7 +43,7 @@ a.c .p{color:#a1a1a6;font-size:15px;margin-top:8px}
 </div>
 <script type="module">
 // 차시마다 성취기준 표시 (curriculum.js 와 자동으로 맞춰짐)
-import { LESSONS } from '../curriculum.js?v=20261201c';
+import { LESSONS } from '../curriculum.js?v=20261201d';
 document.querySelectorAll('a.c[href^="lesson"]').forEach((a) => {
   const n = (a.getAttribute('href').match(/lesson(\d+)/) || [])[1], l = LESSONS['solar-' + n];
   if (!l) return;

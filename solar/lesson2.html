@@ -844,7 +844,7 @@ window.SA=(function(){
     c.save();c.beginPath();c.arc(x,y,r,0,6.2832);c.clip();
     if(r>40){gran().forEach(function(q){var b=.5+.5*Math.sin(t*q[4]+q[3]);c.fillStyle=b>.5?'rgba(255,240,190,'+(.1+.2*(b-.5))+')':'rgba(170,70,0,'+(.12*(.5-b))+')';c.beginPath();c.arc(x+q[0]*r,y+q[1]*r,q[2]*r*(.85+.3*b),0,6.2832);c.fill()});
       /* 흑점: 태양 자전으로 천천히 이동 */
-      [[0,-.28,.05],[.16,-.36,.025],[.1,-.22,.02],[2.6,.3,.045]].forEach(function(s){var lo=s[0]+t*.05-1,cz=Math.cos(lo);if(cz<.1)return;var px=x+r*Math.sin(lo)*Math.cos(s[1]),py=y-r*Math.sin(s[1]);
+      if(!o.noSpots)[[0,-.28,.05],[.16,-.36,.025],[.1,-.22,.02],[2.6,.3,.045]].forEach(function(s){var lo=s[0]+t*.05-1,cz=Math.cos(lo);if(cz<.1)return;var px=x+r*Math.sin(lo)*Math.cos(s[1]),py=y-r*Math.sin(s[1]);
         c.fillStyle='rgba(120,50,10,.55)';c.beginPath();c.ellipse(px,py,s[2]*r*1.6*cz,s[2]*r*1.6,0,0,6.2832);c.fill();c.fillStyle='rgba(40,15,5,.85)';c.beginPath();c.ellipse(px,py,s[2]*r*cz,s[2]*r,0,0,6.2832);c.fill()})}
     g=c.createRadialGradient(x,y,r*.55,x,y,r);g.addColorStop(0,'rgba(120,40,0,0)');g.addColorStop(1,'rgba(150,50,0,.55)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore()}
   /* 소행성: 굴러가는 덩어리 */
@@ -1018,7 +1018,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="solar-games.js?v=20261201c"></script>
-<script type="module" src="../live-tv.js?v=20261201c"></script>
+<script src="solar-games.js?v=20261201d"></script>
+<script type="module" src="../live-tv.js?v=20261201d"></script>
 </body>
 </html>

@@ -85,6 +85,7 @@ export const UNITS = [
     lessons: [
       { id: 'solar-1', n: 1, title: '태양계 구성 천체', std: ['9과07-01'] },
       { id: 'solar-2', n: 2, title: '행성 관측과 행성 분류', std: ['9과07-01'] },
+      { id: 'solar-3', n: 3, title: '태양의 표면과 대기', std: ['9과07-02'] },
     ],
   },
 ];
