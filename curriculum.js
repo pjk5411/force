@@ -84,6 +84,7 @@ export const UNITS = [
     // 차시를 만들 때마다 여기에 더해요 (2~8차시 예정)
     lessons: [
       { id: 'solar-1', n: 1, title: '태양계 구성 천체', std: ['9과07-01'] },
+      { id: 'solar-2', n: 2, title: '행성 관측과 행성 분류', std: ['9과07-01'] },
     ],
   },
 ];

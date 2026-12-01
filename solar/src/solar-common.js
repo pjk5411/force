@@ -13,7 +13,7 @@ var PL=[
   {k:'sa',n:'토성',d:116460,a:9.537,T:29.46,c:'#e5d09c',t:'목성형'},
   {k:'ur',n:'천왕성',d:50724,a:19.19,T:84.01,c:'#93d9df',t:'목성형'},
   {k:'ne',n:'해왕성',d:49244,a:30.07,T:164.8,c:'#4a72dc',t:'목성형'}];
-var PLK={};PL.forEach(function(p){PLK[p.k]=p});
+var PLK={};PL.forEach(function(p){PLK[p.k]=p});window.PL=PL;window.PLK=PLK;
 var _gid=0;
 
 /* 행성 SVG: k 종류, (x,y) 중심, r 반지름, o.lit=false 이면 그늘 없이 */
@@ -172,5 +172,42 @@ window.SA=(function(){
   var ST={};function stars(c,W,H,t,n,seed,drift){var key=W+'x'+H+'x'+n+'x'+(seed||1);if(!ST[key]){var q=R(seed||1),a=[];for(var i=0;i<n;i++)a.push([q()*W,q()*H,q()*1.5+.3,q()*6.28,q()]);ST[key]=a}
     ST[key].forEach(function(s){var x=((s[0]-(drift||0)*(.3+s[4]))%W+W)%W;c.fillStyle='rgba(255,255,255,'+(.35+.35*Math.sin(t*1.5+s[3]))+')';c.fillRect(x,s[1],s[2],s[2])})}
   function glow(c,x,y,r,col){var g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
-  return {body:body,sun:sun,rock:rock,comet:comet,stars:stars,glow:glow,R:R};
+  /* 달 (위상): ph 0 = 삭, π/2 = 상현, π = 망, 3π/2 = 하현 · 북반구에서 본 모습(차는 동안 오른쪽이 밝음)
+     구덩이는 빛이 오는 쪽 벽에 그림자, 반대쪽 테두리가 밝음 · 명암 경계 가까이일수록 그림자가 짙음 */
+  var MC=null;function mcr(){if(MC)return MC;var q=R(17),a=[];for(var i=0;i<110;i++){var rr=Math.sqrt(q())*.95,an=q()*6.2832;a.push([rr*Math.cos(an),rr*Math.sin(an),.015+Math.pow(q(),3)*.09])}return MC=a}
+  var MAR=[[-.25,-.35,.28,.2],[.1,-.2,.22,.16],[.35,-.05,.18,.25],[-.05,.15,.3,.18],[-.45,.05,.2,.3],[.3,.35,.15,.12],[-.3,.45,.12,.1]];
+  function moon(c,x,y,r,ph,o){o=o||{};ph=((ph%6.2832)+6.2832)%6.2832;var wax=ph<Math.PI,k=Math.cos(ph),tx=x+(wax?1:-1)*(-k)*r*0;
+    c.save();c.beginPath();c.arc(x,y,r,0,6.2832);c.clip();var g=c.createRadialGradient(x-r*.2,y-r*.2,r*.1,x,y,r);g.addColorStop(0,'#d9d6cf');g.addColorStop(1,'#a9a69f');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
+    MAR.forEach(function(m){c.fillStyle='rgba(110,108,104,.55)';c.beginPath();c.ellipse(x+m[0]*r,y+m[1]*r,m[2]*r,m[3]*r,.3,0,6.2832);c.fill()});
+    var lx=wax?1:-1,termX=x+(wax?-1:1)*k*r;   /* 명암 경계의 가운데 줄 x */
+    mcr().forEach(function(q){var cx=x+q[0]*r,cy=y+q[1]*r,cr=q[2]*r,d=Math.abs(cx-termX)/r,sh=Math.max(.18,1-d*1.6);
+      c.fillStyle='rgba(60,58,55,'+(.55*sh)+')';c.beginPath();c.ellipse(cx+lx*cr*.25,cy,cr*.85,cr*.8,0,0,6.2832);c.fill();
+      c.strokeStyle='rgba(240,238,232,'+(.5*sh)+')';c.lineWidth=Math.max(.6,cr*.18);c.beginPath();c.arc(cx,cy,cr*.9,lx>0?Math.PI*.6:-Math.PI*.4,lx>0?Math.PI*1.4:Math.PI*.4);c.stroke()});
+    /* 그늘 */
+    if(!o.full){c.fillStyle='rgba(4,5,8,.94)';c.shadowColor='rgba(4,5,8,.94)';c.shadowBlur=r*.04;c.beginPath();c.moveTo(x,y-r);
+      if(wax){c.arc(x,y,r,-Math.PI/2,Math.PI/2,true);c.ellipse(x,y,Math.abs(k)*r,r,0,Math.PI/2,-Math.PI/2,k>0)}
+      else{c.arc(x,y,r,-Math.PI/2,Math.PI/2,false);c.ellipse(x,y,Math.abs(k)*r,r,0,Math.PI/2,Math.PI*1.5,k>0)}
+      c.closePath();c.fill();c.shadowBlur=0}
+    c.restore()}
+  return {body:body,sun:sun,rock:rock,comet:comet,stars:stars,glow:glow,R:R,moon:moon};
 })();
+
+/* 움직이는 캔버스 장면 도우미: 장면에 들어오면 돌고 나가면 멈춤. draw(c,t,dt) · 돌려주는 값의 .t 로 시간 조절 */
+function anim(sid,cv,W,H,draw){var c=hiDPI(cv,W,H),o={t:0,run:false,c:c,W:W,H:H},last=0,rf=0;
+  function loop(tt){if(!o.run)return;var dt=last?Math.min(.05,(tt-last)/1000):0;last=tt;o.t+=dt;draw(c,o.t,dt);rf=requestAnimationFrame(loop)}
+  o.go=function(){if(o.run)return;o.run=true;last=0;rf=requestAnimationFrame(loop)};o.stop=function(){o.run=false;cancelAnimationFrame(rf)};o.draw=function(){draw(c,o.t,0)};
+  draw(c,0,0);reg(sid,{enter:o.go,leave:o.stop});return o}
+/* 표지 전체 화면 모션: draw(c,t,u) · u 는 들어온 뒤 0→1 (3초) · 왼쪽·아래를 어둡게 해서 글자가 잘 보이게 */
+function coverAnim(draw){var sc=$('#sc-cover');if(!sc)return;var sv=$('#coverSvg');if(sv)sv.style.display='none';
+  var cv=document.createElement('canvas');cv.className='abs';cv.style.left='0';cv.style.top='0';sc.insertBefore(cv,sc.firstChild);var t0=0;
+  var o=anim('sc-cover',cv,1920,1080,function(c,t){var u=Math.min(1,Math.max(0,(t-t0)/3));c.clearRect(0,0,1920,1080);c.fillStyle='#000';c.fillRect(0,0,1920,1080);draw(c,t,1-Math.pow(1-u,3));
+    var g=c.createLinearGradient(0,0,1100,0);g.addColorStop(0,'rgba(0,0,0,.85)');g.addColorStop(.75,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,1100,1080);
+    g=c.createLinearGradient(0,640,0,1080);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.8)');c.fillStyle=g;c.fillRect(0,640,1920,440)});
+  var go=o.go;reg('sc-cover',{enter:function(){t0=o.t;go()},leave:o.stop});return o}
+/* 캔버스 글자 */
+function ctx_t(c,s,x,y,col,sz,al,wt){c.font=(wt||600)+' '+(sz||22)+'px Pretendard Variable, system-ui';c.fillStyle=col||'#e5e5ea';c.textAlign=al||'left';c.fillText(s,x,y)}
+/* 캔버스 화살표 */
+function ctx_ar(c,x1,y1,x2,y2,col,w){var a=Math.atan2(y2-y1,x2-x1),h=(w||4)*3.2;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w||4;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-Math.cos(a)*h*.8,y2-Math.sin(a)*h*.8);c.stroke();
+  c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-Math.cos(a-.45)*h,y2-Math.sin(a-.45)*h);c.lineTo(x2-Math.cos(a+.45)*h,y2-Math.sin(a+.45)*h);c.closePath();c.fill()}
+/* 캔버스 좌표로 바꾸기 (화면 배율과 상관없이) */
+function cvXY(cv,e,W,H){var b=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return [(p.clientX-b.left)*W/b.width,(p.clientY-b.top)*H/b.height]}
