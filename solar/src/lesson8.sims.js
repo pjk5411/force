@@ -43,21 +43,26 @@ try{
 (function(){var cv=$('#luCv');if(!cv)return;var S=window.SA,W=1680,H=640,u=.5,play=false;
   var A=anim('sc-lun',cv,W,H,function(c,t,dt){if(play){u+=dt*.06;if(u>1){u=1;play=false;$('#luPlay').textContent='월식 보기'}$('#luU').value=u}
     c.clearRect(0,0,W,H);c.fillStyle='#000';c.fillRect(0,0,W,H);S.stars(c,820,H,t,90,114,0);
-    /* 옆에서 본 모습 */ var sy=300,ex=330,er=70,mx=700,my=sy+(u-.5)*360;S.sun(c,-60,sy,150,t,{noProm:1});
-    c.fillStyle='rgba(120,120,140,.2)';c.beginPath();c.moveTo(ex,sy-er);c.lineTo(820,sy-150);c.lineTo(820,sy+150);c.lineTo(ex,sy+er);c.fill();
-    c.fillStyle='rgba(0,0,0,.9)';c.beginPath();c.moveTo(ex,sy-er);c.lineTo(1000,sy);c.lineTo(ex,sy+er);c.fill();
-    /* 대기에서 꺾이는 붉은빛 */ c.strokeStyle='rgba(255,90,40,.55)';c.lineWidth=2;[-1,1].forEach(function(s){c.beginPath();c.moveTo(ex-30,sy+s*(er+4));c.quadraticCurveTo(ex+20,sy+s*(er+2),mx,sy+s*14);c.stroke()});
-    S.body(c,'ea',ex,sy,er,t,Math.PI);var inU=Math.abs(my-sy)<(1000-mx)/(1000-ex)*er-18;S.moon(c,mx,my,18,Math.PI,{full:1});if(inU){c.fillStyle='rgba(150,40,12,.75)';c.beginPath();c.arc(mx,my,18,0,6.2832);c.fill()}
-    ctx_t(c,'지구',ex,sy+er+40,'#64D2FF',22,'center',700);ctx_t(c,'달',mx+30,my+8,'#fff',20,'left',700);ctx_t(c,'태양',60,sy+200,'#FFD60A',22,'center',700);ctx_t(c,'본그림자',mx-80,sy-24,'#fff',18,'center',700);ctx_t(c,'반그림자',mx-40,sy-120,'#a1a1a6',18,'center',700);ctx_t(c,'대기에서 꺾인 붉은빛',ex+80,sy+er+70,'#FF6A3D',18,'left',700);
-    ctx_t(c,'옆에서 본 모습 · 크기와 거리는 실제와 달라요',410,625,'#8e8e93',18,'center');
-    /* 지구에서 본 달 */ var px=860,pw=820,cx=px+pw/2,cy=310,mr=70,uR=mr*2.7,pR=mr*4.6,mxx=cx-(u-.5)*1150,myy=cy-18,dd=Math.hypot(mxx-cx,myy-cy),f=ovl(dd,mr,uR)/(Math.PI*mr*mr),fp=ovl(dd,mr,pR)/(Math.PI*mr*mr);
+    /* 공통 상태: 지구 그림자 단면에서 달 중심의 위치(달 반지름 단위) · 오른쪽 그림과 왼쪽 그림이 같은 값을 씀 */
+    var PX=-(u-.5)*16.4,PY=-.26,uK=2.7,pK=4.6;
+    /* 옆에서 본 모습: 세로축 = 그림자 단면의 가로 방향(PX) */ var sy=300,ex=330,er=70,mx=700,ms=18,my=sy-PX*ms;S.sun(c,-60,sy,150,t,{noProm:1});
+    var uW=uK*ms,pW=pK*ms,su=(er-uW)/(mx-ex),sp=(pW-er)/(mx-ex),X2=820;
+    c.fillStyle='rgba(120,120,140,.2)';c.beginPath();c.moveTo(ex,sy-er);c.lineTo(X2,sy-er-sp*(X2-ex));c.lineTo(X2,sy+er+sp*(X2-ex));c.lineTo(ex,sy+er);c.fill();
+    c.fillStyle='rgba(0,0,0,.9)';c.beginPath();c.moveTo(ex,sy-er);c.lineTo(X2,sy-er+su*(X2-ex));c.lineTo(X2,sy+er-su*(X2-ex));c.lineTo(ex,sy+er);c.fill();
+    S.body(c,'ea',ex,sy,er,t,Math.PI);
+    var mrS=70,uRS=mrS*uK,dS=Math.hypot(PX,PY)*mrS,fS=ovl(dS,mrS,uRS)/(Math.PI*mrS*mrS);
+    S.moon(c,mx,my,ms,Math.PI,{full:1});c.save();c.beginPath();c.arc(mx,my,ms,0,6.2832);c.clip();c.fillStyle='rgba(0,0,0,.25)';c.fillRect(mx-ms,sy-pW,2*ms,2*pW);c.fillStyle=fS>.99?'rgba(150,40,12,.78)':'rgba(40,12,6,.9)';c.fillRect(mx-ms,sy-uW,2*ms,2*uW);c.restore();
+    c.strokeStyle='rgba(255,255,255,.35)';c.setLineDash([4,5]);c.beginPath();c.moveTo(mx,40);c.lineTo(mx,560);c.stroke();c.setLineDash([]);
+    ctx_t(c,'지구',ex,sy+er+40,'#64D2FF',22,'center',700);ctx_t(c,'달',mx+30,my+8,'#fff',20,'left',700);ctx_t(c,'태양',60,sy+200,'#FFD60A',22,'center',700);ctx_t(c,'본그림자',mx-120,sy+6,'#d1d1d6',18,'center',700);ctx_t(c,'반그림자',mx-120,sy-er-30,'#a1a1a6',18,'center',700);
+    ctx_t(c,'달이 지나가는 길',mx,32,'#a1a1a6',18,'center',600);ctx_t(c,'옆에서 본 모습 · 크기와 거리는 실제와 달라요',410,625,'#8e8e93',18,'center');
+    /* 지구에서 본 달 */ var px=860,pw=820,cx=px+pw/2,cy=310,mr=70,uR=mr*uK,pR=mr*pK,mxx=cx+PX*mr,myy=cy+PY*mr,dd=Math.hypot(mxx-cx,myy-cy),f=ovl(dd,mr,uR)/(Math.PI*mr*mr),fp=ovl(dd,mr,pR)/(Math.PI*mr*mr);
     c.save();c.beginPath();c.roundRect(px,20,pw,600,20);c.clip();c.fillStyle='#03050c';c.fillRect(px,20,pw,600);S.stars(c,pw,600,t,50,115,0);
     c.strokeStyle='rgba(255,255,255,.18)';c.setLineDash([6,8]);c.lineWidth=2;c.beginPath();c.arc(cx,cy,uR,0,6.2832);c.stroke();c.beginPath();c.arc(cx,cy,pR,0,6.2832);c.stroke();c.setLineDash([]);
     S.moon(c,mxx,myy,mr,Math.PI,{full:1});
     c.save();c.beginPath();c.arc(mxx,myy,mr,0,6.2832);c.clip();c.fillStyle='rgba(0,0,0,'+(.25*Math.min(1,fp))+')';c.beginPath();c.arc(cx,cy,pR,0,6.2832);c.fill();
     var red=f>.99;c.fillStyle=red?'rgba(150,40,12,.78)':'rgba(40,12,6,.9)';c.beginPath();c.arc(cx,cy,uR,0,6.2832);c.fill();c.restore();c.restore();
     ctx_t(c,'지구에서 본 보름달',px+24,62,'#fff',24,'left',700);ctx_t(c,'점선 = 지구의 본그림자 · 반그림자',px+pw-24,62,'#a1a1a6',20,'right',600);
-    ctx_t(c,f<.01?'':red?'개기 월식 · 달이 붉게 보여요':'부분 월식',cx,590,red?'#FF6A3D':'#fff',30,'center',800)});
+    ctx_t(c,f<.01?(fp>.01?'반그림자 속 · 아주 조금 어두워져요':''):red?'개기 월식 · 달이 붉게 보여요':'부분 월식',cx,575,red?'#FF6A3D':'#fff',30,'center',800);if(red)ctx_t(c,'지구 대기를 지나며 꺾인 붉은빛이 달에 닿아요',cx,612,'#FF9F7A',20,'center',600)});
   $('#luU').addEventListener('input',function(){u=+this.value;play=false;$('#luPlay').textContent='월식 보기';A.draw()});
   $('#luPlay').addEventListener('click',function(){if(play){play=false;this.textContent='월식 보기';return}if(u>=1||(u>.4&&u<.6))u=0;play=true;this.textContent='멈추기'});
 })();

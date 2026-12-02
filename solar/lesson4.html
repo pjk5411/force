@@ -928,6 +928,15 @@ function magEarth(c,ex,ey,er,t,P,st){var S=window.SA;st=st||1;
   S.body(c,'ea',ex,ey,er,t,Math.PI,{per:14,ax:23.4*Math.PI/180});
   /* 오로라 고리(극 근처) */
   [-1,1].forEach(function(s){var g=c.createRadialGradient(ex,ey+s*er*.86,0,ex,ey+s*er*.86,er*.6);g.addColorStop(0,'rgba(80,255,140,'+(.25+.2*st*(.6+.4*Math.sin(t*3)))+')');g.addColorStop(1,'rgba(80,255,140,0)');c.fillStyle=g;c.beginPath();c.ellipse(ex,ey+s*er*.9,er*.6,er*.22,0,0,6.2832);c.fill()})}
+/* 우주복을 입은 우주인 (헬멧·금색 바이저·생명 유지 장치·팔다리) */
+function astro(c,x,y,s,t){c.save();c.translate(x,y);c.scale(s,s);c.rotate(.25*Math.sin(t*.6));
+  c.fillStyle='#c9c9ce';c.beginPath();c.roundRect(-30,-46,60,70,12);c.fill();
+  c.strokeStyle='#ececf0';c.lineCap='round';c.lineWidth=18;c.beginPath();c.moveTo(-26,-28);c.lineTo(-50,-6+6*Math.sin(t));c.lineTo(-58,18);c.moveTo(26,-28);c.lineTo(50,-14);c.lineTo(66,-30+4*Math.sin(t*1.3));c.stroke();
+  c.lineWidth=20;c.beginPath();c.moveTo(-12,26);c.lineTo(-18,62);c.lineTo(-16,90);c.moveTo(12,26);c.lineTo(22,60);c.lineTo(30,86);c.stroke();
+  c.fillStyle='#8e8e93';c.beginPath();c.roundRect(-30,84,28,14,5);c.fill();c.beginPath();c.roundRect(18,80,28,14,5);c.fill();
+  c.fillStyle='#f2f2f4';c.beginPath();c.roundRect(-26,-40,52,66,14);c.fill();c.fillStyle='#d1d1d6';c.fillRect(-14,-14,28,18);c.fillStyle='#FF453A';c.fillRect(-10,-10,8,4);c.fillStyle='#0A84FF';c.fillRect(2,-10,8,4);
+  c.fillStyle='#f5f5f7';c.beginPath();c.arc(0,-62,26,0,6.2832);c.fill();var vg=c.createLinearGradient(-18,-76,18,-48);vg.addColorStop(0,'#f6d36b');vg.addColorStop(.5,'#b8862b');vg.addColorStop(1,'#5a3d10');c.fillStyle=vg;c.beginPath();c.ellipse(0,-60,18,15,0,0,6.2832);c.fill();
+  c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(-7,-66,6,3,-.5,0,6.2832);c.fill();c.restore()}
 function windP(n,ex,ey,er){var a=[];for(var i=0;i<n;i++)a.push({x:ex-er*14+Math.random()*er*23,y:ey+(Math.random()-.5)*er*12,v:120+Math.random()*80});return a}
 
 try{(function(){var P=windP(380,1450,470,150);coverAnim(function(c,t,u){var S=window.SA;S.stars(c,1920,1080,t,260,61,0);S.sun(c,-60,470,260,t);magEarth(c,1450,470,150*(.7+.3*u),t,P,1+.3*Math.sin(t*.8))})})()}catch(e){console.warn(e)}
@@ -998,10 +1007,24 @@ try{
   var A=anim('sc-eff',cv,W,H,function(c,t){var u=t-t0;c.clearRect(0,0,W,H);c.fillStyle='#02040a';c.fillRect(0,0,W,H);if(!mode)return;S.stars(c,W,H,t,120,64,0);var i,k;
     if(mode==='au'){for(k=0;k<3;k++){for(i=0;i<140;i++){var x=i/140*W,base=150+k*30+Math.sin(x*.008+t*.6+k)*40+Math.sin(x*.02-t*.9)*14,h=90+60*Math.sin(x*.013+t+k*2)*Math.sin(t*.7+i*.05);var g=c.createLinearGradient(0,base-h,0,base+30);g.addColorStop(0,'rgba(180,80,255,0)');g.addColorStop(.35,'rgba(140,90,255,.18)');g.addColorStop(.75,'rgba(70,255,140,'+(.28+.12*Math.sin(t*2+i*.3))+')');g.addColorStop(1,'rgba(70,255,140,0)');c.fillStyle=g;c.fillRect(x,base-h,W/140+1,h+30)}}
       c.fillStyle='#0b1018';c.beginPath();c.moveTo(0,H);for(i=0;i<=20;i++)c.lineTo(i*W/20,330-Math.abs(Math.sin(i*1.7))*80);c.lineTo(W,H);c.fill();c.fillStyle='#dde6f0';c.fillRect(0,400,W,40);ctx_t(c,'극지방의 밤하늘',24,40,'#fff',22,'left',700)}
-    else if(mode==='ra'){var tw=[150,330];c.fillStyle='#1a2a44';c.fillRect(0,60,W,30);ctx_t(c,'전리층 (전파를 반사하는 대기층)',W/2,52,'#9ad0ff',20,'center',700);var bad=(u%8)>4;
-      c.strokeStyle='#c7c7cc';c.lineWidth=4;c.beginPath();c.moveTo(150,380);c.lineTo(150,250);c.moveTo(930,380);c.lineTo(930,250);c.stroke();
-      for(i=0;i<12;i++){var p=((t*.5+i/12)%1),x1=150+p*780,y1=250-Math.sin(p*Math.PI)*170+(bad?Math.sin(t*30+i)*25*Math.sin(p*Math.PI):0);c.fillStyle=bad?(i%3?'rgba(255,90,60,.8)':'rgba(255,255,255,.2)'):'#64D2FF';c.beginPath();c.arc(x1,y1,6,0,6.2832);c.fill()}
-      if(bad){S.glow(c,W/2,75,200,'rgba(255,230,120,.35)');ctx_t(c,'플레어의 빛 → 전리층이 흔들려 통신 끊김',W/2,350,'#FF9F0A',26,'center',700)}else ctx_t(c,'평소 : 전파가 전리층에 반사되어 멀리까지 가요',W/2,350,'#64D2FF',24,'center',700);c.fillStyle='#22303d';c.fillRect(0,380,W,60)}
+    else if(mode==='ra'){var bad=(u%10)>5,ky=bad?.8:0,iy=70;
+      /* 하늘·전리층 */ var sg=c.createLinearGradient(0,0,0,380);sg.addColorStop(0,'#0a1630');sg.addColorStop(1,'#25406a');c.fillStyle=sg;c.fillRect(0,0,W,380);
+      var ig=c.createLinearGradient(0,iy-30,0,iy+40);ig.addColorStop(0,'rgba(120,170,255,0)');ig.addColorStop(.5,bad?'rgba(255,150,90,.55)':'rgba(120,170,255,.45)');ig.addColorStop(1,'rgba(120,170,255,0)');c.fillStyle=ig;c.fillRect(0,iy-30,W,70);
+      ctx_t(c,'전리층 (전파를 반사하는 대기층)',20,iy-22,'#bcd8ff',18,'left',700);
+      if(bad){S.glow(c,W-60,-20,180,'rgba(255,230,130,.55)');for(i=0;i<7;i++){var rx=W-80-i*120;c.strokeStyle='rgba(255,230,130,.55)';c.lineWidth=3;c.beginPath();c.moveTo(rx+70,0);c.lineTo(rx,iy+10);c.stroke()}ctx_t(c,'플레어의 강한 빛 (X선)',W-170,24,'#FFD60A',20,'right',700)}
+      /* 송신탑·수신탑 */ function tower(x){c.strokeStyle='#c7c7cc';c.lineWidth=4;c.beginPath();c.moveTo(x-22,380);c.lineTo(x,250);c.lineTo(x+22,380);c.moveTo(x-14,330);c.lineTo(x+14,330);c.moveTo(x-8,290);c.lineTo(x+8,290);c.stroke();c.fillStyle='#FF453A';c.beginPath();c.arc(x,248,6,0,6.2832);c.fill()}
+      tower(150);tower(930);c.fillStyle='#1f2b24';c.fillRect(0,380,W,60);ctx_t(c,'보내는 곳',150,410,'#fff',20,'center',700);ctx_t(c,'받는 곳',930,410,'#fff',20,'center',700);
+      /* 전파: 물결 모양으로 위로 갔다가 전리층에서 반사되어 내려옴 */
+      var P0=[150,248],P1=[540,iy+8],P2=[930,248],L1=Math.hypot(P1[0]-P0[0],P1[1]-P0[1]),L2=Math.hypot(P2[0]-P1[0],P2[1]-P1[1]),Lt=L1+L2;
+      function at(s){var q=s<L1?[P0,P1,s/L1]:[P1,P2,(s-L1)/L2];return[q[0][0]+(q[1][0]-q[0][0])*q[2],q[0][1]+(q[1][1]-q[0][1])*q[2],Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0])]}
+      c.lineWidth=3;c.strokeStyle='rgba(100,210,255,.18)';c.beginPath();c.moveTo(P0[0],P0[1]);c.lineTo(P1[0],P1[1]);c.lineTo(P2[0],P2[1]);c.stroke();
+      var head=(t*260)%(Lt+300);c.strokeStyle='#64D2FF';c.lineWidth=3.5;c.beginPath();var st=0;
+      for(var s2=Math.max(0,head-420);s2<=Math.min(head,Lt);s2+=3){var q=at(s2),amp=14;if(bad&&s2>L1-70){amp*=Math.max(0,1-(s2-(L1-70))/80)}if(amp<=.2){continue}var off=amp*Math.sin((s2-t*260)*.09),xx=q[0]-Math.sin(q[2])*off,yy=q[1]+Math.cos(q[2])*off;st?c.lineTo(xx,yy):c.moveTo(xx,yy);st=1}c.stroke();
+      /* 수신 상태 */ var ok=!bad;c.fillStyle='rgba(0,0,0,.6)';c.beginPath();c.roundRect(820,120,220,100,14);c.fill();
+      for(i=0;i<4;i++){c.fillStyle=ok?'#30D158':i<1?'#FF453A':'#3a3a3c';c.fillRect(840+i*22,190-i*14,16,14+i*14)}
+      if(!ok)for(i=0;i<40;i++){c.fillStyle='rgba(255,255,255,'+Math.random()*.6+')';c.fillRect(940+Math.random()*90,135+Math.random()*70,2,2)}
+      ctx_t(c,ok?'수신 양호':'신호 끊김',940,160,ok?'#30D158':'#FF453A',22,'left',800);
+      ctx_t(c,bad?'전리층이 바뀌어 전파를 흡수 → 통신이 끊겨요':'평소 : 전파가 전리층에서 반사되어 멀리까지 가요',W/2,350,bad?'#FF9F0A':'#64D2FF',24,'center',700)}
     else if(mode==='sa'){S.body(c,'ea',540,700,420,t,Math.PI*.7);var a=t*.3,sx=540+Math.cos(a)*300,sy=180+Math.sin(a)*40,hit=(u%6)>3;
       for(i=0;i<60;i++){var px=((i*97+t*400)%(W+200))-100,py=(i*53)%300;c.fillStyle='rgba(255,106,213,.7)';c.fillRect(px,py,3,3)}
       c.save();c.translate(sx,sy);c.fillStyle='#c9a227';c.fillRect(-14,-14,28,28);c.fillStyle=hit&&Math.sin(t*20)>0?'#3a3a3c':'#2a5bd7';c.fillRect(-90,-10,70,20);c.fillRect(20,-10,70,20);c.restore();
@@ -1009,19 +1032,39 @@ try{
     else if(mode==='pw'){var out=(u%9)>4,prog=Math.min(1,((u%9)-4)/1.5);c.fillStyle='#0a0f1c';c.fillRect(0,0,W,H);S.stars(c,W,H,t,80,65,0);if(out)for(i=0;i<3;i++)S.glow(c,200+i*340,60,160,'rgba(70,255,140,.15)');
       city.forEach(function(b,j){var dark=out&&b[0]/W<prog;c.fillStyle='#141a26';c.fillRect(b[0],H-b[2],b[1],b[2]);for(var yy=H-b[2]+10;yy<H-10;yy+=18)for(var xx=b[0]+6;xx<b[0]+b[1]-8;xx+=14){if(((xx*7+yy*13)%5)>1){c.fillStyle=dark?'#1c2230':'rgba(255,214,120,.9)';c.fillRect(xx,yy,7,9)}}});
       ctx_t(c,out?'송전 시설 고장 → 정전':'평소의 도시',W/2,50,out?'#FF6A3D':'#FFD60A',28,'center',700)}
-    else if(mode==='fl'){var cx=540,cy=210,R=200;c.fillStyle='#0d2238';c.beginPath();c.arc(cx,cy,R,0,6.2832);c.fill();
-      c.fillStyle='#2f6b3a';c.beginPath();c.ellipse(cx-120,cy+110,90,70,.5,0,6.2832);c.fill();c.beginPath();c.ellipse(cx+120,cy+110,90,70,-.5,0,6.2832);c.fill();
-      var dz=c.createRadialGradient(cx,cy,0,cx,cy,95);dz.addColorStop(0,'rgba(255,106,213,'+(.35+.1*Math.sin(t*3))+')');dz.addColorStop(1,'rgba(255,106,213,0)');c.fillStyle=dz;c.beginPath();c.arc(cx,cy,95,0,6.2832);c.fill();
-      c.fillStyle='#e8f0f8';c.beginPath();c.arc(cx,cy,8,0,6.2832);c.fill();ctx_t(c,'북극',cx,cy+30,'#e8f0f8',20,'center',700);
-      var A0=[cx-170,cy+90],A2=[cx+170,cy+90];c.setLineDash([10,8]);c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=3;c.beginPath();c.moveTo(A0[0],A0[1]);c.quadraticCurveTo(cx,cy-110,A2[0],A2[1]);c.stroke();c.setLineDash([]);
-      c.strokeStyle='#FFD60A';c.lineWidth=4;c.beginPath();c.moveTo(A0[0],A0[1]);c.quadraticCurveTo(cx,cy+230,A2[0],A2[1]);c.stroke();
-      var p=(t*.15)%1,bx=(1-p)*(1-p)*A0[0]+2*(1-p)*p*cx+p*p*A2[0],by=(1-p)*(1-p)*A0[1]+2*(1-p)*p*(cy+230)+p*p*A2[1];c.fillStyle='#fff';c.beginPath();c.arc(bx,by,8,0,6.2832);c.fill();
-      [A0,A2].forEach(function(q,j){c.fillStyle='#fff';c.beginPath();c.arc(q[0],q[1],7,0,6.2832);c.fill();ctx_t(c,j?'북아메리카':'아시아',q[0]+(j?60:-60),q[1]+8,'#fff',20,j?'left':'right',700)});
-      ctx_t(c,'원래 길 : 북극 가까이',cx,cy-70,'#e5e5ea',20,'center',600);ctx_t(c,'방사선·통신 장애 위험',cx+230,cy-150,'#ff6ad5',20,'left',700);
-      ctx_t(c,'돌아가는 길 → 비행 시간이 길어져요',cx,428,'#FFD60A',22,'center',700)}
-    else if(mode==='as'){S.body(c,'ea',540,760,480,t,Math.PI*.7);c.fillStyle='#c7c7cc';c.fillRect(380,170,320,26);c.fillStyle='#2a5bd7';[300,330,720,750].forEach(function(x){c.fillRect(x,120,24,130)});c.fillStyle='#e5e5ea';c.fillRect(500,150,80,66);
-      for(i=0;i<50;i++){var px2=((i*91+t*350)%(W+100))-50,py2=(i*47)%420;c.fillStyle='rgba(255,106,213,.75)';c.fillRect(px2,py2,3,3)}
-      var safe=(u%7)>3.5;c.fillStyle=safe?'#30D158':'#FFD60A';c.beginPath();c.arc(safe?540:440,183,9,0,6.2832);c.fill();ctx_t(c,safe?'차폐 구역으로 대피!':'우주인',safe?540:440,90,safe?'#30D158':'#fff',26,'center',700)}});
+    else if(mode==='fl'){var cx=300,cy=225,R=205,la0=58*Math.PI/180,lo0=-160*Math.PI/180,DR=Math.PI/180;
+      function pr(la,lo){la*=DR;lo*=DR;var cc=Math.sin(la0)*Math.sin(la)+Math.cos(la0)*Math.cos(la)*Math.cos(lo-lo0);return{x:cx+R*Math.cos(la)*Math.sin(lo-lo0),y:cy-R*(Math.cos(la0)*Math.sin(la)-Math.sin(la0)*Math.cos(la)*Math.cos(lo-lo0)),v:cc>0}}
+      function V(la,lo){la*=DR;lo*=DR;return[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)]}
+      function slerp(a,b,f){var w=Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2]))),s=Math.sin(w);var k1=Math.sin((1-f)*w)/s,k2=Math.sin(f*w)/s;return[a[0]*k1+b[0]*k2,a[1]*k1+b[1]*k2,a[2]*k1+b[2]*k2]}
+      function toLL(p){return[Math.asin(p[2])/DR,Math.atan2(p[1],p[0])/DR]}
+      function route(W){var pts=[];for(var k=0;k<W.length-1;k++){var a=V(W[k][0],W[k][1]),b=V(W[k+1][0],W[k+1][1]);for(var j=0;j<=40;j++)pts.push(toLL(slerp(a,b,j/40)))}var d=[0];for(var j2=1;j2<pts.length;j2++){var A2=V(pts[j2-1][0],pts[j2-1][1]),B2=V(pts[j2][0],pts[j2][1]);d.push(d[j2-1]+Math.acos(Math.max(-1,Math.min(1,A2[0]*B2[0]+A2[1]*B2[1]+A2[2]*B2[2])))*6371)}return{p:pts,d:d}}
+      if(!S._r1){S._r1=route([[37.5,127],[40.7,-74]]);S._r2=route([[37.5,127],[50,170],[55,-130],[40.7,-74]])}var r1=S._r1,r2=S._r2;
+      c.fillStyle='#020814';c.fillRect(0,0,W,H);S.stars(c,W,H,t,80,67,0);
+      var og=c.createRadialGradient(cx-60,cy-60,20,cx,cy,R);og.addColorStop(0,'#2a5c96');og.addColorStop(1,'#0b2444');c.fillStyle=og;c.beginPath();c.arc(cx,cy,R,0,6.2832);c.fill();
+      var LAND=[[[35,120],[40,140],[45,142],[53,141],[60,150],[60,163],[66,180],[70,180],[72,140],[73,110],[75,100],[70,70],[55,70],[40,75],[25,100],[22,110]],[[70,-168],[65,-168],[60,-165],[57,-157],[60,-145],[58,-135],[50,-127],[40,-124],[30,-115],[25,-97],[30,-82],[40,-74],[45,-66],[50,-60],[60,-65],[65,-80],[70,-90],[72,-120],[71,-156]],[[60,-45],[70,-22],[80,-20],[83,-35],[78,-70],[70,-55]]];
+      c.save();c.beginPath();c.arc(cx,cy,R,0,6.2832);c.clip();c.fillStyle='#3f7d4c';LAND.forEach(function(poly){c.beginPath();var st=0;poly.concat([poly[0]]).forEach(function(q){var p=pr(q[0],q[1]);if(!p.v)return;st?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);st=1});c.fill()});
+      c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1;for(var la=30;la<=80;la+=10){c.beginPath();var s3=0;for(var lo=-180;lo<=180;lo+=4){var p=pr(la,lo);if(!p.v){s3=0;continue}s3?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);s3=1}c.stroke()}
+      /* 극지방 위험 지역 (위도 70° 위) */ c.fillStyle='rgba(255,106,213,'+(.22+.08*Math.sin(t*3))+')';c.beginPath();for(lo=-180;lo<=180;lo+=4){p=pr(70,lo);lo===-180?c.moveTo(p.x,p.y):c.lineTo(p.x,p.y)}c.fill();c.restore();
+      var g2=c.createRadialGradient(cx,cy,R*.85,cx,cy,R*1.06);g2.addColorStop(0,'rgba(120,180,255,0)');g2.addColorStop(1,'rgba(120,180,255,.35)');c.fillStyle=g2;c.beginPath();c.arc(cx,cy,R*1.06,0,6.2832);c.fill();
+      var np=pr(90,0);ctx_t(c,'북극',np.x,np.y-8,'#fff',18,'center',700);
+      var T=(u%16)/12,speed=r2.d[r2.d.length-1];
+      [[r1,'#ffffff',[6,6]],[r2,'#FFD60A',[]]].forEach(function(R2,k){var rt=R2[0];c.strokeStyle=R2[1];c.lineWidth=3;c.setLineDash(R2[2]);c.beginPath();rt.p.forEach(function(q,j){var p=pr(q[0],q[1]);j?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)});c.stroke();c.setLineDash([]);
+        var dist=Math.min(rt.d[rt.d.length-1],T*speed),j=0;while(j<rt.d.length-1&&rt.d[j+1]<dist)j++;var p=pr(rt.p[j][0],rt.p[j][1]);c.fillStyle=R2[1];c.beginPath();c.arc(p.x,p.y,7,0,6.2832);c.fill();R2.dist=dist});
+      var sp=pr(37.5,127),yp=pr(40.7,-74);c.fillStyle='#FF453A';[sp,yp].forEach(function(p){c.beginPath();c.arc(p.x,p.y,6,0,6.2832);c.fill()});ctx_t(c,'서울',sp.x-10,sp.y+24,'#fff',20,'right',700);ctx_t(c,'뉴욕',yp.x+10,yp.y+24,'#fff',20,'left',700);
+      var D1=Math.round(r1.d[r1.d.length-1]/100)*100,D2=Math.round(r2.d[r2.d.length-1]/100)*100,f1=Math.min(1,T*speed/r1.d[r1.d.length-1]),f2=Math.min(1,T);
+      var bx=580;ctx_t(c,'같은 속도(시속 약 900 km)로 출발!',bx,60,'#fff',24,'left',800);
+      [['북극 항로 (평소)',D1,f1,'#ffffff'],['돌아가는 길 (태양 폭발 때)',D2,f2,'#FFD60A']].forEach(function(q,k){var y=120+k*110;ctx_t(c,q[0]+' · 약 '+q[1].toLocaleString()+' km',bx,y,q[3],22,'left',700);c.fillStyle='#2c2c2e';c.fillRect(bx,y+16,460,18);c.fillStyle=q[3];c.fillRect(bx,y+16,460*q[1]/D2*q[2],18);ctx_t(c,q[2]>=1?'도착!':'',bx+470,y+32,'#30D158',20,'left',800)});
+      ctx_t(c,'→ 약 '+Math.round((D2-D1)/100)*100+' km 더 날아서 1시간쯤 늦어요',bx,375,'#FFD60A',22,'left',800);ctx_t(c,'분홍 지역 : 방사선·통신 장애 위험',bx,412,'#ff6ad5',20,'left',700)}
+    else if(mode==='as'){var storm=(u%10)>4,k2=storm?Math.min(1,((u%10)-4)/2):0;S.body(c,'ea',540,880,620,t*.3,Math.PI*.75);
+      if(storm)for(i=0;i<70;i++){var px2=((i*91+t*420)%(W+100))-50,py2=(i*47)%400;c.fillStyle='rgba(255,106,213,.75)';c.fillRect(px2,py2,3,3)}
+      /* 국제 우주 정거장 */ var sx=540,sy=170;c.fillStyle='#9a9aa0';c.fillRect(sx-330,sy-6,660,12);
+      [-300,-230,230,300].forEach(function(x){for(var s=-1;s<=1;s+=2){c.fillStyle='#1c3f8a';c.fillRect(sx+x-26,sy+(s<0?-128:12),52,116);c.strokeStyle='rgba(255,214,10,.6)';c.lineWidth=1;for(var g=0;g<7;g++){c.beginPath();c.moveTo(sx+x-26,sy+(s<0?-128:12)+g*16.5);c.lineTo(sx+x+26,sy+(s<0?-128:12)+g*16.5);c.stroke()}c.beginPath();c.moveTo(sx+x,sy+(s<0?-128:12));c.lineTo(sx+x,sy+(s<0?-12:128));c.stroke()}});
+      c.fillStyle='#d8d8dc';[[sx-110,sy-22,220,44],[sx-24,sy-80,48,160]].forEach(function(r){c.beginPath();c.roundRect(r[0],r[1],r[2],r[3],18);c.fill()});c.fillStyle='#b0b0b6';c.beginPath();c.roundRect(sx+100,sy-16,70,32,14);c.fill();
+      c.fillStyle='#3a3a40';c.beginPath();c.arc(sx+150,sy,13,0,6.2832);c.fill();ctx_t(c,'출입구',sx+150,sy+40,'#d1d1d6',16,'center',600);
+      /* 우주인: 우주 유영 중 → 태양 폭발 예보가 오면 정거장 안으로 */
+      var ax=sx+260-k2*110,ay=sy+90-k2*90,sc=1-k2*.75;if(k2<1){c.save();c.globalAlpha=1-k2*.9;astro(c,ax,ay,sc,t);c.restore()}
+      c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;if(k2<.9){c.beginPath();c.moveTo(sx+150,sy+10);c.quadraticCurveTo(ax+40,ay-10,ax,ay-10*sc);c.stroke()}
+      ctx_t(c,storm?'태양 폭발 예보! 차폐가 두꺼운 정거장 안으로 대피':'우주 유영 중인 우주인',W/2,410,storm?'#30D158':'#fff',24,'center',800);if(storm)ctx_t(c,'고에너지 입자',60,40,'#ff6ad5',20,'left',700)}});
   reg('sc-eff',{enter:A.go,leave:A.stop});
 })();
 }catch(e){console.warn(e)}
@@ -1056,7 +1099,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="solar-games.js?v=20261202c"></script>
-<script type="module" src="../live-tv.js?v=20261202c"></script>
+<script src="solar-games.js?v=20261202d"></script>
+<script type="module" src="../live-tv.js?v=20261202d"></script>
 </body>
 </html>

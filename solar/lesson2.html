@@ -942,15 +942,20 @@ try{
   var JM=[[5.9,1.77,'io',.5],[9.4,3.55,'eu',2.1],[15,7.15,'ga',3.9],[26.4,16.69,'ca',.9]];
   var NOTE={moon:'반달일 때 밝은 곳과 어두운 곳의 <b>경계</b>에서 운석 구덩이가 그림자 때문에 입체적으로 보여요. 배율을 높이면 달의 일부만 보여요.',
     ju:'<b>가로 줄무늬</b>가 보이고, 옆에 작은 점들이 일렬로 보여요(배율 50배면 4개 모두). 「다음 날 밤 관측」을 눌러 점들이 어떻게 움직이는지 보세요.',sa:'공 모양 몸체를 둘러싼 <b>고리</b>가 뚜렷하게 보여요. 줄무늬도 희미하게 보여요.'};
-  var A=anim('sc-scope',cv,900,660,function(c,t){var cx=450,cy=330,R=300,m=MAG[zi],blur=Math.abs(F-70)/7;c.clearRect(0,0,900,660);c.fillStyle='#000';c.fillRect(0,0,900,660);
-    c.save();c.beginPath();c.arc(cx,cy,R,0,6.2832);c.fillStyle='#04060b';c.fill();c.clip();c.filter=blur>.6?'blur('+blur.toFixed(1)+'px)':'none';
-    var jit=Math.sin(t*7)*.6;   /* 대기 때문에 살짝 일렁임 */
+  var OC=document.createElement('canvas'),ck='';
+  function build(t){var d=cv.width/900;OC.width=cv.width;OC.height=cv.height;var c=OC.getContext('2d');c.setTransform(d,0,0,d,0,0);var cx=450,cy=330,m=MAG[zi],blur=Math.abs(F-70)/7,jit=0;
+    c.fillStyle='#04060b';c.fillRect(0,0,900,660);c.filter=blur>.6?'blur('+blur.toFixed(1)+'px)':'none';
     if(tg==='moon'){S.stars(c,900,660,t,40,31,0);S.moon(c,cx+jit,cy,3*m,Math.PI/2)}
     else{S.stars(c,900,660,t,60,32,0);var k=3,s=m/100;
       if(tg==='ju'){var r=7.5*s*k;JM.forEach(function(q){var th=6.2832*day/q[1]+q[3],x=cx+q[0]*r*Math.sin(th),z=Math.cos(th);if(z<0&&Math.abs(x-cx)<r)return;S.body(c,q[2],x+jit,cy,Math.max(2.2,r*.035*k),t,Math.PI*.9)});
         S.body(c,'ju',cx+jit,cy,r,t,Math.PI*.92,{per:6})}
       else S.body(c,'sa',cx+jit,cy,3*s*k*.9,t,Math.PI*.92,{tilt:-.12,per:6})}
-    c.filter='none';var g=c.createRadialGradient(cx,cy,R*.82,cx,cy,R);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.9)');c.fillStyle=g;c.fillRect(0,0,900,660);c.restore();
+    c.filter='none'}
+  var A=anim('sc-scope',cv,900,660,function(c,t){var cx=450,cy=330,R=300,m=MAG[zi];var key=tg+'|'+zi+'|'+F+'|'+day+'|'+cv.width;if(key!==ck){ck=key;build(t)}
+    c.clearRect(0,0,900,660);c.fillStyle='#000';c.fillRect(0,0,900,660);
+    c.save();c.beginPath();c.arc(cx,cy,R,0,6.2832);c.clip();var jit=Math.sin(t*7)*.6;   /* 대기 때문에 살짝 일렁임 */
+    c.drawImage(OC,jit,0,900,660);
+    var g=c.createRadialGradient(cx,cy,R*.82,cx,cy,R);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.9)');c.fillStyle=g;c.fillRect(0,0,900,660);c.restore();
     c.strokeStyle='#2c2c2e';c.lineWidth=22;c.beginPath();c.arc(cx,cy,R+11,0,6.2832);c.stroke();
     ctx_t(c,'배율 '+m+'배',20,36,'#a1a1a6',22);if(tg!=='moon')ctx_t(c,'행성은 보기 쉽게 약 3배 크게 그렸어요',880,644,'#8e8e93',18,'right')});
   function set(){$('#scopeZo').textContent=MAG[zi]+'배';var b=Math.abs(F-70);$('#scopeFo').textContent=b<6?'또렷':b<20?'조금 흐림':'흐림';$('#scopeDay').style.display=tg==='ju'?'block':'none';$('#scopeNote').innerHTML=NOTE[tg];$('#scopeD').textContent=day+'일째';A.draw()}
@@ -1040,7 +1045,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="solar-games.js?v=20261202c"></script>
-<script type="module" src="../live-tv.js?v=20261202c"></script>
+<script src="solar-games.js?v=20261202d"></script>
+<script type="module" src="../live-tv.js?v=20261202d"></script>
 </body>
 </html>

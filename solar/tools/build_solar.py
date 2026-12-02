@@ -42,6 +42,8 @@ if meta.get('std'):   # 되풀이 장면과 학생 문항은 meta.json 으로 �
     scenes = std_scenes.build_scenes(meta, scenes)
     (R / f"{meta['id']}.items.js").write_text(std_scenes.build_items(meta, V), encoding='utf-8')
 sims = (SRC / f'lesson{n}.sims.js').read_text(encoding='utf-8')
+if (SRC / f'lesson{n}.parts.js').exists():
+    sims = (SRC / f'lesson{n}.parts.js').read_text(encoding='utf-8') + '\n' + sims
 common = (SRC / 'solar-common.js').read_text(encoding='utf-8')
 
 out = '\n'.join([

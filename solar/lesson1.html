@@ -1226,12 +1226,13 @@ try{
 try{
 /* 확인 문제 · 혜성 꼬리 방향 : 혜성은 점선 궤도 위(곡선의 가운데), 움직이는 방향 = 궤도의 접선 */
 (function(){var sv=$('#qcSvg');if(!sv)return;
-  var P0=[380,290],P1=[560,210],P2=[640,20],cx=.25*P0[0]+.5*P1[0]+.25*P2[0],cy=.25*P0[1]+.5*P1[1]+.25*P2[1],mv=Math.atan2(P2[1]-P0[1],P2[0]-P0[0]),
-    s=starsSVG(1000,300,50,8)+sunSVG(140,150,70),toS=Math.atan2(150-cy,140-cx),away=toS+Math.PI;
+  var SX=170,SY=150,C=[560,140],ta=Math.atan2(SY-C[1],SX-C[0])-Math.PI/3,T=[Math.cos(ta),Math.sin(ta)],bv=[(SX-C[0])/390,(SY-C[1])/390],
+    P0=[C[0]-230*T[0],C[1]-230*T[1]],P2=[C[0]+230*T[0]+70*bv[0],C[1]+230*T[1]+70*bv[1]],P1=[2*C[0]-.5*(P0[0]+P2[0]),2*C[1]-.5*(P0[1]+P2[1])],cx=C[0],cy=C[1],mv=Math.atan2(P2[1]-P0[1],P2[0]-P0[0]),
+    s=starsSVG(1000,300,50,8)+sunSVG(SX,SY,70),toS=Math.atan2(SY-cy,SX-cx),away=toS+Math.PI;
   s+='<path d="M'+P0+' Q '+P1+' '+P2+'" stroke="#7cc4ff" stroke-opacity=".45" stroke-dasharray="8 10" stroke-width="3" fill="none"/>';
   s+='<circle cx="'+cx+'" cy="'+cy+'" r="24" fill="#cfefff" opacity=".3"/><circle cx="'+cx+'" cy="'+cy+'" r="12" fill="#fff"/>';
-  var ox=Math.cos(mv+Math.PI/2)*95,oy=Math.sin(mv+Math.PI/2)*95;
-  s+=AR(cx+ox-Math.cos(mv)*38,cy+oy-Math.sin(mv)*38,cx+ox+Math.cos(mv)*38,cy+oy+Math.sin(mv)*38,'#30d158',7)+TX(cx+ox+46,cy+oy+14,'움직이는 방향','#30d158',24,'start',700);
+  var ox=Math.cos(mv-Math.PI/2)*100,oy=Math.sin(mv-Math.PI/2)*100;
+  s+=AR(cx+ox-Math.cos(mv)*38,cy+oy-Math.sin(mv)*38,cx+ox+Math.cos(mv)*38,cy+oy+Math.sin(mv)*38,'#30d158',7)+TX(cx+ox+40,cy+oy+14,'움직이는 방향 (태양에 가까워지는 중)','#30d158',22,'start',700);
   function cand(ang,t){var L=100,x=cx+Math.cos(ang)*36,y=cy+Math.sin(ang)*36,ex=cx+Math.cos(ang)*L,ey=cy+Math.sin(ang)*L;
     return '<line x1="'+x+'" y1="'+y+'" x2="'+ex+'" y2="'+ey+'" stroke="#FFD60A" stroke-width="4" stroke-dasharray="10 8"/>'+TX(cx+Math.cos(ang)*(L+26),cy+Math.sin(ang)*(L+26)+11,t,'#FFD60A',32,'middle',700)}
   s+=cand(toS,'ㄱ')+cand(away,'ㄴ')+cand(mv+Math.PI,'ㄷ')+cand(mv,'ㄹ');
@@ -1257,7 +1258,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="solar-games.js?v=20261202c"></script>
-<script type="module" src="../live-tv.js?v=20261202c"></script>
+<script src="solar-games.js?v=20261202d"></script>
+<script type="module" src="../live-tv.js?v=20261202d"></script>
 </body>
 </html>

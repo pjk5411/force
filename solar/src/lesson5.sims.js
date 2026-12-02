@@ -24,7 +24,7 @@ function skyDraw(c,W,H,A,lst0,lst1,o){o=o||{};var h0=(A===0?30:22)*D2R,P=view(A*
       for(j=0;j<=n;j++){var a=altaz(s,lst0+(lst1-lst0)*j/n),p=a[0]>-.02?S(a[0],a[1]):null;if(p&&pr)c.lineTo(p[0],p[1]);else if(p)c.moveTo(p[0],p[1]);pr=p}c.stroke()}
     var e=altaz(s,lst1);if(e[0]<0)return;var q=S(e[0],e[1]);if(!q||q[0]<-20||q[0]>W+20||q[1]<-20)return;var rr=s.m*1.3;
     if(s.m>2.3){var gg=c.createRadialGradient(q[0],q[1],0,q[0],q[1],rr*4);gg.addColorStop(0,'rgba(255,255,255,.5)');gg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gg;c.beginPath();c.arc(q[0],q[1],rr*4,0,6.2832);c.fill()}
-    c.fillStyle=s.n==='베텔게우스'?'#ffb380':s.n==='리겔'?'#bcd4ff':'#fff';c.beginPath();c.arc(q[0],q[1],rr,0,6.2832);c.fill();if(s.n&&o.names!==false)ctx_t(c,s.n,q[0]+10,q[1]-10,'#ffd479',20,'left',700)});
+    c.fillStyle=s.n==='베텔게우스'?'#ffb380':s.n==='리겔'?'#bcd4ff':'#fff';c.beginPath();c.arc(q[0],q[1],rr,0,6.2832);c.fill();if(s.n&&o.names!==false&&q[1]>40)ctx_t(c,s.n,q[0]+10,q[1]-10,'#ffd479',20,'left',700)});
   /* 땅 */ c.fillStyle='#0a0f0c';c.beginPath();var st=0;for(i=-80;i<=80;i+=2){var p=S(0,(A+i)*D2R);if(!p)continue;if(!st){c.moveTo(p[0],H);st=1}c.lineTo(p[0],p[1]+Math.sin(i*.4)*6+Math.sin(i*.13)*10)}c.lineTo(W,H);c.lineTo(0,H);c.fill();
   /* 방위 글자 */ [[0,'북'],[45,'북동'],[90,'동'],[135,'남동'],[180,'남'],[225,'남서'],[270,'서'],[315,'북서']].forEach(function(d){var p=S(0,d[0]*D2R);if(p&&p[0]>20&&p[0]<W-20)ctx_t(c,d[1],p[0],Math.min(H-14,p[1]+44),'#d1d1d6',d[1].length>1?22:28,'center',700)});
   return S}
