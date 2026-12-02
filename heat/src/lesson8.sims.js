@@ -19,13 +19,34 @@ try{(function(){var sv=$('#odSvg');if(!sv)return;
   /* 고래(연기 길) */s+='<path d="M120 625 L1000 625" stroke="rgba(255,120,60,.6)" stroke-width="40"/><path d="M120 625 L1000 625" stroke="#FFB36B" stroke-width="5" stroke-dasharray="24 24" class="mv"/>';
   /* 아궁이와 굴뚝 */s+='<rect x="20" y="560" width="140" height="130" rx="10" fill="#48484a"/><path d="M90 670 q-30 -40 0 -90 q30 50 0 90" fill="#FF6A3D"/><path d="M90 670 q-14 -22 0 -50 q14 28 0 50" fill="#FFD60A"/>';
   s+='<rect x="1000" y="220" width="60" height="420" fill="#48484a"/>'+TX(1030,200,'굴뚝','#a1a1a6',22)+TX(90,720,'아궁이','#a1a1a6',22);
-  /* 전도 · 대류 · 복사 */
-  s+='<path d="M300 600 L300 520" stroke="#FF9F0A" stroke-width="8" stroke-dasharray="16 16" class="mv"/><path d="M700 600 L700 520" stroke="#FF9F0A" stroke-width="8" stroke-dasharray="16 16" class="mv"/>';
-  s+='<path d="M560 480 C 860 440 860 160 560 120 C 260 160 260 440 560 480" fill="none" stroke="#30D158" stroke-width="7" stroke-dasharray="24 24" class="mv"/>';
-  [0,1,2].forEach(function(k){s+='<path d="M'+(430+k*40)+' 495 q10 -15 0 -30 t0 -30 t0 -30" fill="none" stroke="#FFD60A" stroke-width="5" stroke-dasharray="10 10" class="mv"/>'});
   /* 앉은 사람 (약 7.5등신) */s+='<circle cx="820" cy="350" r="24" fill="#e0a66b"/><rect x="796" y="378" width="48" height="90" rx="18" fill="#5e5ce6"/><rect x="796" y="460" width="110" height="34" rx="14" fill="#3a3aa0"/>';
-  s+=TX(300,500-10,'전도','#FF9F0A',26)+TX(560,100,'대류','#30D158',26)+TX(500,420,'복사','#FFD60A',26)+TX(560,770,'뜨거운 연기가 지나는 길(고래)','#FFB36B',22);
+  s+=TX(560,770,'뜨거운 연기가 지나는 길(고래)','#FFB36B',22);
   sv.innerHTML=s})()}catch(e){console.warn(e)}
+
+try{
+/* 8. 온돌 전도·대류·복사 효과: 점선 장식 대신, 눌렀을 때만 실제로 움직이는 효과를 켬(앞서 고친 주전자 장면과 같은 방식) */
+(function(){var cv=$('#odFx');if(!cv)return;
+  var W=1100,H=780,c=hiDPI(cv,W,H),on={cond:false,conv:false,rad:false},chainT=[0,0,0,0,0,0,0,0],air=[];
+  for(var i=0;i<16;i++)air.push({x:200+Math.random()*600,y:120+Math.random()*380,ph:Math.random()});
+  function draw(t,dt){c.clearRect(0,0,W,H);
+    if(on.cond){ /* 전도: 아궁이 불 → 구들장 → 방바닥, 입자 사슬이 점점 데워짐 */
+      var src=1,k=.9;for(var i=0;i<8;i++){var L=i?chainT[i-1]:src,R=i<7?chainT[i+1]:chainT[i];chainT[i]+=dt*2.2*(k*(L-chainT[i])+k*((R-chainT[i])*(i<7?1:0)))}
+      for(var i2=0;i2<8;i2++){var x=220+i2*90,y=520,A=1+5*chainT[i2];dot(c,x+A*Math.sin(t*14+i2*1.7),y+A*Math.cos(t*13+i2),13,tCol2(chainT[i2],0,1))}
+      label(c,'전도: 입자가 옆 입자에게 차례로 운동을 전달',300,500,'#FF9F0A',22)}
+    else chainT=[0,0,0,0,0,0,0,0];
+    if(on.conv){ /* 대류: 바닥 근처에서 데워진 공기가 올라가고, 식은 공기는 내려와 돎 */
+      air.forEach(function(a){a.ph+=dt*.25;var u=a.ph%1,rise=u<.5,yy=rise?500-u*2*380:120+(u-.5)*2*380,xx=a.x+18*Math.sin(t*1.5+a.y*.02);
+        var T=rise?1-u*1.6:((u-.5)*1.6);dot(c,xx,yy,6,tCol2(Math.max(0,Math.min(1,T)),0,1))});
+      label(c,'대류: 데워진 공기는 올라가고, 식은 공기는 내려와요',420,140,'#30D158',22)}
+    if(on.rad){ /* 복사: 따뜻한 바닥에서 사람에게 물질 없이 직접 */
+      for(var w=0;w<3;w++)emWave(c,400+w*110,495,790,380,t+w*.3,'#FFD60A',7,26,.85);
+      label(c,'복사: 바닥의 열이 물질 없이 사람에게 바로 가요',500,440,'#FFD60A',22)}}
+  function loop(ts){var last=loop.l||ts,dt=Math.min(.05,(ts-last)/1000);loop.l=ts;draw(ts/1000,dt);rf=requestAnimationFrame(loop)}var rf=0;
+  $$('#sc-ondol [data-od]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.od;on[k]=!on[k];b.classList.toggle('sel',on[k]);
+    b.querySelector('.mute').textContent=on[k]?'눌러서 끄기':'눌러서 효과 보기 ↓'})});
+  reg('sc-ondol',{enter:function(){loop.l=0;rf=requestAnimationFrame(loop)},leave:function(){cancelAnimationFrame(rf);on={cond:false,conv:false,rad:false}}});
+})();
+}catch(e){console.warn(e)}
 
 try{(function(){var p=$('#mnPick');if(!p)return;
   function card(a,b,c){var s='';[['불편한 점','#FF453A',a],['까닭 (열 개념)','#FFD60A',b],['개선 방법','#30D158',c]].forEach(function(r,i){var y=200+i*170;
