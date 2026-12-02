@@ -30,7 +30,7 @@ function skyDraw(c,W,H,A,lst0,lst1,o){o=o||{};var h0=(A===0?30:22)*D2R,P=view(A*
   return S}
 
 try{(function(){coverAnim(function(c,t,u){var cx=1380,cy=330;c.fillStyle='#030812';c.fillRect(0,0,1920,1080);var q=window.SA.R(57),ang=Math.min(t*.12,1.6);
-  for(var i=0;i<900;i++){var r=Math.pow(q(),.8)*1500,a0=q()*6.2832,m=q(),col=q()<.2?'rgba(255,200,150,':q()<.4?'rgba(170,200,255,':'rgba(230,235,255,';c.strokeStyle=col+(.25+m*.6)+')';c.lineWidth=.6+m*1.8;c.beginPath();c.arc(cx,cy,r,-a0-ang,-a0);c.stroke()}
+  for(var i=0;i<900;i++){var r=Math.pow(q(),.8)*1500,a0=q()*6.2832,m=q(),col=q()<.2?'rgba(255,200,150,':q()<.4?'rgba(170,200,255,':'rgba(230,235,255,';c.strokeStyle=col+(.25+m*.6)+')';c.lineWidth=.6+m*1.8;c.beginPath();c.arc(cx,cy,r,-a0-ang,-a0);c.stroke();if(m>.6){c.fillStyle='#fff';c.beginPath();c.arc(cx+r*Math.cos(-a0-ang),cy+r*Math.sin(-a0-ang),2.2,0,6.2832);c.fill()}}
   c.fillStyle='#fff';c.beginPath();c.arc(cx,cy,4,0,6.2832);c.fill();window.SA.glow(c,cx,cy,30,'rgba(255,255,255,.6)');
   c.fillStyle='#05080a';c.beginPath();c.moveTo(0,1080);for(var x=0;x<=1920;x+=40)c.lineTo(x,900-Math.abs(Math.sin(x*.004))*120-Math.sin(x*.017)*20);c.lineTo(1920,1080);c.fill()})})()}catch(e){console.warn(e)}
 
@@ -115,3 +115,18 @@ try{(function(){var sv=$('#qnSvg');if(!sv)return;var cx=500,cy=150,s='<rect widt
 try{(function(){var sv=$('#qdSvg');if(!sv)return;/* 서쪽 하늘 자취를 실제 투영으로 계산 */var W=1000,H=300,P=view(270*D2R,20*D2R),K=620,cx=500,cy=170,s='<rect width="1000" height="300" rx="16" fill="#0b1530"/>';
   CAT.slice(0,200).forEach(function(st){var d='',pr=0;for(var j=0;j<=24;j++){var a=altaz(st,3+j/12),p=a[0]>0?P(a[0],a[1]):null;if(p){var x=cx+p[0]*K,y=cy-p[1]*K;if(x<0||x>W||y<0||y>H){pr=0;continue}d+=(pr?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);pr=1}else pr=0}if(d)s+='<path d="'+d+'" fill="none" stroke="#cfe0ff" stroke-width="'+(st.m>1.7?2.2:1.2)+'" opacity=".8"/>'});
   var gd='M0 300';for(var i=-80;i<=80;i+=4){var p=P(0,(270+i)*D2R);if(p)gd+=' L'+(cx+p[0]*K).toFixed(1)+' '+(cy-p[1]*K+Math.sin(i*.4)*5).toFixed(1)}s+='<path d="'+gd+' L1000 300 Z" fill="#05080a"/>';sv.innerHTML=s})()}catch(e){console.warn(e)}
+
+/* ---------- 정리 카드 모션 ---------- */
+END=[
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.stars(c,w,h,t,40,231,0);var cx=w/2,cy=h/2-8,R=95,rot=t*.5;
+   var g=c.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'#3b78c4');g.addColorStop(1,'#1d4d8a');c.fillStyle=g;c.beginPath();c.arc(cx,cy,R,0,6.2832);c.fill();
+   c.save();c.translate(cx,cy);c.rotate(-rot);c.fillStyle='#3f8f4e';[[-.25,.3,.55,.32,.4],[.35,-.25,.45,.3,-.6],[-.1,-.6,.3,.2,1.1]].forEach(function(b){c.beginPath();c.ellipse(b[0]*R,b[1]*R,b[2]*R,b[3]*R,b[4],0,6.2832);c.fill()});c.fillStyle='#eef3f8';c.beginPath();c.arc(0,0,R*.2,0,6.2832);c.fill();c.restore();
+   c.strokeStyle='#30D158';c.lineWidth=5;c.beginPath();c.arc(cx,cy,R+16,-.2,-1.6,true);c.stroke();ctx_ar(c,cx+Math.cos(-1.5)*(R+16),cy+Math.sin(-1.5)*(R+16),cx+Math.cos(-1.62)*(R+16),cy+Math.sin(-1.62)*(R+16),'#30D158',5);
+   ctx_t(c,'서 → 동 · 1시간에 15°',cx,h-12,'#30D158',20,'center',700)},
+ function(c,w,h,t){endBg(c,w,h,'#0c1d3a');var u=(t%6)/6,hy=230,cx=w/2,a=Math.PI*(1-u),x=cx+Math.cos(a)*200,y=hy-Math.sin(a)*170;
+   var g=c.createLinearGradient(0,0,0,hy);g.addColorStop(0,'#3a6fb0');g.addColorStop(1,'#9cc4e8');c.fillStyle=g;c.fillRect(0,0,w,hy);
+   c.strokeStyle='rgba(255,214,10,.45)';c.setLineDash([6,6]);c.lineWidth=2;c.beginPath();c.ellipse(cx,hy,200,170,0,Math.PI,0);c.stroke();c.setLineDash([]);window.SA.glow(c,x,y,40,'rgba(255,240,180,.7)');c.fillStyle='#FFF4C2';c.beginPath();c.arc(x,y,16,0,6.2832);c.fill();
+   c.fillStyle='#15241a';c.fillRect(0,hy,w,h-hy);ctx_t(c,'동',40,hy+30,'#fff',22,'center',700);ctx_t(c,'남',cx,hy+30,'#fff',22,'center',700);ctx_t(c,'서',w-40,hy+30,'#fff',22,'center',700);ctx_ar(c,cx-70,h-14,cx+70,h-14,'#FFD60A',3)},
+ function(c,w,h,t){var g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#020617');g.addColorStop(1,'#0c1d3a');c.fillStyle=g;c.fillRect(0,0,w,h);var cx=w/2,cy=h/2-10,ang=.05+(t*.35)%2.4;var q=window.SA.R(77);
+   for(var i=0;i<90;i++){var r=12+q()*190,a0=q()*6.2832,m=q();c.strokeStyle='rgba(220,232,255,'+(.3+m*.6)+')';c.lineWidth=.8+m*1.4;c.beginPath();c.arc(cx,cy,r,-a0-ang,-a0);c.stroke();if(m>.6){c.fillStyle='#fff';c.beginPath();c.arc(cx+r*Math.cos(-a0-ang),cy+r*Math.sin(-a0-ang),2.2,0,6.2832);c.fill()}}
+   c.fillStyle='#fff';c.beginPath();c.arc(cx,cy,4,0,6.2832);c.fill();ctx_t(c,'북극성',cx+10,cy-10,'#FFD60A',18,'left',700);c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,h-40,w,40);ctx_t(c,'시계 반대 방향으로 돌아요',cx,h-12,'#30D158',20,'center',700)}];

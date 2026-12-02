@@ -284,3 +284,15 @@ try{
     return '<line x1="'+x+'" y1="'+y+'" x2="'+ex+'" y2="'+ey+'" stroke="#FFD60A" stroke-width="4" stroke-dasharray="10 8"/>'+TX(cx+Math.cos(ang)*(L+26),cy+Math.sin(ang)*(L+26)+11,t,'#FFD60A',32,'middle',700)}
   s+=cand(toS,'ㄱ')+cand(away,'ㄴ')+cand(mv+Math.PI,'ㄷ')+cand(mv,'ㄹ');
   sv.innerHTML=s})()}catch(e){console.warn(e)}
+
+/* ---------- 정리 카드 모션 ---------- */
+END=[
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.stars(c,w,h,t,50,201,0);S.glow(c,w/2,h/2,150,'rgba(255,200,100,.35)');S.sun(c,w/2,h/2,78,t);
+   for(var i=0;i<12;i++){var a=i*.5236+t*.2,L=110+14*Math.sin(t*3+i);ctx_ar(c,w/2+Math.cos(a)*92,h/2+Math.sin(a)*92,w/2+Math.cos(a)*L,h/2+Math.sin(a)*L,'rgba(255,214,10,.55)',2)}
+   ctx_t(c,'스스로 빛을 내요',w/2,h-16,'#FFD60A',22,'center',700)},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.stars(c,w,h,t,50,202,0);var cx=w/2,cy=h/2+6;S.sun(c,cx,cy,26,t,{noProm:1});
+   [[90,30,'ea',11,1,'행성'],[190,62,'pl',6,.45,'왜소 행성']].forEach(function(o){c.strokeStyle='rgba(255,255,255,.2)';c.beginPath();c.ellipse(cx,cy,o[0]+30,o[1]+30,0,0,6.2832);c.stroke();var a=t*o[4],x=cx+Math.cos(a)*(o[0]+30),y=cy+Math.sin(a)*(o[1]+30);S.body(c,o[2],x,y,o[3],t,Math.atan2(cy-y,cx-x));ctx_t(c,o[5],x,y-o[3]-8,'#fff',18,'center',700)})},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.stars(c,w,h,t,50,203,0);
+   S.rock(c,62,90,26,t*.8,7);ctx_t(c,'소행성',62,150,'#d1d1d6',18,'center',700);
+   var sx=400,sy=110;S.sun(c,sx,sy,10,t,{noProm:1,noCorona:1});var E=keplerE(t*.8,.8),cx2=sx+110*(Math.cos(E)-.8),cy2=sy+66*Math.sin(E);c.strokeStyle='rgba(100,210,255,.25)';c.setLineDash([4,5]);c.beginPath();c.ellipse(sx-88,sy,110,66,0,0,6.2832);c.stroke();c.setLineDash([]);S.comet(c,cx2,cy2,sx,sy,Math.min(70,2600/Math.hypot(cx2-sx,cy2-sy)),t,(function(){var vx=-110*Math.sin(E),vy=66*Math.cos(E),vl=Math.hypot(vx,vy)||1;return{vx:vx/vl,vy:vy/vl,w:5}})());ctx_t(c,'혜성',sx,200,'#64D2FF',18,'center',700);
+   var px=150,py=240;S.body(c,'ea',px,py,22,t,Math.PI);var b=t*1.3;S.body(c,'mo',px+Math.cos(b)*50,py+Math.sin(b)*18,7,t,Math.PI);ctx_t(c,'위성',px+90,py+6,'#fff',18,'left',700)}];

@@ -376,12 +376,12 @@ body.stu .stu-only{display:block}
 </section>
 
 <!-- ============ 정리 ============ -->
-<section class="scene s-black" id="sc-end" data-title="정리 · 다음 시간 궁금증" data-push="exit">
-  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
-  <div class="abs" style="left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card"><div class="mute mid">달의 위상</div><div class="big" style="margin-top:10px">지구에서 보이는 달의 밝은 부분의 모양<br>달이 공전하며 태양·지구·달의 위치가 바뀌어 달라져요</div></div><div class="card"><div class="mute mid">순서</div><div class="big" style="margin-top:10px">삭 → 초승달 → 상현달 → 망(보름달)<br>→ 하현달 → 그믐달 → 삭 · 약 한 달</div></div><div class="card"><div class="mute mid">언제 어디서</div><div class="big" style="margin-top:10px">초승달: 저녁 서쪽 · 상현달: 저녁 남쪽<br>보름달: 저녁 동쪽 · 하현달: 새벽 남쪽 · 그믐달: 새벽 동쪽</div></div></div>
-  <div class="abs card st" data-s="1" style="left:120px;top:690px;width:1680px;padding:34px 44px">
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">누를 때마다 하나씩</span></h1></div>
+  <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card st" data-s="1" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">달의 위상</div><div class="big" style="margin-top:6px;font-size:38px">지구에서 보이는 달의<br>밝은 부분의 모양</div></div><div class="card st" data-s="2" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">순서</div><div class="big" style="margin-top:6px;font-size:38px">삭 → 초승달 → 상현달<br>→ 망 → 하현달 → 그믐달</div></div><div class="card st" data-s="3" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">언제 볼까</div><div class="big" style="margin-top:6px;font-size:38px">초승달·상현달 : 저녁<br>보름달 : 저녁에 떠서 밤새<br>하현달·그믐달 : 새벽</div></div></div>
+  <div class="abs card st" data-s="4" style="left:120px;top:850px;width:1680px;padding:26px 44px">
     <div class="mute mid">다음 시간 궁금증</div>
-    <div class="big" style="margin-top:8px;color:#FFD60A">달이 태양을 가리거나, 지구 그림자가 달을 가리면 어떻게 될까?</div>
+    <div class="big" style="margin-top:6px;color:#FFD60A">달이 태양을 가리거나, 지구 그림자가 달을 가리면 어떻게 될까?</div>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
   <div class="script">오늘 배운 것을 정리해요. 달은 햇빛을 반사해 빛나요. 달이 지구 둘레를 공전하면서 태양, 지구, 달의 위치가 바뀌니까 지구에서 보이는 밝은 부분의 모양이 달라져요. 이것이 달의 위상 변화예요. 삭, 초승달, 상현달, 망, 하현달, 그믐달 순서로 약 한 달마다 되풀이돼요. 태블릿에 나가기 질문을 보냈어요. (1단계) 다음 시간에는 일식과 월식을 알아봐요.</div>
@@ -897,6 +897,17 @@ function ctx_ar(c,x1,y1,x2,y2,col,w){var a=Math.atan2(y2-y1,x2-x1),h=(w||4)*3.2;
 function cvXY(cv,e,W,H){var b=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return [(p.clientX-b.left)*W/b.width,(p.clientY-b.top)*H/b.height]}
 
 /* ============================================================
+   정리 장면 모션 카드
+   - 차시 sims 에서 END = [function(c,w,h,t){...}, ...] 를 정하면 카드마다 작은 캔버스(472×300)에 그린다
+   - 카드는 누를 때마다 하나씩 나타남
+   ============================================================ */
+var END=[];
+function endBg(c,w,h,col){c.fillStyle=col||'#03050c';c.beginPath();c.roundRect(0,0,w,h,16);c.fill()}
+function runEnd(){var ec=$$('#sc-end canvas.endc');if(!ec.length||!END.length)return;var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf=0,t1=0;
+  function lp(ts){if(!t1)t1=ts;var t=(ts-t1)/1000;cs.forEach(function(c,i){if(!END[i])return;var w=+ec[i].dataset.w,h=+ec[i].dataset.h;c.save();c.clearRect(0,0,w,h);c.beginPath();c.roundRect(0,0,w,h,16);c.clip();try{END[i](c,w,h,t)}catch(e){}c.restore()});rf=requestAnimationFrame(lp)}
+  reg('sc-end',{enter:function(){t1=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+
+/* ============================================================
    태양계 7차시 · 달의 위상
    - 삭망월 29.53일, 이각 e = 2π·(음력날짜-1)/29.53
    - 북극 위에서 보면 달은 시계 반대 방향으로 공전, 태양은 왼쪽
@@ -977,6 +988,22 @@ try{(function(){var sv=$('#qpSvg');if(!sv)return;var cx=560,cy=150,R=110,s='<rec
   s+='<path d="M'+(cx+150)+' '+(cy-20)+' A150 150 0 0 0 '+(cx+130)+' '+(cy-76)+'" fill="none" stroke="#30D158" stroke-width="3" marker-end="url(#qpG)"/><defs><marker id="qpG" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#30D158"/></marker></defs>'+TX(cx+200,cy-50,'공전 방향','#30D158',18,'start',700);
   sv.innerHTML=s})()}catch(e){console.warn(e)}
 
+/* ---------- 정리 카드 모션 ---------- */
+END=[
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);var ex=150,ey=h/2,R=95,D=(t*2.5)%SYN,e=D/SYN*6.2832,a=Math.PI+e,mx=ex+Math.cos(a)*R,my=ey-Math.sin(a)*R;
+   for(var k=-2;k<=2;k++)ctx_ar(c,4,ey+k*50,34,ey+k*50,'rgba(255,214,10,.5)',2);c.strokeStyle='rgba(200,200,210,.3)';c.setLineDash([4,6]);c.beginPath();c.arc(ex,ey,R,0,6.2832);c.stroke();c.setLineDash([]);
+   c.fillStyle='#3b78c4';c.beginPath();c.arc(ex,ey,20,0,6.2832);c.fill();c.fillStyle='#2c2c30';c.beginPath();c.arc(mx,my,13,0,6.2832);c.fill();c.fillStyle='#ece9e0';c.beginPath();c.arc(mx,my,13,Math.PI/2,Math.PI*1.5);c.fill();
+   S.moon(c,370,h/2-10,72,e);ctx_t(c,'지구에서 본 모양',370,h-14,'#64D2FF',18,'center',700)},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);var L=[['삭',1],['초승달',3],['상현달',8],['망',15],['하현달',23],['그믐달',27]],k=Math.floor(t/1.1)%6;
+   L.forEach(function(p,i){var x=42+i*78,y=130,on=i===k;if(on)S.glow(c,x,y,46,'rgba(255,255,230,.35)');S.moon(c,x,y,on?30:24,mph(p[1]));if(p[1]===1){c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.beginPath();c.arc(x,y,on?30:24,0,6.2832);c.stroke()}ctx_t(c,p[0],x,y+58,on?'#FFD60A':'#a1a1a6',on?18:15,'center',700)});
+   ctx_t(c,'약 한 달마다 되풀이',w/2,h-18,'#fff',20,'center',700)},
+ function(c,w,h,t){var S=window.SA;var P=[['초승달',3,1,'저녁 서쪽'],['상현달',8,1,'저녁 남쪽'],['보름달',15,1,'저녁 동쪽'],['하현달',23,0,'새벽 남쪽'],['그믐달',27,0,'새벽 동쪽']],k=Math.floor(t/1.8)%5,p=P[k],eve=p[2],hy=220,cx=w/2;
+   var g=c.createLinearGradient(0,0,0,hy);g.addColorStop(0,'#0b1838');g.addColorStop(1,eve?'#a0563a':'#d08a4a');c.fillStyle=g;c.fillRect(0,0,w,hy);var sx=eve?w-30:30;S.glow(c,sx,hy,70,'rgba(255,190,110,.6)');
+   var e=(p[1]-1)/SYN*360,x,y;if(eve){x=cx+190*Math.cos(e*Math.PI/180);y=hy-160*Math.sin(e*Math.PI/180)}else{var ww=360-e;x=cx-190*Math.cos(ww*Math.PI/180);y=hy-160*Math.sin(ww*Math.PI/180)}
+   S.moon(c,x,y,22,mph(p[1]));c.fillStyle='#0a0f0c';c.fillRect(0,hy,w,h-hy);ctx_t(c,'동',30,hy+28,'#fff',18,'center',700);ctx_t(c,'남',cx,hy+28,'#fff',18,'center',700);ctx_t(c,'서',w-30,hy+28,'#fff',18,'center',700);
+   ctx_t(c,p[0]+' · '+p[3]+' 하늘',cx,h-14,'#FFD60A',20,'center',800)}];
+
+runEnd();
 }catch(e){console.warn("sim block skipped",e&&e.message)}
 /* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
 window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
@@ -984,7 +1011,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="solar-games.js?v=20261202b"></script>
-<script type="module" src="../live-tv.js?v=20261202b"></script>
+<script src="solar-games.js?v=20261202c"></script>
+<script type="module" src="../live-tv.js?v=20261202c"></script>
 </body>
 </html>

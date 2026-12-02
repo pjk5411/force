@@ -84,3 +84,12 @@ try{
 try{(function(){var sv=$('#qeSvg');if(!sv)return;var s='<rect width="1000" height="300" rx="16" fill="#0b1530"/><circle cx="60" cy="150" r="110" fill="#FFB340"/>'+TX(80,285,'태양','#FFD60A',20,'middle',700);
   s+='<line x1="170" y1="150" x2="960" y2="150" stroke="#8e8e93" stroke-dasharray="6 8"/><circle cx="640" cy="150" r="36" fill="#3b78c4"/>'+TX(640,215,'지구','#64D2FF',20,'middle',700);
   [[440,'A'],[860,'B']].forEach(function(p){s+='<circle cx="'+p[0]+'" cy="150" r="16" fill="#c9c6bd"/>'+TX(p[0],116,p[1],'#fff',26,'middle',800)});sv.innerHTML=s})()}catch(e){console.warn(e)}
+
+/* ---------- 정리 카드 모션 ---------- */
+function ecl8(c,cx,cy,r,dx,oy,t){var S=window.SA,f=ovl(Math.hypot(dx,oy),r,r*1.04)/(Math.PI*r*r);if(f>.995){var g=c.createRadialGradient(cx,cy,r,cx,cy,r*2.4);g.addColorStop(0,'rgba(240,244,255,.85)');g.addColorStop(1,'rgba(240,244,255,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,r*2.4,0,6.2832);c.fill()}else S.sun(c,cx,cy,r,t,{noProm:1,noCorona:1});c.fillStyle='#08080c';c.beginPath();c.arc(cx+dx,cy+oy,r*1.04,0,6.2832);c.fill();return f}
+function lun8(c,cx,cy,mr,mx,t){var S=window.SA,uR=mr*2.7,f=ovl(Math.abs(mx-cx),mr,uR)/(Math.PI*mr*mr);S.moon(c,mx,cy,mr,Math.PI,{full:1});c.save();c.beginPath();c.arc(mx,cy,mr,0,6.2832);c.clip();c.fillStyle=f>.99?'rgba(150,40,12,.78)':'rgba(40,12,6,.9)';c.beginPath();c.arc(cx,cy,uR,0,6.2832);c.fill();c.restore();return f}
+END=[
+ function(c,w,h,t){endBg(c,w,h,'#05070f');var u=(t%6)/6,dx=-(u-.5)*300;ecl8(c,w/2,h/2-14,62,dx,0,t);ctx_t(c,'태양-달-지구 · 삭',w/2,h-14,'#FFD60A',20,'center',700)},
+ function(c,w,h,t){endBg(c,w,h,'#05070f');window.SA.stars(c,w,h,t,40,251,0);var u=(t%7)/7,cx=w/2,cy=h/2-14;c.strokeStyle='rgba(255,255,255,.18)';c.setLineDash([4,6]);c.beginPath();c.arc(cx,cy,30*2.7,0,6.2832);c.stroke();c.setLineDash([]);lun8(c,cx,cy,30,cx-(u-.5)*420,t);ctx_t(c,'태양-지구-달 · 망',w/2,h-14,'#FF6A3D',20,'center',700)},
+ function(c,w,h,t){endBg(c,w,h,'#05070f');var u=(t%6)/6,dx=-(u-.5)*200;ecl8(c,118,105,46,dx,0,t);ecl8(c,354,105,46,dx,38,t);ctx_t(c,'개기',118,200,'#FFD60A',20,'center',800);ctx_t(c,'부분',354,200,'#fff',20,'center',800);
+   ctx_t(c,'월식도 완전히 가리면 개기, 일부만 가리면 부분',w/2,h-24,'#a1a1a6',17,'center',600)}];

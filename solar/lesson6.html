@@ -376,12 +376,12 @@ body.stu .stu-only{display:block}
 </section>
 
 <!-- ============ 정리 ============ -->
-<section class="scene s-black" id="sc-end" data-title="정리 · 다음 시간 궁금증" data-push="exit">
-  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
-  <div class="abs" style="left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card"><div class="mute mid">지구의 공전</div><div class="big" style="margin-top:10px">태양 둘레를 1년에 한 바퀴<br>서쪽 → 동쪽 · 하루에 약 1°</div></div><div class="card"><div class="mute mid">태양의 연주 운동</div><div class="big" style="margin-top:10px">태양이 별자리 사이를<br>서쪽 → 동쪽으로 하루에 약 1° · 황도</div></div><div class="card"><div class="mute mid">계절별 별자리</div><div class="big" style="margin-top:10px">한밤중 남쪽 하늘에는<br>태양 반대쪽 별자리가 보여요</div></div></div>
-  <div class="abs card st" data-s="1" style="left:120px;top:690px;width:1680px;padding:34px 44px">
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">누를 때마다 하나씩</span></h1></div>
+  <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card st" data-s="1" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">지구의 공전</div><div class="big" style="margin-top:6px;font-size:38px">태양 둘레를 1년에 한 바퀴<br>서쪽 → 동쪽 · 하루에 약 1°</div></div><div class="card st" data-s="2" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">태양의 연주 운동</div><div class="big" style="margin-top:6px;font-size:38px">태양이 별자리 사이를<br>서쪽 → 동쪽으로 하루에 약 1° · 황도</div></div><div class="card st" data-s="3" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">계절별 별자리</div><div class="big" style="margin-top:6px;font-size:38px">한밤중 남쪽 하늘에는<br>태양 반대쪽 별자리가 보여요</div></div></div>
+  <div class="abs card st" data-s="4" style="left:120px;top:850px;width:1680px;padding:26px 44px">
     <div class="mute mid">다음 시간 궁금증</div>
-    <div class="big" style="margin-top:8px;color:#FFD60A">달은 왜 날마다 모양이 바뀔까?</div>
+    <div class="big" style="margin-top:6px;color:#FFD60A">달은 왜 날마다 모양이 바뀔까?</div>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
   <div class="script">오늘 배운 것을 정리해요. 지구는 태양 둘레를 서쪽에서 동쪽으로 1년에 한 바퀴, 하루에 약 1°씩 공전해요. 그래서 태양은 별자리 사이를 서쪽에서 동쪽으로 하루에 약 1°씩 움직여 1년 뒤 제자리로 돌아오는 것처럼 보여요. 이것을 연주 운동, 태양이 지나가는 길을 황도라고 해요. 한밤중에는 태양 반대쪽 별자리가 보이니까 계절마다 보이는 별자리가 달라져요. 태블릿에 나가기 질문을 보냈어요. (1단계) 다음 시간에는 달의 모양이 바뀌는 까닭을 알아봐요.</div>
@@ -897,6 +897,17 @@ function ctx_ar(c,x1,y1,x2,y2,col,w){var a=Math.atan2(y2-y1,x2-x1),h=(w||4)*3.2;
 function cvXY(cv,e,W,H){var b=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return [(p.clientX-b.left)*W/b.width,(p.clientY-b.top)*H/b.height]}
 
 /* ============================================================
+   정리 장면 모션 카드
+   - 차시 sims 에서 END = [function(c,w,h,t){...}, ...] 를 정하면 카드마다 작은 캔버스(472×300)에 그린다
+   - 카드는 누를 때마다 하나씩 나타남
+   ============================================================ */
+var END=[];
+function endBg(c,w,h,col){c.fillStyle=col||'#03050c';c.beginPath();c.roundRect(0,0,w,h,16);c.fill()}
+function runEnd(){var ec=$$('#sc-end canvas.endc');if(!ec.length||!END.length)return;var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf=0,t1=0;
+  function lp(ts){if(!t1)t1=ts;var t=(ts-t1)/1000;cs.forEach(function(c,i){if(!END[i])return;var w=+ec[i].dataset.w,h=+ec[i].dataset.h;c.save();c.clearRect(0,0,w,h);c.beginPath();c.roundRect(0,0,w,h,16);c.clip();try{END[i](c,w,h,t)}catch(e){}c.restore()});rf=requestAnimationFrame(lp)}
+  reg('sc-end',{enter:function(){t1=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+
+/* ============================================================
    태양계 6차시 · 지구의 공전과 별자리 변화
    - 황도 12궁(태양이 있는 방향 기준, 지도서와 같은 대응): 1월 궁수 … 12월 전갈
    - 북극 위에서 보면 지구는 시계 반대 방향으로 공전 → 태양 쪽 별자리도 같은 방향으로 바뀜
@@ -1009,6 +1020,21 @@ try{(function(){var sv=$('#qmSvg');if(!sv)return;var s='<rect width="1000" heigh
   s+='<circle cx="'+(cx)+'" cy="150" r="26" fill="#FFB340"/>'+TX(cx,105,'오늘의 태양','#FFD60A',20,'middle',700);
   sv.innerHTML=s})()}catch(e){console.warn(e)}
 
+/* ---------- 정리 카드 모션 ---------- */
+END=[
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.stars(c,w,h,t,40,241,0);var cx=w/2,cy=h/2-6,a=t*.6,ex=cx+Math.cos(a)*170,ey=cy-Math.sin(a)*90;
+   c.strokeStyle='rgba(100,210,255,.4)';c.setLineDash([5,6]);c.beginPath();c.ellipse(cx,cy,170,90,0,0,6.2832);c.stroke();c.setLineDash([]);S.sun(c,cx,cy,30,t,{noProm:1});S.body(c,'ea',ex,ey,13,t,Math.atan2(-(cy-ey),cx-ex));
+   ctx_ar(c,cx+Math.cos(a+.15)*170,cy-Math.sin(a+.15)*90,cx+Math.cos(a+.3)*170,cy-Math.sin(a+.3)*90,'#30D158',4);ctx_t(c,'1년에 한 바퀴 · 하루 약 1°',cx,h-12,'#30D158',20,'center',700)},
+ function(c,w,h,t){endBg(c,w,h,'#020617');var d=(t*20)%365,lon=d/365.25*360,k=w/150,sy=120;
+   for(var ww=-1;ww<=1;ww++)for(var i=0;i<12;i++){var L=i*30+15+ww*360,x=w/2-(L-lon)*k;if(x<-60||x>w+60)continue;c.globalAlpha=Math.min(1,Math.max(.15,(Math.abs(L-lon)-10)/20));zDraw(c,i,x,sy,34,'#9ad0ff',2);ctx_t(c,ZN[i],x,sy+62,'#d1d1d6',17,'center',700);c.globalAlpha=1}
+   window.SA.glow(c,w/2,sy,70,'rgba(255,220,150,.5)');c.fillStyle='#FFD27A';c.beginPath();c.arc(w/2,sy,14,0,6.2832);c.fill();ctx_t(c,'동',16,30,'#fff',20,'left',700);ctx_t(c,'서',w-16,30,'#fff',20,'right',700);
+   ctx_ar(c,w/2+60,250,w/2-60,250,'#FF9F0A',4);ctx_t(c,'태양이 별자리 사이를 서 → 동',w/2,h-12,'#FF9F0A',19,'center',700)},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);var cx=150,cy=h/2,M=(t*.5)%12,sa=Math.PI+M*Math.PI/6,ea=sa+Math.PI,ex=cx+Math.cos(ea)*55,ey=cy-Math.sin(ea)*55,ni=(Math.floor(M)+6)%12;
+   for(var i=0;i<12;i++){var a=Math.PI+(i+.5)*Math.PI/6;ctx_t(c,ZN[i],cx+Math.cos(a)*118,cy-Math.sin(a)*118+6,i===ni?'#64D2FF':'rgba(200,200,210,.45)',i===ni?17:14,'center',700)}
+   S.sun(c,cx,cy,16,t,{noProm:1,noCorona:1});c.strokeStyle='rgba(100,210,255,.8)';c.lineWidth=2;c.beginPath();c.moveTo(ex,ey);c.lineTo(cx+Math.cos(ea)*100,cy-Math.sin(ea)*100);c.stroke();S.body(c,'ea',ex,ey,8,t,sa);
+   var g=c.createLinearGradient(0,40,0,250);g.addColorStop(0,'#020617');g.addColorStop(1,'#0c1d3a');c.fillStyle=g;c.beginPath();c.roundRect(290,40,165,210,12);c.fill();zDraw(c,ni,372,130,55,'#9ad0ff',2);ctx_t(c,ZN[ni]+'자리',372,232,'#fff',20,'center',800);ctx_t(c,'한밤중 남쪽 하늘',372,28,'#64D2FF',16,'center',700);ctx_t(c,mName(M),16,30,'#fff',22,'left',800)}];
+
+runEnd();
 }catch(e){console.warn("sim block skipped",e&&e.message)}
 /* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
 window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
@@ -1016,7 +1042,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="solar-games.js?v=20261202b"></script>
-<script type="module" src="../live-tv.js?v=20261202b"></script>
+<script src="solar-games.js?v=20261202c"></script>
+<script type="module" src="../live-tv.js?v=20261202c"></script>
 </body>
 </html>

@@ -211,3 +211,14 @@ function ctx_ar(c,x1,y1,x2,y2,col,w){var a=Math.atan2(y2-y1,x2-x1),h=(w||4)*3.2;
   c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-Math.cos(a-.45)*h,y2-Math.sin(a-.45)*h);c.lineTo(x2-Math.cos(a+.45)*h,y2-Math.sin(a+.45)*h);c.closePath();c.fill()}
 /* 캔버스 좌표로 바꾸기 (화면 배율과 상관없이) */
 function cvXY(cv,e,W,H){var b=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return [(p.clientX-b.left)*W/b.width,(p.clientY-b.top)*H/b.height]}
+
+/* ============================================================
+   정리 장면 모션 카드
+   - 차시 sims 에서 END = [function(c,w,h,t){...}, ...] 를 정하면 카드마다 작은 캔버스(472×300)에 그린다
+   - 카드는 누를 때마다 하나씩 나타남
+   ============================================================ */
+var END=[];
+function endBg(c,w,h,col){c.fillStyle=col||'#03050c';c.beginPath();c.roundRect(0,0,w,h,16);c.fill()}
+function runEnd(){var ec=$$('#sc-end canvas.endc');if(!ec.length||!END.length)return;var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf=0,t1=0;
+  function lp(ts){if(!t1)t1=ts;var t=(ts-t1)/1000;cs.forEach(function(c,i){if(!END[i])return;var w=+ec[i].dataset.w,h=+ec[i].dataset.h;c.save();c.clearRect(0,0,w,h);c.beginPath();c.roundRect(0,0,w,h,16);c.clip();try{END[i](c,w,h,t)}catch(e){}c.restore()});rf=requestAnimationFrame(lp)}
+  reg('sc-end',{enter:function(){t1=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}

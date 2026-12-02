@@ -121,3 +121,17 @@ try{(function(){var sv=$('#qcySvg');if(!sv)return;var s='<rect width="1000" heig
   s+='<circle cx="'+X(2008.5)+'" cy="'+Y(4.5)+'" r="12" fill="none" stroke="#FFD60A" stroke-width="3"/>'+TX(X(2008.5),Y(4.5)-24,'(가)','#FFD60A',28,'middle',700);
   s+='<circle cx="'+X(2014)+'" cy="'+Y(113)+'" r="12" fill="none" stroke="#FFD60A" stroke-width="3"/>'+TX(X(2014),Y(113)-24,'(나)','#FFD60A',28,'middle',700);
   sv.innerHTML=s})()}catch(e){console.warn(e)}
+
+/* ---------- 정리 카드 모션 ---------- */
+var EP4=windP(120,380,150,34);
+END=[
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.stars(c,w,h,t,40,221,0);S.sun(c,-30,h/2,110,t);var q=S.R(9);
+   for(var i=0;i<70;i++){var y0=q()*h,sp=.25+q()*.4,x=((q()+t*sp)%1)*(w+40)+70,y=h/2+(y0-h/2)*(.5+x/w);c.fillStyle='rgba(255,200,120,'+(.5+.4*q())+')';c.fillRect(x,y,4,2)}
+   ctx_t(c,'입자의 흐름 → 우주로',w-20,h-18,'#FFD60A',20,'right',700)},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);var cx=w/2,cy=h/2,r=90,p=1+.12*Math.sin(t*1.5);
+   var g=c.createRadialGradient(cx,cy,r,cx,cy,r*1.9*p);g.addColorStop(0,'rgba(255,240,210,.55)');g.addColorStop(1,'rgba(255,240,210,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,r*1.9*p,0,6.2832);c.fill();
+   S.sun(c,cx,cy,r,t,{noCorona:1});var q=S.R(4);for(var i=0;i<14;i++){var la=(q()-.5)*1.1,lo=(q()-.5)*2.4+t*.05,cz=Math.cos(lo);if(cz<.2)continue;c.fillStyle='#1d0e05';c.beginPath();c.ellipse(cx+r*Math.sin(lo)*Math.cos(la),cy-r*Math.sin(la),4*cz,4,0,0,6.2832);c.fill()}
+   if((t%2.5)<.35)S.glow(c,cx+50,cy-30,70,'rgba(255,255,255,.9)');ctx_t(c,'흑점↑ 홍염·플레어↑ 코로나↑',cx,h-12,'#FF9F0A',18,'center',700)},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.stars(c,w,h,t,40,223,0);magEarth(c,300,150,34,t,EP4,1.3);
+   var a=t*.8,sx=300+Math.cos(a)*95,sy=150+Math.sin(a)*40,bad=(t%3)<1.2;c.fillStyle='#c9a227';c.fillRect(sx-5,sy-5,10,10);c.fillStyle=bad&&Math.sin(t*25)>0?'#3a3a3c':'#2a5bd7';c.fillRect(sx-22,sy-3,14,6);c.fillRect(sx+8,sy-3,14,6);
+   ctx_t(c,'오로라',300,96,'#5CFF9A',18,'center',700);ctx_t(c,'통신 장애 · 위성 고장 · 정전',20,h-14,'#fff',18,'left',700)}];

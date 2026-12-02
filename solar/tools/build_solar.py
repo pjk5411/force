@@ -47,7 +47,7 @@ common = (SRC / 'solar-common.js').read_text(encoding='utf-8')
 out = '\n'.join([
     head, rng(180, 197), scenes, frame,
     rng(1432, 1456),
-    'try{\n' + common + '\n' + sims + '\n}catch(e){console.warn("sim block skipped",e&&e.message)}',
+    'try{\n' + common + '\n' + sims + '\nrunEnd();\n}catch(e){console.warn("sim block skipped",e&&e.message)}',
     rng(1592, 1597),
     f'<script src="solar-games.js?v={V}"></script>',
     f'<script type="module" src="../live-tv.js?v={V}"></script>',

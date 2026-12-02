@@ -390,12 +390,12 @@ body.stu .stu-only{display:block}
 </section>
 
 <!-- ============ 정리 ============ -->
-<section class="scene s-black" id="sc-end" data-title="정리 · 다음 시간 궁금증" data-push="exit">
-  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
-  <div class="abs" style="left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card"><div class="mute mid">일식</div><div class="big" style="margin-top:10px">태양-달-지구 · 삭<br>달이 태양을 가림 · 좁은 지역에서만</div></div><div class="card"><div class="mute mid">월식</div><div class="big" style="margin-top:10px">태양-지구-달 · 망<br>달이 지구 그림자에 가려짐 · 밤인 지역 어디서나</div></div><div class="card"><div class="mute mid">개기와 부분</div><div class="big" style="margin-top:10px">완전히 가리면 개기, 일부만 가리면 부분<br>개기 월식 때 달은 붉게 보여요</div></div></div>
-  <div class="abs card st" data-s="1" style="left:120px;top:690px;width:1680px;padding:34px 44px">
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">누를 때마다 하나씩</span></h1></div>
+  <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card st" data-s="1" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">일식</div><div class="big" style="margin-top:6px;font-size:38px">태양-달-지구 · 삭<br>달이 태양을 가림 · 좁은 지역에서만</div></div><div class="card st" data-s="2" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">월식</div><div class="big" style="margin-top:6px;font-size:38px">태양-지구-달 · 망<br>달이 지구 그림자에 가려짐 · 밤인 지역 어디서나</div></div><div class="card st" data-s="3" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">개기와 부분</div><div class="big" style="margin-top:6px;font-size:38px">완전히 가리면 개기, 일부만 가리면 부분<br>개기 월식 때 달은 붉게 보여요</div></div></div>
+  <div class="abs card st" data-s="4" style="left:120px;top:850px;width:1680px;padding:26px 44px">
     <div class="mute mid">다음 시간 궁금증</div>
-    <div class="big" style="margin-top:8px;color:#FFD60A">태양계 단원 끝! 다음 단원에서 만나요.</div>
+    <div class="big" style="margin-top:6px;color:#FFD60A">태양계 단원 끝! 다음 단원에서 만나요.</div>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
   <div class="script">오늘 배운 것을 정리해요. 일식은 태양, 달, 지구 순서로 놓여 달이 태양을 가리는 현상으로 삭일 때 일어나요. 달의 그림자가 생기는 좁은 지역에서만 볼 수 있어요. 월식은 태양, 지구, 달 순서로 놓여 달이 지구 그림자에 가려지는 현상으로 망일 때 일어나고, 밤인 지역 어디에서나 볼 수 있어요. 완전히 가리면 개기, 일부만 가리면 부분 일식, 부분 월식이에요. 태블릿에 나가기 질문을 보냈어요. (1단계) 이것으로 태양계 단원을 마쳐요.</div>
@@ -911,6 +911,17 @@ function ctx_ar(c,x1,y1,x2,y2,col,w){var a=Math.atan2(y2-y1,x2-x1),h=(w||4)*3.2;
 function cvXY(cv,e,W,H){var b=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return [(p.clientX-b.left)*W/b.width,(p.clientY-b.top)*H/b.height]}
 
 /* ============================================================
+   정리 장면 모션 카드
+   - 차시 sims 에서 END = [function(c,w,h,t){...}, ...] 를 정하면 카드마다 작은 캔버스(472×300)에 그린다
+   - 카드는 누를 때마다 하나씩 나타남
+   ============================================================ */
+var END=[];
+function endBg(c,w,h,col){c.fillStyle=col||'#03050c';c.beginPath();c.roundRect(0,0,w,h,16);c.fill()}
+function runEnd(){var ec=$$('#sc-end canvas.endc');if(!ec.length||!END.length)return;var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf=0,t1=0;
+  function lp(ts){if(!t1)t1=ts;var t=(ts-t1)/1000;cs.forEach(function(c,i){if(!END[i])return;var w=+ec[i].dataset.w,h=+ec[i].dataset.h;c.save();c.clearRect(0,0,w,h);c.beginPath();c.roundRect(0,0,w,h,16);c.clip();try{END[i](c,w,h,t)}catch(e){}c.restore()});rf=requestAnimationFrame(lp)}
+  reg('sc-end',{enter:function(){t1=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+
+/* ============================================================
    태양계 8차시 · 일식과 월식
    - 일식: 태양-달-지구, 삭. 겉보기 크기 달≈태양 → 본그림자 안: 개기, 반그림자 안: 부분
    - 월식: 태양-지구-달, 망. 달 거리에서 지구 본그림자 지름 ≈ 달 지름의 약 2.7배, 반그림자 ≈ 4.6배
@@ -997,6 +1008,16 @@ try{(function(){var sv=$('#qeSvg');if(!sv)return;var s='<rect width="1000" heigh
   s+='<line x1="170" y1="150" x2="960" y2="150" stroke="#8e8e93" stroke-dasharray="6 8"/><circle cx="640" cy="150" r="36" fill="#3b78c4"/>'+TX(640,215,'지구','#64D2FF',20,'middle',700);
   [[440,'A'],[860,'B']].forEach(function(p){s+='<circle cx="'+p[0]+'" cy="150" r="16" fill="#c9c6bd"/>'+TX(p[0],116,p[1],'#fff',26,'middle',800)});sv.innerHTML=s})()}catch(e){console.warn(e)}
 
+/* ---------- 정리 카드 모션 ---------- */
+function ecl8(c,cx,cy,r,dx,oy,t){var S=window.SA,f=ovl(Math.hypot(dx,oy),r,r*1.04)/(Math.PI*r*r);if(f>.995){var g=c.createRadialGradient(cx,cy,r,cx,cy,r*2.4);g.addColorStop(0,'rgba(240,244,255,.85)');g.addColorStop(1,'rgba(240,244,255,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,r*2.4,0,6.2832);c.fill()}else S.sun(c,cx,cy,r,t,{noProm:1,noCorona:1});c.fillStyle='#08080c';c.beginPath();c.arc(cx+dx,cy+oy,r*1.04,0,6.2832);c.fill();return f}
+function lun8(c,cx,cy,mr,mx,t){var S=window.SA,uR=mr*2.7,f=ovl(Math.abs(mx-cx),mr,uR)/(Math.PI*mr*mr);S.moon(c,mx,cy,mr,Math.PI,{full:1});c.save();c.beginPath();c.arc(mx,cy,mr,0,6.2832);c.clip();c.fillStyle=f>.99?'rgba(150,40,12,.78)':'rgba(40,12,6,.9)';c.beginPath();c.arc(cx,cy,uR,0,6.2832);c.fill();c.restore();return f}
+END=[
+ function(c,w,h,t){endBg(c,w,h,'#05070f');var u=(t%6)/6,dx=-(u-.5)*300;ecl8(c,w/2,h/2-14,62,dx,0,t);ctx_t(c,'태양-달-지구 · 삭',w/2,h-14,'#FFD60A',20,'center',700)},
+ function(c,w,h,t){endBg(c,w,h,'#05070f');window.SA.stars(c,w,h,t,40,251,0);var u=(t%7)/7,cx=w/2,cy=h/2-14;c.strokeStyle='rgba(255,255,255,.18)';c.setLineDash([4,6]);c.beginPath();c.arc(cx,cy,30*2.7,0,6.2832);c.stroke();c.setLineDash([]);lun8(c,cx,cy,30,cx-(u-.5)*420,t);ctx_t(c,'태양-지구-달 · 망',w/2,h-14,'#FF6A3D',20,'center',700)},
+ function(c,w,h,t){endBg(c,w,h,'#05070f');var u=(t%6)/6,dx=-(u-.5)*200;ecl8(c,118,105,46,dx,0,t);ecl8(c,354,105,46,dx,38,t);ctx_t(c,'개기',118,200,'#FFD60A',20,'center',800);ctx_t(c,'부분',354,200,'#fff',20,'center',800);
+   ctx_t(c,'월식도 완전히 가리면 개기, 일부만 가리면 부분',w/2,h-24,'#a1a1a6',17,'center',600)}];
+
+runEnd();
 }catch(e){console.warn("sim block skipped",e&&e.message)}
 /* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
 window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
@@ -1004,7 +1025,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="solar-games.js?v=20261202b"></script>
-<script type="module" src="../live-tv.js?v=20261202b"></script>
+<script src="solar-games.js?v=20261202c"></script>
+<script type="module" src="../live-tv.js?v=20261202c"></script>
 </body>
 </html>

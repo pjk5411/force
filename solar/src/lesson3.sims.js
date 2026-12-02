@@ -106,3 +106,18 @@ try{(function(){var sv=$('#qlSvg');if(!sv)return;var cx=450,cy=160,R=80,s='<rect
   s+='<line x1="'+(cx+R*1.5)+'" y1="'+(cy-R*1.2)+'" x2="700" y2="60" stroke="#FFD60A" stroke-width="3"/>'+TX(712,68,'A','#FFD60A',36,'start',700);
   s+='<line x1="'+(cx-R-4)+'" y1="'+(cy+20)+'" x2="250" y2="250" stroke="#FFD60A" stroke-width="3"/>'+TX(226,272,'B','#FFD60A',36,'middle',700);
   sv.innerHTML=s})()}catch(e){console.warn(e)}
+
+/* ---------- 정리 카드 모션 ---------- */
+END=[
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h,'#200800');S.sun(c,w/2,h*1.55,h*1.45,t,{noProm:1,noCorona:1});
+   var q=S.R(31);for(var i=0;i<60;i++){var x=q()*w,y=q()*h*.8,r=10+q()*14,f=.5+.5*Math.sin(t*2+i);c.strokeStyle='rgba(120,40,0,'+(.25+.2*f)+')';c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,6.2832);c.stroke()}
+   c.fillStyle='rgba(110,45,10,.75)';c.beginPath();c.ellipse(300,130,48,34,0,0,6.2832);c.fill();c.fillStyle='#1d0a03';c.beginPath();c.ellipse(300,130,24,17,0,0,6.2832);c.fill();
+   ctx_t(c,'흑점 : 온도가 낮아 어두움',300,200,'#fff',18,'center',700);ctx_t(c,'쌀알 무늬',100,60,'#FFD60A',20,'center',700)},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);var cx=w/2,cy=h/2-6,r=82;
+   for(var i=0;i<14;i++){var a=i*.449+.2,L=r*(1.6+.5*Math.sin(i*1.7+t*.4));var g=c.createRadialGradient(cx,cy,r,cx,cy,L);g.addColorStop(0,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.beginPath();c.moveTo(cx+Math.cos(a-.1)*r,cy+Math.sin(a-.1)*r);c.lineTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);c.lineTo(cx+Math.cos(a+.1)*r,cy+Math.sin(a+.1)*r);c.fill()}
+   c.strokeStyle='rgba(255,70,90,'+(.75+.2*Math.sin(t*3))+')';c.lineWidth=5;c.beginPath();c.arc(cx,cy,r+2,0,6.2832);c.stroke();c.fillStyle='#000';c.beginPath();c.arc(cx,cy,r,0,6.2832);c.fill();
+   ctx_t(c,'채층 (붉은 층)',cx-r-14,cy+r+18,'#FF6A7A',18,'right',700);ctx_t(c,'코로나',cx+r+40,cy-r+10,'#fff',20,'left',700);ctx_t(c,'개기 일식 때 잘 보여요',cx,h-10,'#a1a1a6',16,'center',600)},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.sun(c,w/2,h+150,260,t,{noProm:1,noCorona:1});var u=(t%4)/4,cx=150,by=h-110+0;
+   c.strokeStyle='rgba(255,90,40,.9)';c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(cx-50,by+40);c.bezierCurveTo(cx-60,by-60-50*u,cx+60,by-60-50*u,cx+50,by+40);c.stroke();
+   var f=(t%3)<.4;if(f)S.glow(c,330,by+20,90,'rgba(255,255,255,.9)');S.glow(c,330,by+20,24,'rgba(255,240,200,.8)');
+   ctx_t(c,'홍염',cx,40,'#FF6A3D',22,'center',700);ctx_t(c,'플레어 (폭발)',330,40,'#FFD60A',22,'center',700)}];
