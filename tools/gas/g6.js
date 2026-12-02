@@ -50,3 +50,21 @@ tvSim('sc-data','sim-charles','tsCharles','7개의 점을 모두 찍어요');
   T.forEach(function(t,i){s+='<circle cx="'+X(t)+'" cy="'+Y(V[i])+'" r="10" fill="#1a73e8"/>'});
   s+='<path d="M'+X(40)+' '+Y(29.1)+' H'+X(50)+' V'+Y(30.0)+'" stroke="#FF9F0A" stroke-width="4" fill="none"/>'+TX(X(50)+14,Y(29.6)+10,'+0.9 mL','#C77700',24,'start')+TX(X(45),Y(29.1)+34,'10 °C','#C77700',22);
   $('#trSvg').innerHTML=s})();
+
+/* 정리 카드 모션 */
+endScene([
+  function(t){/* 탐구 1 : 뜨거운 물 ↔ 얼음물, 피스톤이 천천히 따라감 */
+    var hot=Math.floor(t/5)%2===0,ph=(t%5)/5,k=hot?1+.17*Math.min(1,ph*1.5):1.17-.26*Math.min(1,ph*1.5);if(!hot)k=Math.max(.91,k);
+    var V=10*k,yb=200,top=yb-V*13,s='<rect x="140" y="120" width="180" height="110" rx="12" fill="'+(hot?'#ff8a65':'#b3e5fc')+'" opacity=".55"/>';
+    s+=ECyl(190,yb,80,180,top)+EP(190,top,80,yb-top,8,hot?150:70,t,hot?'#FF6A3D':'#64D2FF',6);
+    return s+ET(390,110,hot?'뜨거운 물':'얼음물',hot?'#FF8A80':'#9fd3ef',20)+ET(390,140,hot?'피스톤 ↑':'피스톤 ↓','#FFD60A',20)},
+  function(t){/* 탐구 2 : 점이 하나씩 찍히며 직선 */
+    var T=[20,30,40,50,60,70,80],V=[27.2,28.1,29.1,30.0,30.9,31.8,32.8],n=Math.min(7,Math.floor(t/.8)%10),ox=50,oy=215,s='<path d="M'+ox+' 20 V'+oy+' H440" stroke="#8e8e93" stroke-width="2" fill="none"/>'+ET(436,238,'온도(°C)','#a1a1a6',15,'end')+ET(56,18,'부피(mL)','#a1a1a6',15,'start');
+    var X=function(x){return ox+x*4.6},Y=function(v){return oy-(v-26)*26};
+    if(n>=7)s+='<line x1="'+X(20)+'" y1="'+Y(27.2)+'" x2="'+X(80)+'" y2="'+Y(32.8)+'" stroke="#FF453A" stroke-width="3"/>';
+    for(var i=0;i<n;i++)s+='<circle cx="'+X(T[i])+'" cy="'+Y(V[i])+'" r="7" fill="#64D2FF"/>';return s},
+  function(t){/* 관계 : 온도 오르내림에 따라 부피도 */
+    var u=ewave(t,8),T=20+60*u,yb=215,top=yb-(110*(T+273)/293),s=ECyl(120,yb,120,190,top)+EP(120,top,120,yb-top,9,70+100*u,t,tcol(T),7);
+    s+='<rect x="330" y="40" width="20" height="160" rx="10" fill="#2c2c2e"/><rect x="333" y="'+(197-150*u)+'" width="14" height="'+(150*u+3)+'" rx="7" fill="#FF453A"/><circle cx="340" cy="205" r="16" fill="#FF453A"/>';
+    return s+ET(400,120,T.toFixed(0)+' °C','#f5f5f7',20,'start')}
+]);

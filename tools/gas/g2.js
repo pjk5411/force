@@ -98,3 +98,17 @@ tvSim('sc-sensor','sim-boyle','tsBoyle','손으로 쥐지 않은 채 20 mL부터
   function line(k,c,d){var p=[];for(var v=12;v<=20;v++)p.push((ox+(v-12)*50+10)+','+(oy-(20/v*k-.9)*330));return '<polyline points="'+p.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="5"'+(d?' stroke-dasharray="10 7"':'')+'/>'}
   s+=line(1,'#64D2FF')+line(1.045,'#FF453A',1)+'<line x1="300" y1="40" x2="350" y2="40" stroke="#FF453A" stroke-width="5" stroke-dasharray="10 7"/>'+TX(360,48,'손으로 쥠','#FF453A',24,'start')+'<line x1="300" y1="80" x2="350" y2="80" stroke="#64D2FF" stroke-width="5"/>'+TX(360,88,'쥐지 않음','#64D2FF',24,'start');
   $('#handSvg').innerHTML=s})();
+
+/* 정리 카드 모션 */
+endScene([
+  function(t){/* 측정 결과 : 20 → 12 mL, 센서 값이 올라감 */
+    var V=16+4*Math.cos(t*.9),P=20/V;return syr(40,80,V,8,50,true)+'<rect x="40" y="150" width="200" height="80" rx="12" fill="#000" stroke="#3a3a3c"/>'+ET(140,178,'압력 센서','#a1a1a6',16)+ET(140,214,P.toFixed(2)+' 기압','#30d158',28)+ET(350,200,V.toFixed(1)+' mL','#64D2FF',26)},
+  function(t){/* 관계 : 곡선을 따라 움직이는 점 */
+    var ox=60,oy=210,s='<path d="M'+ox+' 20 V'+oy+' H430" stroke="#8e8e93" stroke-width="2" fill="none"/>'+ET(420,236,'부피','#a1a1a6',16,'end')+ET(66,20,'압력','#a1a1a6',16,'start');
+    var d='';for(var V=6;V<=20;V+=.5)d+=(V>6?'L':'M')+(ox+(V-5)*24)+' '+(oy-(20/V)*50);s+='<path d="'+d+'" stroke="#64D2FF" stroke-width="4" fill="none"/>';
+    var v=12+8*ewave(t,6);return s+'<circle cx="'+(ox+(v-5)*24)+'" cy="'+(oy-(20/v)*50)+'" r="9" fill="#FF453A"/>'},
+  function(t){/* 주의 : 손으로 쥐면 온도가 올라 값이 틀어짐 */
+    var on=Math.floor(t/3)%2===1,s=syr(40,110,16,8,56,true);
+    if(on)s+='<ellipse cx="130" cy="110" rx="80" ry="44" fill="#F2C49B" opacity=".75"/>'+'<path d="M80 60 l100 100 M180 60 l-100 100" stroke="#FF453A" stroke-width="8" stroke-linecap="round"/>';
+    return s+ET(230,220,on?'손으로 쥐면 온도 ↑ → 압력이 더 크게 재져요':'몸통을 쥐지 않고 재요',on?'#FF453A':'#30d158',19)}
+]);

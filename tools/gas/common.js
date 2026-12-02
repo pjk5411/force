@@ -56,8 +56,24 @@ function modelPick(id,ok){function mark(on){$$('#'+id+' .mdl').forEach(function(
   $$('#'+id+' .mdl').forEach(function(m){if(m.dataset.m==='o')return;m.addEventListener('click',function(){mark(true);m.dataset.m===ok?ding():pop()})});return mark}
 /* 학생 앱과 같은 시뮬레이션을 TV 장면에 띄우기 : 장면에 들어오면 그리고, 나가면 지운다(애니메이션도 멈춤) */
 function tvSim(sid,key,hid,mission){reg(sid,{enter:function(){var h=document.getElementById(hid);h.innerHTML='';
-  import('./gas-sims.js?v=20261202h').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
+  import('./gas-sims.js?v=20261202i').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
     /* 두 칸 배치 : 왼쪽 = 미션 + 첫 그림, 오른쪽 = 나머지 (요소는 그대로 h 안에 있으므로 이벤트는 그대로 동작) */
     if(h.classList.contains('two')){var a=document.createElement('div'),b=document.createElement('div'),k=[].slice.call(h.children),f=h.querySelector('.sim');k.forEach(function(n){(n.classList.contains('mission')||n===f?a:b).appendChild(n)});h.appendChild(a);h.appendChild(b)}})},leave:function(){document.getElementById(hid).innerHTML=''}})}
 /* 고무공 · 풍선 같은 둥근 용기 속 입자(그림용) : 고정된 무늬로 흔들림 */
 function blob(cx,cy,rx,ry,n,col,t,r){var s='';for(var i=0;i<n;i++){var a=i*2.399,d=Math.sqrt((i+.5)/n)*.82,x=cx+Math.cos(a+Math.sin(t*2+i)*.15)*rx*d,y=cy+Math.sin(a+Math.cos(t*2.3+i)*.15)*ry*d;s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(r||9)+'" fill="'+col+'"/>'}return s}
+/* ===== 정리 장면 모션 카드 : endScene([function(t){return svg문자열}, ...]) — 카드(460×250)마다 하나씩 ===== */
+function endScene(fns){var t0=0;animScene('sc-end',function(ms){if(!t0)t0=ms;var t=(ms-t0)/1000;
+  $$('#sc-end svg.endv').forEach(function(s,i){if(fns[i])s.innerHTML=fns[i](t)})},function(){t0=0})}
+/* 작은 화살표(머리 ≈ max(10, 굵기×2.3), 폭은 머리의 절반, 선 길이의 42% 이하) */
+function EA(x1,y1,x2,y2,c,w){w=w||4;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/><polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function ET(x,y,s,c,px,a){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'#f5f5f7')+'" font-size="'+(px||20)+'" font-weight="700" text-anchor="'+(a||'middle')+'">'+s+'</text>'}
+/* 상자 속에서 튕기는 입자(상태 없이 시간으로 계산) : 벽에 닿으면 노란 점 */
+function etri(u){u=((u%2)+2)%2;return u<1?u:2-u}
+function EP(x,y,w,h,n,sp,t,col,r){r=r||7;var s='';for(var i=0;i<n;i++){var a=i*2.399+.3,vx=Math.cos(a)*sp*(.7+(i%3)*.15),vy=Math.sin(a)*sp*(.7+(i%4)*.1),
+    ux=etri(i*.37+vx*t/Math.max(20,w-2*r)),uy=etri(i*.61+vy*t/Math.max(20,h-2*r)),px=x+r+ux*(w-2*r),py=y+r+uy*(h-2*r);
+    s+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="'+r+'" fill="'+col+'"/>';
+    if(ux<.03||ux>.97||uy<.03||uy>.97)s+='<circle cx="'+(ux<.03?x:ux>.97?x+w:px).toFixed(1)+'" cy="'+(uy<.03?y:uy>.97?y+h:py).toFixed(1)+'" r="5" fill="#FFD60A"/>'}return s}
+/* 세로 용기 + 피스톤 (위가 피스톤) */
+function ECyl(x,yb,w,H,top,c){return '<rect x="'+x+'" y="'+(yb-H)+'" width="'+w+'" height="'+H+'" fill="rgba(255,255,255,.05)" stroke="#8e8e93" stroke-width="3"/><rect x="'+x+'" y="'+(top-9)+'" width="'+w+'" height="9" fill="#FF9F0A"/><rect x="'+(x+w/2-4)+'" y="'+(yb-H-14)+'" width="8" height="'+(top-9-(yb-H-14))+'" fill="#FF9F0A"/>'}
+function ewave(t,p){return (1-Math.cos(t*2*Math.PI/p))/2}

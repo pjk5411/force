@@ -57,3 +57,17 @@ tvSim('sc-temp','sim-temp','tsTemp','피스톤이 처음보다 높이 올라가�
   s+='<rect x="'+(ox-30)+'" y="10" width="390" height="290" rx="16" fill="rgba(255,255,255,.05)"/>'+axes(ox,oy,w,h,'온도(°C)','부피','#a1a1a6',20);
   var d='';for(var x=0;x<=1.0001;x+=.05)d+=(x?'L':'M')+(ox+x*w).toFixed(1)+' '+(oy-g[1](x)*h).toFixed(1);s+='<path d="'+d+'" fill="none" stroke="#64D2FF" stroke-width="5"/>'+TX(ox+w-10,40,g[0],'#FFD60A',36,'end')+TX(ox-10,oy+30,'0','#a1a1a6',20)});
   $('#g4Svg').innerHTML=s})();
+
+/* 정리 카드 모션 */
+endScene([
+  function(t){/* 샤를 법칙 : 0 °C에서도 부피가 있는 직선 */
+    var ox=50,oy=215,s='<path d="M'+ox+' 20 V'+oy+' H440" stroke="#8e8e93" stroke-width="2" fill="none"/>'+ET(436,238,'온도(°C)','#a1a1a6',15,'end')+ET(56,18,'부피','#a1a1a6',15,'start')+ET(ox,236,'0','#a1a1a6',15);
+    var Y=function(T){return oy-(T+273)/273*95};s+='<line x1="'+ox+'" y1="'+Y(0)+'" x2="430" y2="'+Y(100)+'" stroke="#64D2FF" stroke-width="4"/><circle cx="'+ox+'" cy="'+Y(0)+'" r="7" fill="#FF9F0A"/>';
+    var T=100*ewave(t,7);return s+'<circle cx="'+(ox+T*3.8)+'" cy="'+Y(T)+'" r="9" fill="#FF453A"/>'+ET(160,Y(0)+30,'0 °C에서도 부피 있음','#FF9F0A',16)},
+  function(t){/* 입자 모형 : 빨라지면 피스톤이 올라감 */
+    var u=ewave(t,8),T=100*u,yb=230,top=yb-120*(T+273)/273,s=ECyl(140,yb,180,200,top);
+    return s+EP(140,top,180,yb-top,10,90+120*u,t,tcol(T),7)+ET(400,110,T.toFixed(0)+' °C',tcol(T),24)+ET(400,140,'빠르기 ↑ 부피 ↑','#FFD60A',16)},
+  function(t){/* 변하지 않는 것 : 개수 · 크기 */
+    var s='';[[60,0,95],[270,100,130]].forEach(function(b,i){var yb=215,top=yb-b[2];s+=ECyl(b[0],yb,130,150,top)+EP(b[0],top,130,b[2],8,i?180:70,t,tcol(b[1]),8)+ET(b[0]+65,240,b[1]+' °C',tcol(b[1]),17)});
+    return s+ET(230,26,'입자 8개 · 크기 같음','#f5f5f7',17)}
+]);

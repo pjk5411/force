@@ -111,8 +111,8 @@ details summary::-webkit-details-marker{display:none}
 </div>
 
 <script type="module">
-import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261202h';
-const V = '20261202h';
+import { auth, db, doc, updateDoc, onSnapshot, collection, query, where, onAuthStateChanged, teacherLogin, isTeacherUser, esc, errMsg } from './live-common.js?v=20261202i';
+const V = '20261202i';
 let ITEMS = {}, grade = () => null, score = () => null, loadedLesson = null;
 async function loadLesson(id) {
   if (!id || id === loadedLesson || !/^[a-z0-9-]+$/.test(id)) return;

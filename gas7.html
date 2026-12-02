@@ -202,6 +202,7 @@ table.tb tr.now td{color:var(--acc);font-weight:700}
 .tvsim .card{border-radius:14px;font-size:24px;line-height:1.45}
 .tvsim .mute{color:#6e6e73}.tvsim .small{font-size:22px}
 .tvsim.two{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;align-items:start}.tvsim.two>div>.row:first-child{margin-top:0!important}
+#sc-end .lv[data-k="exit"]:empty{display:none}
 
 </style>
 </head>
@@ -376,18 +377,18 @@ table.tb tr.now td{color:var(--acc);font-weight:700}
   <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출하고 활동지 「수업 후」 칸에도 표시해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 X, 2번 O, 3번 X, 4번 O.</div>
 </section>
 
-<!-- ============ 정리 · 다음 시간 궁금증 ============ -->
-<section class="scene s-black" id="sc-end" data-title="정리 · 다음 시간 궁금증" data-qcheck data-push="exit">
-  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
-  <div class="abs" style="left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card"><div class="mute mid">샤를 법칙</div><div class="big" style="margin-top:10px">압력이 일정할 때<br>온도 ↑ → 부피가 일정한 비율로 ↑</div></div><div class="card"><div class="mute mid">입자 모형</div><div class="big" style="margin-top:10px">온도 ↑ → 빠르기 ↑<br>충돌 세기 ↑ → 부피 ↑</div></div><div class="card"><div class="mute mid">변하지 않는 것</div><div class="big" style="margin-top:10px">입자의 개수 · 크기<br>(0 °C에서도 부피는 0이 아님)</div></div></div>
-  <div class="abs card st" data-s="1" style="left:120px;top:690px;width:1680px;padding:34px 44px">
+<!-- ============ 정리 · 오늘 배운 것 ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-qcheck data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">누를 때마다 하나씩</span></h1></div>
+  <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card st" data-s="1" style="padding:22px 26px"><svg class="endv" width="100%" viewBox="0 0 460 250" style="display:block;border-radius:14px;background:#111"></svg><div class="mute mid" style="margin-top:14px">샤를 법칙</div><div class="big" style="margin-top:6px;font-size:36px;line-height:1.25">압력이 일정할 때<br>온도 ↑ → 부피가 일정한 비율로 ↑</div></div><div class="card st" data-s="2" style="padding:22px 26px"><svg class="endv" width="100%" viewBox="0 0 460 250" style="display:block;border-radius:14px;background:#111"></svg><div class="mute mid" style="margin-top:14px">입자 모형</div><div class="big" style="margin-top:6px;font-size:36px;line-height:1.25">온도 ↑ → 빠르기 ↑<br>충돌 세기 ↑ → 부피 ↑</div></div><div class="card st" data-s="3" style="padding:22px 26px"><svg class="endv" width="100%" viewBox="0 0 460 250" style="display:block;border-radius:14px;background:#111"></svg><div class="mute mid" style="margin-top:14px">변하지 않는 것</div><div class="big" style="margin-top:6px;font-size:36px;line-height:1.25">입자의 개수 · 크기<br>(0 °C에서도 부피는 0이 아님)</div></div></div>
+  <div class="abs card st" data-s="4" style="left:120px;top:790px;width:1680px;padding:26px 44px">
     <div class="mute mid">다음 시간 궁금증</div>
-    <div class="big" style="margin-top:8px;color:#FFD60A">생활 속에서 온도에 따라 기체의 부피가 변하는 예와 그것을 이용한 문제 해결 방법은?</div>
+    <div class="big" style="margin-top:6px;color:#FFD60A">생활 속에서 온도에 따라 기체의 부피가 변하는 예와 그것을 이용한 문제 해결 방법은?</div>
   </div>
-  <div class="abs mid mute st" data-s="2" style="left:120px;top:930px">태블릿으로 「나가기 질문」을 보내요. 태블릿이 없으면 활동지 맨 아래에 써서 내요.</div>
-  <div class="abs lv" data-k="exit" style="left:120px;top:270px;width:1680px;background:#1d1d1f;border-radius:20px;padding:18px 24px;z-index:3"></div>
+  <div class="abs mid mute st" data-s="5" style="left:120px;top:960px">태블릿으로 「나가기 질문」을 보내요. 태블릿이 없으면 활동지 맨 아래에 써서 내요.</div>
+  <div class="abs lv" data-k="exit" style="left:120px;top:220px;width:1680px;background:#1d1d1f;border-radius:20px;padding:18px 24px;z-index:3"></div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
-  <div class="script">오늘 배운 것을 정리해요. (1단계) 다음 시간에는 이것을 알아봐요. 생활 속에서 온도에 따라 기체의 부피가 변하는 예와 그것을 이용한 문제 해결 방법은? (2단계) 나가기 질문을 써서 내 주세요.</div>
+  <div class="script">오늘 배운 것을 하나씩 정리해요. 카드마다 움직이는 그림을 보며 이야기해요. (1단계) 샤를 법칙 : 압력이 일정할 때 온도 ↑ → 부피가 일정한 비율로 ↑. (2단계) 입자 모형 : 온도 ↑ → 빠르기 ↑ 충돌 세기 ↑ → 부피 ↑. (3단계) 변하지 않는 것 : 입자의 개수 · 크기 (0 °C에서도 부피는 0이 아님). (4단계) 다음 시간에는 이것을 알아봐요. 생활 속에서 온도에 따라 기체의 부피가 변하는 예와 그것을 이용한 문제 해결 방법은? (5단계) 나가기 질문을 써서 내 주세요.</div>
 </section>
 
 <div id="kw"></div>
@@ -715,11 +716,27 @@ function modelPick(id,ok){function mark(on){$$('#'+id+' .mdl').forEach(function(
   $$('#'+id+' .mdl').forEach(function(m){if(m.dataset.m==='o')return;m.addEventListener('click',function(){mark(true);m.dataset.m===ok?ding():pop()})});return mark}
 /* 학생 앱과 같은 시뮬레이션을 TV 장면에 띄우기 : 장면에 들어오면 그리고, 나가면 지운다(애니메이션도 멈춤) */
 function tvSim(sid,key,hid,mission){reg(sid,{enter:function(){var h=document.getElementById(hid);h.innerHTML='';
-  import('./gas-sims.js?v=20261202h').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
+  import('./gas-sims.js?v=20261202i').then(function(m){m.GAS_SIMS[key]({target:{text:mission}},h,null);
     /* 두 칸 배치 : 왼쪽 = 미션 + 첫 그림, 오른쪽 = 나머지 (요소는 그대로 h 안에 있으므로 이벤트는 그대로 동작) */
     if(h.classList.contains('two')){var a=document.createElement('div'),b=document.createElement('div'),k=[].slice.call(h.children),f=h.querySelector('.sim');k.forEach(function(n){(n.classList.contains('mission')||n===f?a:b).appendChild(n)});h.appendChild(a);h.appendChild(b)}})},leave:function(){document.getElementById(hid).innerHTML=''}})}
 /* 고무공 · 풍선 같은 둥근 용기 속 입자(그림용) : 고정된 무늬로 흔들림 */
 function blob(cx,cy,rx,ry,n,col,t,r){var s='';for(var i=0;i<n;i++){var a=i*2.399,d=Math.sqrt((i+.5)/n)*.82,x=cx+Math.cos(a+Math.sin(t*2+i)*.15)*rx*d,y=cy+Math.sin(a+Math.cos(t*2.3+i)*.15)*ry*d;s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(r||9)+'" fill="'+col+'"/>'}return s}
+/* ===== 정리 장면 모션 카드 : endScene([function(t){return svg문자열}, ...]) — 카드(460×250)마다 하나씩 ===== */
+function endScene(fns){var t0=0;animScene('sc-end',function(ms){if(!t0)t0=ms;var t=(ms-t0)/1000;
+  $$('#sc-end svg.endv').forEach(function(s,i){if(fns[i])s.innerHTML=fns[i](t)})},function(){t0=0})}
+/* 작은 화살표(머리 ≈ max(10, 굵기×2.3), 폭은 머리의 절반, 선 길이의 42% 이하) */
+function EA(x1,y1,x2,y2,c,w){w=w||4;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/><polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function ET(x,y,s,c,px,a){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'#f5f5f7')+'" font-size="'+(px||20)+'" font-weight="700" text-anchor="'+(a||'middle')+'">'+s+'</text>'}
+/* 상자 속에서 튕기는 입자(상태 없이 시간으로 계산) : 벽에 닿으면 노란 점 */
+function etri(u){u=((u%2)+2)%2;return u<1?u:2-u}
+function EP(x,y,w,h,n,sp,t,col,r){r=r||7;var s='';for(var i=0;i<n;i++){var a=i*2.399+.3,vx=Math.cos(a)*sp*(.7+(i%3)*.15),vy=Math.sin(a)*sp*(.7+(i%4)*.1),
+    ux=etri(i*.37+vx*t/Math.max(20,w-2*r)),uy=etri(i*.61+vy*t/Math.max(20,h-2*r)),px=x+r+ux*(w-2*r),py=y+r+uy*(h-2*r);
+    s+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="'+r+'" fill="'+col+'"/>';
+    if(ux<.03||ux>.97||uy<.03||uy>.97)s+='<circle cx="'+(ux<.03?x:ux>.97?x+w:px).toFixed(1)+'" cy="'+(uy<.03?y:uy>.97?y+h:py).toFixed(1)+'" r="5" fill="#FFD60A"/>'}return s}
+/* 세로 용기 + 피스톤 (위가 피스톤) */
+function ECyl(x,yb,w,H,top,c){return '<rect x="'+x+'" y="'+(yb-H)+'" width="'+w+'" height="'+H+'" fill="rgba(255,255,255,.05)" stroke="#8e8e93" stroke-width="3"/><rect x="'+x+'" y="'+(top-9)+'" width="'+w+'" height="9" fill="#FF9F0A"/><rect x="'+(x+w/2-4)+'" y="'+(yb-H-14)+'" width="8" height="'+(top-9-(yb-H-14))+'" fill="#FF9F0A"/>'}
+function ewave(t,p){return (1-Math.cos(t*2*Math.PI/p))/2}
 
 /* 9. 정답 보기 · 타이머 */
 (function(){
@@ -804,13 +821,27 @@ tvSim('sc-temp','sim-temp','tsTemp','피스톤이 처음보다 높이 올라가�
   var d='';for(var x=0;x<=1.0001;x+=.05)d+=(x?'L':'M')+(ox+x*w).toFixed(1)+' '+(oy-g[1](x)*h).toFixed(1);s+='<path d="'+d+'" fill="none" stroke="#64D2FF" stroke-width="5"/>'+TX(ox+w-10,40,g[0],'#FFD60A',36,'end')+TX(ox-10,oy+30,'0','#a1a1a6',20)});
   $('#g4Svg').innerHTML=s})();
 
+/* 정리 카드 모션 */
+endScene([
+  function(t){/* 샤를 법칙 : 0 °C에서도 부피가 있는 직선 */
+    var ox=50,oy=215,s='<path d="M'+ox+' 20 V'+oy+' H440" stroke="#8e8e93" stroke-width="2" fill="none"/>'+ET(436,238,'온도(°C)','#a1a1a6',15,'end')+ET(56,18,'부피','#a1a1a6',15,'start')+ET(ox,236,'0','#a1a1a6',15);
+    var Y=function(T){return oy-(T+273)/273*95};s+='<line x1="'+ox+'" y1="'+Y(0)+'" x2="430" y2="'+Y(100)+'" stroke="#64D2FF" stroke-width="4"/><circle cx="'+ox+'" cy="'+Y(0)+'" r="7" fill="#FF9F0A"/>';
+    var T=100*ewave(t,7);return s+'<circle cx="'+(ox+T*3.8)+'" cy="'+Y(T)+'" r="9" fill="#FF453A"/>'+ET(160,Y(0)+30,'0 °C에서도 부피 있음','#FF9F0A',16)},
+  function(t){/* 입자 모형 : 빨라지면 피스톤이 올라감 */
+    var u=ewave(t,8),T=100*u,yb=230,top=yb-120*(T+273)/273,s=ECyl(140,yb,180,200,top);
+    return s+EP(140,top,180,yb-top,10,90+120*u,t,tcol(T),7)+ET(400,110,T.toFixed(0)+' °C',tcol(T),24)+ET(400,140,'빠르기 ↑ 부피 ↑','#FFD60A',16)},
+  function(t){/* 변하지 않는 것 : 개수 · 크기 */
+    var s='';[[60,0,95],[270,100,130]].forEach(function(b,i){var yb=215,top=yb-b[2];s+=ECyl(b[0],yb,130,150,top)+EP(b[0],top,130,b[2],8,i?180:70,t,tcol(b[1]),8)+ET(b[0]+65,240,b[1]+' °C',tcol(b[1]),17)});
+    return s+ET(230,26,'입자 8개 · 크기 같음','#f5f5f7',17)}
+]);
+
 /* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
 window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
 var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="gas-games.js?v=20261202h"></script>
-<script type="module" src="live-tv.js?v=20261202h"></script>
+<script src="gas-games.js?v=20261202i"></script>
+<script type="module" src="live-tv.js?v=20261202i"></script>
 </body>
 </html>

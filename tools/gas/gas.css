@@ -24,3 +24,4 @@ table.tb tr.now td{color:var(--acc);font-weight:700}
 .tvsim .card{border-radius:14px;font-size:24px;line-height:1.45}
 .tvsim .mute{color:#6e6e73}.tvsim .small{font-size:22px}
 .tvsim.two{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;align-items:start}.tvsim.two>div>.row:first-child{margin-top:0!important}
+#sc-end .lv[data-k="exit"]:empty{display:none}

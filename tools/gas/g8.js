@@ -70,3 +70,21 @@ animScene('sc-cover',function(ms){var t=ms/1000,y=300-60*Math.sin(t*.5),s='<rect
     $('#unSvg').innerHTML=s;
     var s2='<rect x="50" y="230" width="170" height="120" fill="#fff" stroke="#8e8e93" stroke-width="4"/>'+c.svg('#64D2FF')+'<rect x="450" y="130" width="320" height="220" fill="#fff" stroke="#8e8e93" stroke-width="4"/>'+d.svg('#FF6A3D')+AR(250,240,420,240,'#d93025',8)+TX(335,210,'온도 ↑','#d93025',24)+TX(410,60,'샤를 법칙 · 압력 일정','#1d1d1f',30)+TX(135,385,'처음','#6e6e73',22)+TX(610,385,'온도 ↑','#6e6e73',22);
     $('#unSvg2').innerHTML=s2})})();
+
+/* 정리 카드 모션 */
+endScene([
+  function(t){/* 온도 ↑ → 부피 ↑ : 데워진 공기로 떠오르는 열기구 */
+    var u=ewave(t,8),y=190-60*u,s='<rect width="460" height="250" fill="#1b2a44"/><rect y="225" width="460" height="25" fill="#2c3e50"/>';
+    s+='<path d="M230 '+(y-110)+' C150 '+(y-110)+' 150 '+(y-20)+' 212 '+y+' L248 '+y+' C310 '+(y-20)+' 310 '+(y-110)+' 230 '+(y-110)+'z" fill="#FF9F0A"/><rect x="218" y="'+(y+22)+'" width="24" height="18" fill="#8b5e34"/>';
+    s+='<line x1="214" y1="'+y+'" x2="220" y2="'+(y+22)+'" stroke="#d1d1d6"/><line x1="246" y1="'+y+'" x2="240" y2="'+(y+22)+'" stroke="#d1d1d6"/><path d="M224 '+(y+2)+' q6 -'+(14+6*Math.sin(t*9))+' 12 0z" fill="#FFD60A"/>';
+    return s+ET(380,60,'공기를 데우면','#cfeaf7',17)+ET(380,84,'떠올라요','#FFD60A',19)},
+  function(t){/* 온도 ↓ → 부피 ↓ : 냉장고 속 페트병 */
+    var u=ewave(t,8),sq=1-.2*u,s='<rect width="460" height="250" fill="#0f2a3d"/>';
+    s+='<g transform="translate(230 0) scale('+sq+' 1) translate(-230 0)"><path d="M210 40 h40 v24 q40 14 40 54 v100 q0 12 -12 12 h-96 q-12 0 -12 -12 v-100 q0 -40 40 -54z" fill="rgba(100,180,255,.25)" stroke="#5f9ed1" stroke-width="4"/></g><rect x="210" y="28" width="40" height="16" rx="3" fill="#1a73e8"/>';
+    var T=20-16*u;return s+ET(380,110,T.toFixed(0)+' °C',T<10?'#64D2FF':'#f5f5f7',24)+ET(380,140,'부피 ↓','#FFD60A',19)},
+  function(t){/* 단원 정리 : 압력 ↑ → 부피 ↓ (보일) · 온도 ↑ → 부피 ↑ (샤를) */
+    var u=ewave(t,6),s='';
+    var t1=60+70*u;s+=ECyl(40,200,150,160,t1)+EP(40,t1,150,200-t1,8,110,t,'#64D2FF',6)+ET(115,232,'보일 : 압력 ↑ 부피 ↓','#64D2FF',15);
+    var t2=130-80*u;s+=ECyl(270,200,150,160,t2)+EP(270,t2,150,200-t2,8,80+140*u,t,tcol(100*u),6)+ET(345,232,'샤를 : 온도 ↑ 부피 ↑','#FF8A80',15);
+    return s}
+]);

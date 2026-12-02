@@ -6,7 +6,7 @@
 사용: python3 tools/build_gas.py <버전>   (저장소 루트에서)"""
 import json, re, sys, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = sys.argv[1] if len(sys.argv) > 1 else '20261202h'
+V = sys.argv[1] if len(sys.argv) > 1 else '20261202i'
 sys.path.insert(0, os.path.join(R, 'tools', 'gas'))
 from gas_spec import UNIT, LESSONS, GAMES
 
@@ -116,18 +116,20 @@ def build(L):
     out.append(sec('s-light', 'sc-ox-post', '내 생각 점검 · 수업 후',
         '  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후 (활동지 0번)</div><h1>이제 다시 풀어 볼까요?</h1></div>\n  <div class="abs" style="left:120px;top:270px;width:1680px">' + ox_rows(L['ox'], True) + '</div>\n  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>',
         '수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출하고 활동지 「수업 후」 칸에도 표시해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 ' + ans + '.', ' data-push="ox-post"'))
-    # 정리
-    cards = ''.join('<div class="card"><div class="mute mid">%s</div><div class="big" style="margin-top:10px">%s</div></div>' % c for c in L['sum'])
-    out.append(sec('s-black', 'sc-end', '정리 · 다음 시간 궁금증',
-        f'''  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
-  <div class="abs" style="left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat({len(L['sum'])},1fr);gap:28px">{cards}</div>
-  <div class="abs card st" data-s="1" style="left:120px;top:690px;width:1680px;padding:34px 44px">
-    <div class="mute mid">{'다음 시간 궁금증' if L.get('next') else '단원을 마치며'}</div>
-    <div class="big" style="margin-top:8px;color:#FFD60A">{L.get('next') or L.get('outro')}</div>
-  </div>
-  <div class="abs mid mute st" data-s="2" style="left:120px;top:930px">태블릿으로 「나가기 질문」을 보내요. 태블릿이 없으면 활동지 맨 아래에 써서 내요.</div>
-  <div class="abs lv" data-k="exit" style="left:120px;top:270px;width:1680px;background:#1d1d1f;border-radius:20px;padding:18px 24px;z-index:3"></div>''',
-        '오늘 배운 것을 정리해요. (1단계) ' + (('다음 시간에는 이것을 알아봐요. ' + L['next']) if L.get('next') else L.get('outro', '')) + ' (2단계) 나가기 질문을 써서 내 주세요.', ' data-qcheck data-push="exit"'))
+    # 정리 : 카드마다 모션그래픽(svg.endv, gN.js 의 endScene([...]) 가 그림), 누를 때마다 하나씩
+    ns = len(L['sum'])
+    cards = ''.join('<div class="card st" data-s="%d" style="padding:22px 26px"><svg class="endv" width="100%%" viewBox="0 0 460 250" style="display:block;border-radius:14px;background:#111"></svg><div class="mute mid" style="margin-top:14px">%s</div><div class="big" style="margin-top:6px;font-size:36px;line-height:1.25">%s</div></div>' % (i + 1, c[0], c[1]) for i, c in enumerate(L['sum']))
+    steps = ' '.join('(%d단계) %s.' % (i + 1, re.sub(r'\s+', ' ', re.sub('<[^>]+>', ' ', c[0] + ' : ' + c[1]))) for i, c in enumerate(L['sum']))
+    nxt = L.get('next') or L.get('outro')
+    out.append(sec('s-black', 'sc-end', '정리 · 오늘 배운 것',
+        '  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">누를 때마다 하나씩</span></h1></div>\n'
+        '  <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat(%d,1fr);gap:28px">%s</div>\n' % (ns, cards) +
+        '  <div class="abs card st" data-s="%d" style="left:120px;top:790px;width:1680px;padding:26px 44px">\n' % (ns + 1) +
+        '    <div class="mute mid">%s</div>\n' % ('다음 시간 궁금증' if L.get('next') else '단원을 마치며') +
+        '    <div class="big" style="margin-top:6px;color:#FFD60A">%s</div>\n  </div>\n' % nxt +
+        '  <div class="abs mid mute st" data-s="%d" style="left:120px;top:960px">태블릿으로 「나가기 질문」을 보내요. 태블릿이 없으면 활동지 맨 아래에 써서 내요.</div>\n' % (ns + 2) +
+        '  <div class="abs lv" data-k="exit" style="left:120px;top:220px;width:1680px;background:#1d1d1f;border-radius:20px;padding:18px 24px;z-index:3"></div>',
+        '오늘 배운 것을 하나씩 정리해요. 카드마다 움직이는 그림을 보며 이야기해요. ' + steps + ' (%d단계) ' % (ns + 1) + (('다음 시간에는 이것을 알아봐요. ' + L['next']) if L.get('next') else L.get('outro', '')) + ' (%d단계) 나가기 질문을 써서 내 주세요.' % (ns + 2), ' data-qcheck data-push="exit"'))
 
     h = head.replace('<title>힘의 작용 3차시 · 중력</title>', '<title>기체의 성질 %d차시 · %s</title>' % (n, L['title'])).replace('content="force-3"', 'content="%s"' % lid)
     sect = 'var SECT=' + json.dumps(L['secs'], ensure_ascii=False) + ';'

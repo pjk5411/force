@@ -1,5 +1,5 @@
 // 열 1차시 「온도와 입자 운동」에서 학생 기기로 보내는 활동과 정답
-import { makeGrade, makeScore } from './items-core.js?v=20261202h';
+import { makeGrade, makeScore } from './items-core.js?v=20261202i';
 
 export const LESSON_ID = 'heat-1';
 export const LESSON_TITLE = '열 1차시 · 온도와 입자 운동';

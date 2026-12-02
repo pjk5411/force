@@ -53,3 +53,20 @@ tvSim('sc-bubble','sim-bubble','tsBubble','수면에 도착한 공기 방울의 
     else if(k==='fish'){var a=(t*.15)%1,P=1+(1-a)*9,r=22*Math.cbrt(10/P);s='<rect width="920" height="540" fill="#0a3d7a"/><rect width="920" height="50" fill="#5fb8e8"/><g transform="translate(460 '+(480-400*a)+')"><ellipse cx="0" cy="0" rx="120" ry="50" fill="#ff9f0a"/><path d="M110 0 l60 -40 v80z" fill="#ff9f0a"/><circle cx="-80" cy="-12" r="8" fill="#1d1d1f"/><ellipse cx="0" cy="0" rx="'+(r*1.6)+'" ry="'+r+'" fill="#fff" opacity=".6"/></g>'+TX(760,100,'물의 압력 '+P.toFixed(1)+' 기압','#fff',28)+TX(460,530,'흰 부분 = 부레 속 기체','#cfeaf7',24)}
     var id={bed:'csBed',shoe:'csShoe',sky:'csSky',fish:'csFish'}[k];if(id)$('#'+id).innerHTML=s});
 })();
+
+/* 정리 카드 모션 */
+endScene([
+  function(t){/* 압력 ↓ → 부피 ↑ : 올라가며 커지는 공기 방울 (수심 30 m 출발) */
+    var s='<rect width="460" height="250" fill="#0a3d7a"/><rect width="460" height="22" fill="#5fb8e8"/>';
+    for(var i=0;i<3;i++){var u=((t*.12)+i/3)%1,d=30*(1-u),r=9*Math.cbrt(4/(1+d/10));s+='<circle cx="'+(230+Math.sin(t*2+i*2)*14)+'" cy="'+(235-210*u)+'" r="'+r+'" fill="rgba(255,255,255,.3)" stroke="#fff" stroke-width="2"/>'}
+    return s+ET(400,60,'위로 갈수록','#cfeaf7',17)+ET(400,84,'압력 ↓ 부피 ↑','#FFD60A',19)},
+  function(t){/* 압력 ↑ → 부피 ↓ : 눌리는 뽁뽁이 */
+    var d=ewave(t,4),gy=210,s='<rect x="30" y="'+gy+'" width="400" height="10" fill="#5f6368"/>';
+    for(var i=0;i<4;i++){var cx=95+i*90,und=i===1||i===2,ry=38*(und?1-.45*d:1),rx=38*(und?1+.18*d:1);s+='<ellipse cx="'+cx+'" cy="'+(gy-ry)+'" rx="'+rx+'" ry="'+ry+'" fill="rgba(100,210,255,.15)" stroke="#9fd3ef" stroke-width="3"/>'}
+    var cb=gy-2*38*(1-.45*d)-(1-d)*30;s+='<path d="M140 '+(cb-90)+' H320 L305 '+cb+' H155z" fill="rgba(255,255,255,.18)" stroke="#d1d1d6" stroke-width="3"/>';
+    return s+ET(230,30,'눌린 칸 : 부피 ↓ → 압력 ↑','#FF8A80',18)},
+  function(t){/* 찾을 때 주의 : 온도가 변하는 현상은 보일 법칙이 아님 */
+    var u=ewave(t,5),s='<rect x="90" y="150" width="280" height="80" rx="12" fill="#ff8a65" opacity=".6"/>'+ET(230,215,'뜨거운 물','#fff',18);
+    s+='<circle cx="230" cy="110" r="40" fill="#fff"/><ellipse cx="256" cy="96" rx="'+(14*(1-u))+'" ry="'+(9*(1-u))+'" fill="#d1d1d6"/>';
+    return s+ET(230,40,'탁구공이 펴짐 = 온도 때문','#FFD60A',19)+'<text x="400" y="120" font-size="44" fill="#FF453A" font-weight="800" text-anchor="middle">✕</text>'+ET(400,150,'보일 법칙','#FF453A',15)}
+]);

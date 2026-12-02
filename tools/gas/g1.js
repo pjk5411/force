@@ -119,3 +119,19 @@ animScene('sc-plife',function(ms){var t=ms/1000,el,s;
     for(var k=0;k<8;k++){var a=k*Math.PI/4,L=tot<40?20:cl(70*g.sec[k]/avg,10,140);s+=AR(450+Math.cos(a)*310,400+Math.sin(a)*310,450+Math.cos(a)*(310+L),400+Math.sin(a)*(310+L),'#FFD60A',8)}
     $('#drSvg').innerHTML=s+g.svg(GC)+TX(450,40,'충돌 '+tot+'번','#a1a1a6',26)},function(){g.sec=[0,0,0,0,0,0,0,0]});
 })();
+
+/* 정리 카드 모션 */
+endScene([
+  function(t){/* 압력 : 같은 벽돌(같은 힘)을 눕히기 ↔ 세우기, 면적이 좁으면 더 깊이 들어감 */
+    var up=Math.floor(t/3)%2===1,d=up?34:12,w=up?60:180,h=up?110:40,cx=230,gy=170,s='<rect x="40" y="'+gy+'" width="380" height="60" rx="8" fill="#FFE27A"/>';
+    s+='<rect x="'+(cx-w/2)+'" y="'+(gy+d-h)+'" width="'+w+'" height="'+h+'" rx="4" fill="#C8553D"/><rect x="'+(cx-w/2)+'" y="'+(gy+d-6)+'" width="'+w+'" height="6" fill="#4DA3FF"/>';
+    s+='<rect x="'+(cx-w/2)+'" y="'+gy+'" width="'+w+'" height="'+d+'" fill="#d9c25e"/>';
+    return s+ET(230,34,up?'세우기 : 면적 좁음 → 압력 큼':'눕히기 : 면적 넓음 → 압력 작음',up?'#FF6A3D':'#9fd3ef',22)+ET(230,242,'파란 선 = 닿는 면',  '#4DA3FF',16)},
+  function(t){/* 기체의 압력 : 입자가 벽에 부딪힘(노란 점) */
+    return '<rect x="80" y="30" width="300" height="190" fill="rgba(255,255,255,.05)" stroke="#8e8e93" stroke-width="3"/>'+EP(80,30,300,190,14,160,t,'#64D2FF',8)+ET(230,244,'노란 점 = 벽에 부딪힌 곳','#FFD60A',17)},
+  function(t){/* 모든 방향 같은 크기 */
+    var k=1+.06*Math.sin(t*2),R=78*k,s='<circle cx="230" cy="125" r="'+R+'" fill="rgba(255,55,95,.2)" stroke="#FF375F" stroke-width="4"/>';
+    for(var i=0;i<12;i++){var a=i/12*6.283+.2,x=230+Math.cos(a)*(R+4),y=125+Math.sin(a)*(R+4);s+=EA(x,y,x+Math.cos(a)*26,y+Math.sin(a)*26,'#FFD60A',3)}
+    for(var j=0;j<12;j++){var b=j*2.399,d=Math.sqrt((j+.5)/12)*R*.75;s+='<circle cx="'+(230+Math.cos(b+t*.8)*d)+'" cy="'+(125+Math.sin(b+t*.8)*d)+'" r="6" fill="#64D2FF"/>'}
+    return s+ET(400,40,'같은 크기','#FFD60A',18)}
+]);

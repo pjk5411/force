@@ -63,3 +63,17 @@ animScene('sc-qballoon',function(ms){var t=ms/1000,u=(Math.sin(t*1.1)+1)/2;
   s+='<rect x="'+(xp-8)+'" y="124" width="16" height="172" rx="4" fill="#FF9F0A"/><rect x="'+(xp+8)+'" y="200" width="'+(790-xp)+'" height="20" fill="#FF9F0A"/>';
   s+=TX(400,360,'피스톤을 당기면 → 주사기 속 압력 ↓ → 풍선 부피 ↑','#a1a1a6',26)+TX(400,80,'입구를 손가락으로 막았어요','#a1a1a6',24);
   $('#sbSvg').innerHTML=s});
+
+/* 정리 카드 모션 */
+endScene([
+  function(t){/* 보일 법칙 : 압력 × 부피 = 일정 (넓이가 같은 직사각형) */
+    var ox=50,oy=215,s='<path d="M'+ox+' 20 V'+oy+' H440" stroke="#8e8e93" stroke-width="2" fill="none"/>'+ET(436,238,'압력','#a1a1a6',16,'end')+ET(56,18,'부피','#a1a1a6',16,'start');
+    var d='';for(var P=.8;P<=4.2;P+=.05)d+=(P<.85?'M':'L')+(ox+P*90).toFixed(1)+' '+(oy-(4/P)*42).toFixed(1);s+='<path d="'+d+'" stroke="#64D2FF" stroke-width="4" fill="none"/>';
+    var P0=1+2.6*ewave(t,7),X=ox+P0*90,Y=oy-(4/P0)*42;return s+'<rect x="'+ox+'" y="'+Y+'" width="'+(X-ox)+'" height="'+(oy-Y)+'" fill="#FF453A" opacity=".18"/><circle cx="'+X+'" cy="'+Y+'" r="8" fill="#FF453A"/>'+ET(300,50,'넓이(압력×부피)는 늘 같아요','#FF8A80',17)},
+  function(t){/* 입자 모형 : 부피가 줄면 충돌 ↑ */
+    var u=ewave(t,6),top=40+90*u;return ECyl(150,230,160,200,top)+EP(150,top,160,230-top,12,140,t,'#64D2FF',7)+ET(400,120,u>.5?'충돌 ↑':'',  '#FFD60A',24)},
+  function(){/* 변하지 않는 것 : 개수·크기 */
+    var P=[[.2,.2],[.7,.15],[.45,.4],[.15,.6],[.8,.55],[.35,.8],[.65,.85],[.5,.6]],s='';
+    [[40,170,150],[270,85,150]].forEach(function(b){s+='<rect x="'+b[0]+'" y="'+(210-b[1])+'" width="'+b[2]+'" height="'+b[1]+'" fill="rgba(255,255,255,.05)" stroke="#8e8e93" stroke-width="3"/>';P.forEach(function(p){s+='<circle cx="'+(b[0]+12+p[0]*(b[2]-24))+'" cy="'+(210-b[1]+12+p[1]*(b[1]-24))+'" r="9" fill="#64D2FF"/>'})});
+    return s+EA(205,150,255,150,'#FF453A',4)+ET(230,240,'입자 8개 · 크기 같음','#f5f5f7',18)}
+]);
