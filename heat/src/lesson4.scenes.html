@@ -23,17 +23,18 @@
   <div class="head"><div class="tag">4 대류 · 생활 속에서</div><h1>냉방기와 난방기, 어디에 달아야 할까?</h1></div>
   <canvas id="rmCv" class="abs pbx nonav" style="left:120px;top:220px"></canvas>
   <div class="abs card nonav" style="left:1260px;top:220px;width:540px;padding:24px 32px">
-    <div class="mid mute" style="font-size:26px">겨울 · 난방기</div>
-    <div class="seg" style="margin-top:8px"><button class="btn ghost" data-rm="hb">바닥 쪽</button><button class="btn ghost" data-rm="ht">천장 쪽</button></div>
-    <div class="mid mute" style="font-size:26px;margin-top:14px">여름 · 냉방기</div>
-    <div class="seg" style="margin-top:8px"><button class="btn ghost" data-rm="ct">천장 쪽</button><button class="btn ghost" data-rm="cb">바닥 쪽</button></div>
-    <div class="rd2" id="rmRead" style="margin-top:16px;font-size:26px;line-height:1.6"></div>
+    <div class="rmgrp" data-g="h"><div class="mid mute" style="font-size:26px">겨울 · 난방기</div>
+    <div class="seg" style="margin-top:8px"><button class="btn ghost" data-rm="hb">바닥 쪽</button><button class="btn ghost" data-rm="ht">천장 쪽</button></div></div>
+    <div class="rmgrp" data-g="c" style="margin-top:12px"><div class="mid mute" style="font-size:26px">여름 · 냉방기</div>
+    <div class="seg" style="margin-top:8px"><button class="btn ghost" data-rm="ct">천장 쪽</button><button class="btn ghost" data-rm="cb">바닥 쪽</button></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span class="mute" id="rmNow" style="font-size:22px">아직 고르지 않음</span><button class="btn ghost" id="rmRe">처음 온도로</button></div>
+    <div class="rd2" id="rmRead" style="margin-top:10px;font-size:26px;line-height:1.6"></div>
   </div>
   <div class="abs card st" data-s="1" style="left:1260px;top:720px;width:540px;padding:24px 32px">
     <div class="mid" style="line-height:1.8">난방기는 방의<span class="blank" data-s="1" style="min-width:110px"><i class="no">3</i><b class="ans">아래쪽</b></span>, 냉방기는 방의<span class="blank" data-s="1" style="min-width:110px"><i class="no">4</i><b class="ans">위쪽</b></span>에 다는 것이 좋다.</div>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
-  <div class="script">방 안 공기를 옆에서 본 모습이에요. 사람 키는 실제 비율이에요. 난방기를 바닥 쪽에 달면 데워진 공기가 올라가고 찬 공기가 내려오며 방 전체가 돌아요. 천장 쪽에 달면 따뜻한 공기가 천장에만 머물러서 발이 시려요. 오른쪽 숫자로 머리 높이와 발 높이 온도를 비교해 보세요. 냉방기는 반대예요. (1단계) 난방기는 아래쪽, 냉방기는 위쪽에 다는 것이 좋아요.</div>
+  <div class="script">방 안 공기를 옆에서 본 모습이에요. 사람 키는 실제 비율이에요. 난방기를 바닥 쪽에 달면 데워진 공기가 올라가고 찬 공기가 내려오며 방 전체가 돌아요. 천장 쪽에 달면 따뜻한 공기가 천장에만 머물러서 발이 시려요. 오른쪽 숫자로 머리 높이와 발 높이 온도를 비교해 보세요. 화면의 1초는 실제 1분으로 계산했어요. 냉방기는 반대예요. 천장 쪽 냉방기는 찬 공기가 가라앉으며 방 전체가 섞여 시원해지고, 바닥 쪽 냉방기는 찬 공기가 바닥에만 깔려 위쪽은 덥게 남아요. (1단계) 난방기는 아래쪽, 냉방기는 위쪽에 다는 것이 좋아요.</div>
 </section>
 
 <!-- ============ 4. 복사 ============ -->
