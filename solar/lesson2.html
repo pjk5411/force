@@ -274,7 +274,7 @@ body.stu .stu-only{display:block}
   <div class="head"><div class="tag">2 행성 관측과 분류 · 탐구</div><h1>망원경으로 달과 행성을 관측해 보자</h1></div>
   <canvas id="scopeCv" class="abs nonav" style="left:120px;top:210px"></canvas>
   <div class="abs card nonav" style="left:1060px;top:210px;width:740px;padding:26px 34px">
-    <div class="seg" id="scopeT"><button class="btn ghost sel" data-t="moon">달</button><button class="btn ghost" data-t="ju">목성</button><button class="btn ghost" data-t="sa">토성</button></div>
+    <div class="seg" id="scopeT"><button class="btn ghost sel" data-tg="moon">달</button><button class="btn ghost" data-tg="ju">목성</button><button class="btn ghost" data-tg="sa">토성</button></div>
     <div class="eqrow" style="margin-top:18px"><span>배율</span><input id="scopeZ" type="range" min="1" max="4" step="1" value="2" aria-label="배율"><b id="scopeZo" style="font-size:26px">100배</b></div>
     <div class="eqrow"><span>초점</span><input id="scopeF" type="range" min="0" max="100" step="1" value="25" aria-label="초점"><b id="scopeFo" style="font-size:26px">흐림</b></div>
     <div id="scopeDay" style="margin-top:8px;display:none"><button class="btn ghost" id="scopeNext">다음 날 밤 관측</button> <span class="mid" id="scopeD" style="margin-left:12px">1일째</span></div>
@@ -959,7 +959,7 @@ try{
     c.strokeStyle='#2c2c2e';c.lineWidth=22;c.beginPath();c.arc(cx,cy,R+11,0,6.2832);c.stroke();
     ctx_t(c,'배율 '+m+'배',20,36,'#a1a1a6',22);if(tg!=='moon')ctx_t(c,'행성은 보기 쉽게 약 3배 크게 그렸어요',880,644,'#8e8e93',18,'right')});
   function set(){$('#scopeZo').textContent=MAG[zi]+'배';var b=Math.abs(F-70);$('#scopeFo').textContent=b<6?'또렷':b<20?'조금 흐림':'흐림';$('#scopeDay').style.display=tg==='ju'?'block':'none';$('#scopeNote').innerHTML=NOTE[tg];$('#scopeD').textContent=day+'일째';A.draw()}
-  $$('#scopeT .btn').forEach(function(b){b.addEventListener('click',function(){tg=b.dataset.t;$$('#scopeT .btn').forEach(function(x){x.classList.toggle('sel',x===b)});pop();set()})});
+  $$('#scopeT .btn').forEach(function(b){b.addEventListener('click',function(){tg=b.dataset.tg;$$('#scopeT .btn').forEach(function(x){x.classList.toggle('sel',x===b)});pop();set()})});
   $('#scopeZ').addEventListener('input',function(){zi=+this.value;set()});$('#scopeF').addEventListener('input',function(){F=+this.value;set()});
   $('#scopeNext').addEventListener('click',function(){day++;pop();set()});set();
 })();
@@ -1045,7 +1045,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="solar-games.js?v=20261202e"></script>
-<script type="module" src="../live-tv.js?v=20261202e"></script>
+<script src="solar-games.js?v=20261202f"></script>
+<script type="module" src="../live-tv.js?v=20261202f"></script>
 </body>
 </html>

@@ -37,7 +37,7 @@ try{
     c.strokeStyle='#2c2c2e';c.lineWidth=22;c.beginPath();c.arc(cx,cy,R+11,0,6.2832);c.stroke();
     ctx_t(c,'배율 '+m+'배',20,36,'#a1a1a6',22);if(tg!=='moon')ctx_t(c,'행성은 보기 쉽게 약 3배 크게 그렸어요',880,644,'#8e8e93',18,'right')});
   function set(){$('#scopeZo').textContent=MAG[zi]+'배';var b=Math.abs(F-70);$('#scopeFo').textContent=b<6?'또렷':b<20?'조금 흐림':'흐림';$('#scopeDay').style.display=tg==='ju'?'block':'none';$('#scopeNote').innerHTML=NOTE[tg];$('#scopeD').textContent=day+'일째';A.draw()}
-  $$('#scopeT .btn').forEach(function(b){b.addEventListener('click',function(){tg=b.dataset.t;$$('#scopeT .btn').forEach(function(x){x.classList.toggle('sel',x===b)});pop();set()})});
+  $$('#scopeT .btn').forEach(function(b){b.addEventListener('click',function(){tg=b.dataset.tg;$$('#scopeT .btn').forEach(function(x){x.classList.toggle('sel',x===b)});pop();set()})});
   $('#scopeZ').addEventListener('input',function(){zi=+this.value;set()});$('#scopeF').addEventListener('input',function(){F=+this.value;set()});
   $('#scopeNext').addEventListener('click',function(){day++;pop();set()});set();
 })();
