@@ -50,33 +50,37 @@ function simPress(it, el, prev) {
 
 /* 2차시 · 가상 압력 센서 : 손으로 쥐지 않은 그래프(파랑)와 쥔 그래프(빨강)를 따로 그려 비교 */
 function simBoyle(it, el, prev) {
-  const st = { V: 20, recs: prev && prev.recs ? prev.recs.slice() : [], warm: false, T: 20 };
+  const st = { V: 20, Vd: 20, recs: prev && prev.recs ? prev.recs.slice() : [], warm: false, T: 20 };
   el.innerHTML = mission(it) + '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 290"></svg></div>' +
     '<div class="row" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="chip" id="bm">피스톤 밀기 (−1 mL)</button><button class="chip" id="bp">당기기 (+1 mL)</button><button class="chip" id="bw">주사기 손으로 감싸 쥐기</button></div>' +
     '<div class="row" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="chip sel" id="rec">이 값 기록하기</button><button class="chip" id="clr">기록 모두 지우기</button></div>' +
     '<div class="sim" style="margin-top:12px"><svg id="gr" viewBox="0 0 600 360"></svg></div><div id="tb" class="small" style="margin-top:8px"></div>';
   const sv = el.querySelector('#sv'), gr = el.querySelector('#gr'), tb = el.querySelector('#tb');
   /* 센서 값 : 보일 법칙 P = 20/V (온도 일정). 손으로 쥐면 기체 온도가 올라 같은 부피에서도 압력이 커짐 */
-  const P = () => (20 / st.V) * ((st.T + 273) / 293);
+  const P = () => (20 / st.Vd) * ((st.T + 273) / 293);
   let shown = P();
   const ps = box(16);
   function draw() {
-    const x0 = 60, mlpx = 18, xp = x0 + st.V * mlpx, s = [];
+    /* 몸통·눈금·날개는 고정, 피스톤(고무 헤드 + 막대 + 누름판)은 한 덩어리로 같은 만큼 움직임 */
+    st.Vd += (st.V - st.Vd) * .2; if (Math.abs(st.V - st.Vd) < .01) st.Vd = st.V;
+    const x0 = 60, mlpx = 12, BW = 21 * mlpx, RL = BW + 10, xp = x0 + st.Vd * mlpx, s = [];
     s.push(text(300, 28, '주사기 속 공기 ' + st.V + ' mL', B, 24));
-    s.push('<rect x="' + x0 + '" y="70" width="' + 20 * mlpx + '" height="90" rx="8" fill="#f1f6fb" stroke="#8e8e93" stroke-width="3"/>');
+    s.push('<rect x="' + x0 + '" y="70" width="' + BW + '" height="90" rx="8" fill="#f1f6fb" stroke="#8e8e93" stroke-width="3"/>');
     for (let v = 0; v <= 20; v++) s.push('<line x1="' + (x0 + v * mlpx) + '" y1="70" x2="' + (x0 + v * mlpx) + '" y2="' + (v % 5 ? 80 : 88) + '" stroke="' + GR + '" stroke-width="2"/>' + (v % 5 || v === 0 ? '' : text(x0 + v * mlpx, 60, v, GR, 14)));
     moveBox(ps, xp - x0 - 20, 66, 2.2 * Math.sqrt((st.T + 273) / 293));
     ps.forEach((p) => s.push('<circle cx="' + (x0 + 10 + (xp - x0 - 20) * p.x).toFixed(1) + '" cy="' + (82 + 66 * p.y).toFixed(1) + '" r="6" fill="' + B + '" opacity=".75"/>'));
-    s.push('<rect x="' + (xp - 6) + '" y="66" width="12" height="98" rx="3" fill="' + O + '"/><rect x="' + (xp + 6) + '" y="106" width="' + (560 - xp) + '" height="16" fill="' + O + '"/><rect x="560" y="80" width="14" height="68" rx="4" fill="' + O + '"/>');
+    s.push('<g><rect x="' + xp + '" y="72" width="10" height="86" rx="3" fill="' + O + '"/><rect x="' + (xp + 10) + '" y="108" width="' + RL + '" height="12" fill="#FFB340"/><rect x="' + (xp + 10 + RL) + '" y="64" width="12" height="100" rx="4" fill="' + O + '"/></g>');
+    s.push('<rect x="' + (x0 + BW) + '" y="56" width="8" height="118" rx="3" fill="#8e8e93"/>');
+    s.push('<line x1="' + xp + '" y1="44" x2="' + xp + '" y2="70" stroke="' + R + '" stroke-width="3"/>');
     s.push('<rect x="20" y="102" width="40" height="24" fill="' + GR + '"/><rect x="0" y="180" width="200" height="90" rx="12" fill="#1d1d1f"/>' + text(100, 208, '압력 센서', '#a1a1a6', 16) + '<line x1="40" y1="126" x2="40" y2="180" stroke="' + GR + '" stroke-width="5"/>');
     s.push(text(100, 252, shown.toFixed(2) + ' 기압', '#30d158', 30));
-    if (st.warm) s.push('<ellipse cx="' + (x0 + 150) + '" cy="115" rx="100" ry="56" fill="#F2C49B" opacity=".6"/>' + text(400, 215, '손으로 감싸 쥐는 중', R, 18));
+    if (st.warm) s.push('<ellipse cx="' + (x0 + 110) + '" cy="115" rx="100" ry="56" fill="#F2C49B" opacity=".6"/>' + text(400, 215, '손으로 감싸 쥐는 중', R, 18));
     s.push(text(400, 252, '주사기 속 기체 온도 ' + st.T.toFixed(1) + ' °C', st.T > 21 ? R : GR, 18));
     sv.innerHTML = s.join('');
   }
   function graph() {
     const ox = 70, oy = 300, sx = 60, sy = 300, s = [];
-    s.push('<path d="M' + ox + ' 40 V' + oy + ' H575" fill="none" stroke="' + GR + '" stroke-width="3"/>' + text(560, 336, '부피(mL)', GR, 16) + text(40, 26, '압력(기압)', GR, 16, 'start'));
+    s.push('<path d="M' + ox + ' 40 V' + oy + ' H575" fill="none" stroke="' + GR + '" stroke-width="3"/>' + text(585, 352, '부피(mL)', GR, 16, 'end') + text(40, 26, '압력(기압)', GR, 16, 'start'));
     for (let v = 12; v <= 20; v++) s.push(text(ox + (v - 12) * sx, oy + 22, v, GR, 14));
     for (let p = 1; p <= 1.81; p += .2) s.push('<line x1="' + (ox - 6) + '" y1="' + (oy - (p - 1) * sy) + '" x2="' + ox + '" y2="' + (oy - (p - 1) * sy) + '" stroke="' + GR + '"/>' + text(ox - 10, oy - (p - 1) * sy + 5, p.toFixed(1), GR, 14, 'end'));
     [[0, B], [1, R]].forEach(([f, c]) => {

@@ -1,46 +1,83 @@
 
 /* ===================== 기체 2차시 : 기체의 압력과 부피 (탐구) ===================== */
 var GC='#64D2FF';
-/* 주사기 그림(가로) : x0 = 입구 쪽 끝, V(mL)만큼 피스톤 위치, k = mL당 px */
-function syr(x0,y,V,k,h,dark){var xp=x0+V*k,c=dark?'#d1d1d6':'#8e8e93',s='<rect x="'+x0+'" y="'+(y-h/2)+'" width="'+(21*k)+'" height="'+h+'" rx="8" fill="'+(dark?'rgba(255,255,255,.07)':'#fff')+'" stroke="'+c+'" stroke-width="4"/>';
-  for(var v=0;v<=20;v++)s+='<line x1="'+(x0+v*k)+'" y1="'+(y-h/2)+'" x2="'+(x0+v*k)+'" y2="'+(y-h/2+(v%5?10:18))+'" stroke="'+c+'" stroke-width="2"/>'+(v%5||!v?'':TX(x0+v*k,y-h/2-10,v,c,20));
-  s+='<rect x="'+(xp-7)+'" y="'+(y-h/2+3)+'" width="14" height="'+(h-6)+'" rx="3" fill="#FF9F0A"/><rect x="'+(xp+7)+'" y="'+(y-9)+'" width="'+(22*k-V*k)+'" height="18" fill="#FF9F0A"/><rect x="'+(x0+22*k)+'" y="'+(y-h/2+8)+'" width="16" height="'+(h-16)+'" rx="5" fill="#FF9F0A"/>';
+/* 주사기 그림(가로) : x0 = 입구 쪽 몸통 끝, V(mL) = 피스톤 고무 앞면 위치, k = mL당 px
+   몸통·눈금·손잡이 날개는 고정, 피스톤(고무 헤드 + 막대 + 누름판)은 한 덩어리로 같은 만큼 움직임 */
+function syr(x0,y,V,k,h,dark){var xp=x0+V*k,c=dark?'#d1d1d6':'#8e8e93',BW=21*k,RL=BW+10,hw=Math.max(10,k*.8),s='';
+  s+='<rect x="'+x0+'" y="'+(y-h/2)+'" width="'+BW+'" height="'+h+'" rx="8" fill="'+(dark?'rgba(255,255,255,.07)':'#fff')+'" stroke="'+c+'" stroke-width="4"/>';
+  for(var v=0;v<=20;v++)s+='<line x1="'+(x0+v*k)+'" y1="'+(y-h/2)+'" x2="'+(x0+v*k)+'" y2="'+(y-h/2+(v%5?10:18))+'" stroke="'+c+'" stroke-width="2"/>'+(v%5||!v?'':TX(x0+v*k,y-h/2-10,v,c,Math.min(20,k+6)));
+  /* 피스톤 한 덩어리 */
+  s+='<g><rect x="'+xp+'" y="'+(y-h/2+3)+'" width="'+hw+'" height="'+(h-6)+'" rx="3" fill="#FF9F0A"/><rect x="'+(xp+hw)+'" y="'+(y-7)+'" width="'+RL+'" height="14" fill="#FFB340"/><rect x="'+(xp+hw+RL)+'" y="'+(y-h/2-6)+'" width="14" height="'+(h+12)+'" rx="5" fill="#FF9F0A"/></g>';
+  /* 몸통 끝 날개(고정) */
+  s+='<rect x="'+(x0+BW)+'" y="'+(y-h/2-16)+'" width="10" height="'+(h+32)+'" rx="3" fill="'+c+'"/>';
   return s}
 
 /* 표지 : 눌렀다 놓는 주사기와 센서 숫자 */
-animScene('sc-cover',function(ms){var t=ms/1000,V=16+4*Math.cos(t*1.2),s='';
-  s+=syr(150,200,V,20,100,true);
-  s+='<rect x="90" y="190" width="60" height="20" fill="#8e8e93"/><rect x="40" y="290" width="240" height="110" rx="16" fill="#1d1d1f" stroke="#3a3a3c" stroke-width="3"/><line x1="100" y1="210" x2="100" y2="290" stroke="#8e8e93" stroke-width="6"/>';
-  s+=TX(160,330,'압력 센서','#a1a1a6',22)+TX(160,380,(20/V).toFixed(2)+' 기압','#30d158',40,'middle',700);
-  for(var i=0;i<10;i++){var u=(i*0.137+t*.3*(1+i%3*.3))%1,w=(i*.61)%1;s+='<circle cx="'+(160+(V*20-20)*u)+'" cy="'+(165+70*w)+'" r="8" fill="'+GC+'"/>'}
+animScene('sc-cover',function(ms){var t=ms/1000,V=16+4*Math.cos(t*1.2),x0=110,k=11,s='';
+  s+=syr(x0,190,V,k,90,true);
+  s+='<rect x="'+(x0-36)+'" y="180" width="36" height="20" fill="#8e8e93"/><line x1="'+(x0-26)+'" y1="200" x2="'+(x0-26)+'" y2="300" stroke="#8e8e93" stroke-width="6"/><rect x="'+(x0-100)+'" y="300" width="230" height="110" rx="16" fill="#1d1d1f" stroke="#3a3a3c" stroke-width="3"/>';
+  s+=TX(x0+15,338,'압력 센서','#a1a1a6',22)+TX(x0+15,388,(20/V).toFixed(2)+' 기압','#30d158',38,'middle',700);
+  for(var i=0;i<10;i++){var u=(i*0.137+t*.3*(1+i%3*.3))%1,w=(i*.61)%1;s+='<circle cx="'+(x0+8+(V*k-16)*u)+'" cy="'+(160+60*w)+'" r="7" fill="'+GC+'"/>'}
   $('#cvSvg').innerHTML=s});
 
-/* 1. 고무공 예상하기 : 위에서 누르는 무게가 클수록 공이 더 찌그러진다 */
-(function(){var p=0,sq=0;
+/* 1. 고무공 예상하기 : 위에서 누르는 무게가 클수록 공이 더 찌그러진다
+   세로 반지름 (1−q)배, 가로 반지름 (1+0.35q)배 → 단면 넓이(부피)가 처음보다 줄어듦 */
+function sitter(cx,top,big,t){/* 공 위에 앉은 사람(옆모습, 왼쪽을 봄). 발이 바닥에 닿지 않아 몸무게가 모두 공을 누름 */
+  var sh=big?'#5E5CE6':'#30D158',pa='#3a3f58',sk='#F2C49B',tw=big?96:70,c=cx+8,s='';
+  var hip=[cx+4,top-24],knee=[cx-92,top-30],foot=[cx-100+3*Math.sin(t*2),top+70];
+  s+='<path d="M'+hip[0]+' '+hip[1]+' L'+knee[0]+' '+knee[1]+' L'+foot[0]+' '+foot[1]+'" stroke="'+pa+'" stroke-width="'+(big?38:30)+'" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+  s+='<ellipse cx="'+(foot[0]-12)+'" cy="'+(foot[1]+12)+'" rx="24" ry="11" fill="#1d1d1f"/>';
+  s+='<path d="M'+(c-tw/2)+' '+(top-26)+' C'+(c-tw/2-4)+' '+(top-110)+' '+(c-tw/2+4)+' '+(top-162)+' '+c+' '+(top-178)+' C'+(c+tw/2-4)+' '+(top-162)+' '+(c+tw/2+4)+' '+(top-110)+' '+(c+tw/2)+' '+(top-26)+' Z" fill="'+sh+'"/>';
+  s+='<ellipse cx="'+c+'" cy="'+(top-24)+'" rx="'+(tw*.62)+'" ry="26" fill="'+pa+'"/>';
+  s+='<rect x="'+(cx+1)+'" y="'+(top-194)+'" width="14" height="24" rx="5" fill="'+sk+'"/><circle cx="'+(cx+6)+'" cy="'+(top-220)+'" r="30" fill="'+sk+'"/>';
+  s+='<path d="M'+(cx-23)+' '+(top-226)+' A30 30 0 0 1 '+(cx+36)+' '+(top-228)+' Q'+(cx+8)+' '+(top-238)+' '+(cx-23)+' '+(top-226)+'z" fill="#3a2a1a"/><circle cx="'+(cx-12)+'" cy="'+(top-222)+'" r="3.5" fill="#1d1d1f"/>';
+  s+='<path d="M'+(cx+2)+' '+(top-150)+' Q'+(cx-34)+' '+(top-96)+' '+(knee[0]+18)+' '+(knee[1]-8)+'" stroke="'+sh+'" stroke-width="18" stroke-linecap="round" fill="none"/><circle cx="'+(knee[0]+16)+'" cy="'+(knee[1]-8)+'" r="10" fill="'+sk+'"/>';
+  return s}
+(function(){var p=0,q=0;
   $$('#ballSeg [data-p]').forEach(function(b){b.addEventListener('click',function(){p=+b.dataset.p;$$('#ballSeg [data-p]').forEach(function(x){x.classList.toggle('sel',x===b)});pop()})});
-  animScene('sc-ball',function(ms){var t=ms/1000,tg=[0,.22,.36][p];sq+=(tg-sq)*.08;var gy=520,R=170,ry=R*(1-sq),rx=R*Math.sqrt(1/(1-sq))*.98,cx=430,cy=gy-ry,s='';
-    s+='<rect x="0" y="'+gy+'" width="860" height="60" fill="#3a3a3c"/>';
+  animScene('sc-ball',function(ms){var t=ms/1000,tg=[0,.25,.42][p];q+=(tg-q)*.07;
+    var gy=540,R=150,cx=400,ry=R*(1-q),rx=Math.min(R*1.16,R*(1+.35*q)),cy=gy-ry,top=cy-ry,s='';
+    s+='<rect x="0" y="'+gy+'" width="860" height="40" fill="#3a3a3c"/>';
+    /* 처음(비어 있을 때) 크기 : 연한 점선 */
+    s+='<ellipse cx="'+cx+'" cy="'+(gy-R)+'" rx="'+R+'" ry="'+R+'" fill="none" stroke="#a1a1a6" stroke-width="3" stroke-dasharray="10 9" opacity=".75"/>';
+    s+='<line x1="'+(cx+20)+'" y1="'+(gy-2*R)+'" x2="'+(cx+R+170)+'" y2="'+(gy-2*R)+'" stroke="#a1a1a6" stroke-width="2" stroke-dasharray="8 7"/>'+TX(cx+R+176,gy-2*R+8,'처음 높이','#a1a1a6',22,'start');
+    if(q>.02)s+='<line x1="'+(cx+rx*.7)+'" y1="'+top+'" x2="'+(cx+R+170)+'" y2="'+top+'" stroke="#FF6A3D" stroke-width="2"/>'+AR(cx+R+110,gy-2*R+4,cx+R+110,top-4,'#FF6A3D',4)+TX(cx+R+176,top+8,'지금 높이','#FF6A3D',22,'start');
     s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="rgba(255,106,61,.25)" stroke="#FF6A3D" stroke-width="8"/>';
-    s+=blob(cx,cy,rx-14,ry-14,14,GC,t,11);
-    if(p){var top=cy-ry,big=p===2;/* 앉은 사람 : 엉덩이가 공 위, 무릎을 굽혀 발은 바닥 */
-      s+='<rect x="'+(cx-70)+'" y="'+(top-90)+'" width="140" height="90" rx="40" fill="'+(big?'#5E5CE6':'#30D158')+'"/>';
-      s+='<rect x="'+(cx-50)+'" y="'+(top-260)+'" width="100" height="190" rx="34" fill="'+(big?'#5E5CE6':'#30D158')+'"/><circle cx="'+cx+'" cy="'+(top-300)+'" r="46" fill="#F2C49B"/>';
-      s+='<path d="M'+(cx+50)+' '+(top-50)+' L'+(cx+210)+' '+(top-40)+' L'+(cx+220)+' '+gy+'" stroke="#1d1d1f" stroke-width="30" fill="none" stroke-linejoin="round"/>';
-      s+=AR(cx-200,top-180,cx-200,top-30,'#4DA3FF',10)+TX(cx-215,top-120,big?'누르는 힘 더 큼':'누르는 힘','#4DA3FF',26,'end')}
-    s+=TX(430,40,'공기 입자 14개 · '+(p?'부피가 줄어들었어요':'처음 부피'),'#a1a1a6',28);
-    $('#ballSvg').innerHTML=s},function(){p=0;sq=0;$$('#ballSeg [data-p]').forEach(function(x){x.classList.toggle('sel',x.dataset.p==='0')})});
+    s+=blob(cx,cy,rx-16,ry-16,14,GC,t*(1+q*5),11);
+    if(p){var big=p===2;s+=sitter(cx,top,big,t);
+      /* 누르는 힘 : 공과 닿은 곳에서 아래로, 무거울수록 길고 굵게 */
+      var L=big?120:70,w=big?14:8;s+=AR(cx+64,top+4,cx+64,top+4+L,'#4DA3FF',w)+TX(cx+rx+16,top+L*.5+46,big?'누르는 힘 (더 큼)':'누르는 힘','#4DA3FF',26,'start')}
+    s+=TX(430,40,['공기 입자 14개 · 처음 부피','공기 입자 14개 · 부피가 줄어들었어요','공기 입자 14개 · 부피가 더 크게 줄어들었어요 · 압력 상승'][p],p===2?'#FF6A3D':p?'#FFB340':'#a1a1a6',p===2?26:28);
+    $('#ballSvg').innerHTML=s},function(){p=0;q=0;$$('#ballSeg [data-p]').forEach(function(x){x.classList.toggle('sel',x.dataset.p==='0')})});
 })();
 
-/* 2. 실험 장치 그림 */
-animScene('sc-setup',function(ms){var t=ms/1000,V=16+4*Math.cos(t),s='';
-  s+=syr(250,170,V,24,90,false);
-  s+='<rect x="190" y="160" width="60" height="20" fill="#8e8e93"/><line x1="200" y1="180" x2="200" y2="300" stroke="#8e8e93" stroke-width="7"/>';
-  s+='<rect x="90" y="300" width="230" height="120" rx="16" fill="#1d1d1f"/>'+TX(205,340,'압력 센서','#a1a1a6',22)+TX(205,395,(20/V).toFixed(2)+' 기압','#30d158',36,'middle',700);
-  s+='<path d="M320 360 C420 360 430 470 520 470" stroke="#5f6368" stroke-width="6" fill="none"/><rect x="520" y="400" width="300" height="170" rx="14" fill="#2c2c2e"/><rect x="536" y="414" width="268" height="130" rx="6" fill="#0b1b2b"/>';
-  s+='<path d="M560 440 Q620 520 780 530" stroke="#64D2FF" stroke-width="4" fill="none"/>'+TX(670,594,'컴퓨터 · 그래프','#6e6e73',22);
-  var xp=250+V*24;s+='<line x1="'+(xp-7)+'" y1="100" x2="'+(xp-7)+'" y2="128" stroke="#d93025" stroke-width="4"/>'+TX(xp-7,90,'여기를 읽어요','#d93025',22);
-  s+=TX(440,260,'주사기 · 피스톤','#6e6e73',24);
-  $('#setSvg').innerHTML=s});
+/* 2. 실험 장치 : 피스톤을 밀고 당기면 눈금 · 센서 값 · 컴퓨터 그래프가 함께 바뀜 (보일 법칙 P = 20/V, 온도 일정)
+   피스톤은 12~20 mL 사이에서만 움직임 */
+(function(){var X0=150,Y=150,K=16,H=84,Vt=20,Vd=20,seen={20:1},drag=null,svg=$('#setSvg');
+  function setV(v){Vt=Math.max(12,Math.min(20,v))}
+  $$('#setSeg [data-a]').forEach(function(b){b.addEventListener('click',function(){var a=b.dataset.a;if(a==='m')setV(Math.round(Vt)-1);else if(a==='p')setV(Math.round(Vt)+1);else{Vt=20;Vd=20;seen={20:1}}pop()})});
+  function sx(e){var r=svg.getBoundingClientRect();return (e.clientX-r.left)*900/r.width}
+  svg.addEventListener('pointerdown',function(e){var x=sx(e);if(x>X0+Vd*K-10&&x<X0+Vd*K+22*K+40){drag={dx:x-(X0+Vd*K)};svg.setPointerCapture(e.pointerId);e.preventDefault()}});
+  svg.addEventListener('pointermove',function(e){if(drag)setV((sx(e)-drag.dx-X0)/K)});
+  svg.addEventListener('pointerup',function(){if(drag){drag=null;setV(Math.round(Vt))}});
+  animScene('sc-setup',function(){Vd+=(Vt-Vd)*.15;if(Math.abs(Vt-Vd)<.01)Vd=Vt;var r=Math.round(Vd);if(Math.abs(Vd-r)<.05)seen[r]=1;
+    var P=20/Vd,xp=X0+Vd*K,s='';
+    s+=syr(X0,Y,Vd,K,H,false);
+    s+='<line x1="'+xp+'" y1="'+(Y-H/2-40)+'" x2="'+xp+'" y2="'+(Y+H/2)+'" stroke="#d93025" stroke-width="3"/>'+TX(Math.max(250,xp),Y-H/2-48,'여기를 읽어요 · '+Vd.toFixed(1)+' mL','#d93025',22);
+    s+='<rect x="'+(X0-40)+'" y="'+(Y-10)+'" width="40" height="20" fill="#8e8e93"/><line x1="'+(X0-30)+'" y1="'+(Y+10)+'" x2="'+(X0-30)+'" y2="300" stroke="#8e8e93" stroke-width="7"/>';
+    s+='<rect x="20" y="300" width="250" height="120" rx="16" fill="#1d1d1f"/>'+TX(145,340,'압력 센서','#a1a1a6',22)+TX(145,397,P.toFixed(2)+' 기압','#30d158',38,'middle',700);
+    s+='<path d="M270 380 C340 380 360 450 420 450" stroke="#5f6368" stroke-width="6" fill="none"/>';
+    var gx=480,gy=538,gw=370,gh=170,X=function(v){return gx+(v-12)*gw/8},Yp=function(p){return gy-(p-1)*gh/.8};
+    s+='<rect x="420" y="310" width="460" height="280" rx="14" fill="#2c2c2e"/><rect x="432" y="322" width="436" height="256" rx="6" fill="#0b1b2b"/>';
+    s+='<path d="M'+gx+' '+(gy-gh-8)+' V'+gy+' H'+(gx+gw+6)+'" stroke="#8e99a6" stroke-width="2" fill="none"/>'+TX(gx+gw,gy+36,'부피(mL)','#8e99a6',15,'end')+TX(gx+4,gy-gh-14,'압력(기압)','#8e99a6',15,'start');
+    [12,16,20].forEach(function(v){s+=TX(X(v),gy+20,v,'#8e99a6',14)});[1,1.4,1.8].forEach(function(p){s+=TX(gx-6,Yp(p)+5,p.toFixed(1),'#8e99a6',14,'end')});
+    var d='';for(var v=12;v<=20.001;v+=.25)d+=(v>12?'L':'M')+X(v).toFixed(1)+' '+Yp(20/v).toFixed(1);s+='<path d="'+d+'" stroke="#64D2FF" stroke-width="2" stroke-dasharray="5 5" fill="none" opacity=".4"/>';
+    var vs=Object.keys(seen).map(Number).sort(function(a,b){return a-b});
+    if(vs.length>1)s+='<polyline points="'+vs.map(function(v){return X(v)+','+Yp(20/v)}).join(' ')+'" stroke="#64D2FF" stroke-width="3" fill="none"/>';
+    vs.forEach(function(v){s+='<circle cx="'+X(v)+'" cy="'+Yp(20/v)+'" r="5" fill="#64D2FF"/>'});
+    s+='<circle cx="'+X(Vd)+'" cy="'+Yp(P)+'" r="9" fill="none" stroke="#FF453A" stroke-width="3"/>';
+    svg.innerHTML=s},function(){Vt=20;Vd=20;seen={20:1};drag=null});
+})();
 
 /* 2. 가상 압력 센서 (학생 앱과 같은 시뮬레이션) */
 tvSim('sc-sensor','sim-boyle','tsBoyle','손으로 쥐지 않은 채 20 mL부터 12 mL까지 9개를 기록해요');
