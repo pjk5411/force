@@ -186,7 +186,7 @@ window.SA=(function(){
     /* 그늘 */
     if(!o.full){c.fillStyle='rgba(4,5,8,.94)';c.shadowColor='rgba(4,5,8,.94)';c.shadowBlur=r*.04;c.beginPath();c.moveTo(x,y-r);
       if(wax){c.arc(x,y,r,-Math.PI/2,Math.PI/2,true);c.ellipse(x,y,Math.abs(k)*r,r,0,Math.PI/2,-Math.PI/2,k>0)}
-      else{c.arc(x,y,r,-Math.PI/2,Math.PI/2,false);c.ellipse(x,y,Math.abs(k)*r,r,0,Math.PI/2,Math.PI*1.5,k>0)}
+      else{c.arc(x,y,r,-Math.PI/2,Math.PI/2,false);c.ellipse(x,y,Math.abs(k)*r,r,0,Math.PI/2,Math.PI*1.5,k<0)}
       c.closePath();c.fill();c.shadowBlur=0}
     c.restore()}
   return {body:body,sun:sun,rock:rock,comet:comet,stars:stars,glow:glow,R:R,moon:moon};

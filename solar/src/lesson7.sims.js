@@ -1,0 +1,80 @@
+/* ============================================================
+   태양계 7차시 · 달의 위상
+   - 삭망월 29.53일, 이각 e = 2π·(음력날짜-1)/29.53
+   - 북극 위에서 보면 달은 시계 반대 방향으로 공전, 태양은 왼쪽
+   - 지구에서 볼 때: 차오르는 달은 오른쪽이 밝음(SA.moon ph<π), 기우는 달은 왼쪽이 밝음
+   - 해 질 무렵: 태양은 서쪽 지평선, 달은 태양에서 동쪽으로 e 만큼 → e<180°일 때 하늘에 있음
+     해 뜰 무렵: 태양은 동쪽 지평선, 달은 태양에서 서쪽으로 360°−e 만큼
+   ============================================================ */
+var SYN=29.53;
+function mph(day){return (day-1)/SYN*6.2832}
+function mname(day){var d=day-1;return d<1.2?'삭':d<5.5?'초승달':d<9.5?'상현달':d<13.5?'차오르는 달':d<16?'망 (보름달)':d<20.5?'기우는 달':d<24?'하현달':d<28.3?'그믐달':'삭'}
+
+try{(function(){coverAnim(function(c,t,u){var S=window.SA;S.stars(c,1920,1080,t,220,101,0);var n=8;for(var i=0;i<n;i++){var day=1+((i+1)/(n+1))*SYN,x=1060+i*100,y=420+Math.sin(i/(n-1)*Math.PI)*-120;S.moon(c,x,y,40,mph(day)+t*.02)}
+  S.moon(c,1480,330+Math.sin(t*.5)*6,150*u+10,mph(15))})})()}catch(e){console.warn(e)}
+
+try{
+/* 7. 위에서 본 공전 ↔ 지구에서 본 모양 */
+(function(){var cv=$('#hfCv');if(!cv)return;var D=7.4,play=false,S=window.SA,W=1680,H=640;
+  var A=anim('sc-half',cv,W,H,function(c,t,dt){if(play){D=(D+dt*1.6)%SYN;$('#hfD').value=D.toFixed(2)}
+    c.clearRect(0,0,W,H);c.fillStyle='#000';c.fillRect(0,0,W,H);S.stars(c,W,H,t,120,102,0);
+    var ex=500,ey=320,R=230,e=D/SYN*6.2832,a=Math.PI+e;
+    /* 햇빛 */ for(var k=-4;k<=4;k++)ctx_ar(c,20,ey+k*66,90,ey+k*66,'rgba(255,214,10,.55)',3);ctx_t(c,'햇빛',55,ey-300+10,'#FFD60A',22,'center',700);
+    c.strokeStyle='rgba(200,200,210,.35)';c.setLineDash([6,8]);c.lineWidth=2;c.beginPath();c.arc(ex,ey,R,0,6.2832);c.stroke();c.setLineDash([]);
+    /* 8개 자리 흐리게 */ for(var j=0;j<8;j++){var aj=Math.PI+j*Math.PI/4,xj=ex+Math.cos(aj)*R,yj=ey-Math.sin(aj)*R;c.fillStyle='rgba(90,90,96,.6)';c.beginPath();c.arc(xj,yj,16,0,6.2832);c.fill();c.fillStyle='rgba(230,230,220,.5)';c.beginPath();c.arc(xj,yj,16,Math.PI/2,Math.PI*1.5);c.fill()}
+    /* 지구 */ c.fillStyle='#1d4d8a';c.beginPath();c.arc(ex,ey,48,0,6.2832);c.fill();c.fillStyle='#3b78c4';c.beginPath();c.arc(ex,ey,48,Math.PI/2,Math.PI*1.5);c.fill();ctx_t(c,'지구',ex,ey+80,'#64D2FF',22,'center',700);
+    /* 달: 왼쪽 반이 늘 밝음 */ var mx=ex+Math.cos(a)*R,my=ey-Math.sin(a)*R,mr=30;c.fillStyle='#2c2c30';c.beginPath();c.arc(mx,my,mr,0,6.2832);c.fill();c.fillStyle='#ece9e0';c.beginPath();c.arc(mx,my,mr,Math.PI/2,Math.PI*1.5);c.fill();
+    /* 지구를 향한 반쪽 테두리 */ var ta=Math.atan2(ey-my,ex-mx);c.strokeStyle='#64D2FF';c.lineWidth=5;c.beginPath();c.arc(mx,my,mr+7,ta-Math.PI/2,ta+Math.PI/2);c.stroke();
+    c.strokeStyle='rgba(100,210,255,.5)';c.lineWidth=2;c.setLineDash([4,6]);c.beginPath();c.moveTo(ex,ey);c.lineTo(mx,my);c.stroke();c.setLineDash([]);
+    ctx_t(c,'달',mx+(Math.cos(a)>0?46:-46),my+8,'#fff',22,Math.cos(a)>0?'left':'right',700);
+    /* 공전 방향 */ c.strokeStyle='#30D158';c.lineWidth=4;c.beginPath();c.arc(ex,ey,R+44,-a-.06,-a-.3,true);c.stroke();ctx_ar(c,ex+Math.cos(-a-.28)*(R+44),ey+Math.sin(-a-.28)*(R+44),ex+Math.cos(-a-.32)*(R+44),ey+Math.sin(-a-.32)*(R+44),'#30D158',4);
+    ctx_t(c,'북극 위에서 본 모습',ex,630,'#a1a1a6',22,'center',600);ctx_t(c,'파란 테두리 = 지구를 향한 쪽',ex+R+20,60,'#64D2FF',20,'left',700);
+    /* 오른쪽: 지구에서 본 모양 */ var px=1050;c.fillStyle='rgba(28,28,30,.92)';c.beginPath();c.roundRect(px,20,610,600,20);c.fill();ctx_t(c,'지구에서 본 모양',px+30,70,'#64D2FF',26,'left',700);
+    S.moon(c,px+305,320,170,e);var day=D+1;ctx_t(c,mname(day),px+305,560,'#FFD60A',38,'center',800);ctx_t(c,'음력 약 '+Math.floor(day)+'일',px+580,70,'#fff',24,'right',700)});
+  $('#hfD').addEventListener('input',function(){D=+this.value;play=false;$('#hfPlay').textContent='공전시키기';A.draw()});
+  $('#hfPlay').addEventListener('click',function(){play=!play;this.textContent=play?'멈추기':'공전시키기'});
+})();
+}catch(e){console.warn(e)}
+
+try{
+/* 7. 음력 날짜 → 해 질 무렵 / 해 뜰 무렵 하늘 */
+(function(){var cv=$('#clCv');if(!cv)return;var day=3,play=false,acc=0,S=window.SA,W=1680,H=640;
+  function panel(c,y0,h,eve,t){var hy=y0+h-46,cx=W/2,Rx=700,Ry=h-90,g=c.createLinearGradient(0,y0,0,hy);
+    if(eve){g.addColorStop(0,'#0b1838');g.addColorStop(.7,'#2b3a6a');g.addColorStop(1,'#a0563a')}else{g.addColorStop(0,'#0b1838');g.addColorStop(.7,'#33508a');g.addColorStop(1,'#d08a4a')}
+    c.fillStyle=g;c.fillRect(0,y0,W,hy-y0);c.save();c.beginPath();c.rect(0,y0,W,hy-y0);c.clip();S.stars(c,W,h,t,40,eve?103:104,0);
+    var sx=eve?cx+Rx:cx-Rx;S.glow(c,sx,hy,160,'rgba(255,190,110,.6)');c.fillStyle='#ffd27a';c.beginPath();c.arc(sx,hy,26,0,6.2832);c.fill();
+    c.strokeStyle='rgba(255,255,255,.18)';c.setLineDash([6,8]);c.lineWidth=2;c.beginPath();c.ellipse(cx,hy,Rx,Ry,0,Math.PI,0);c.stroke();c.setLineDash([]);
+    function pos(dd){var e=(dd-1)/SYN*360;if(eve)return e>0&&e<180?[cx+Rx*Math.cos(e*Math.PI/180),hy-Ry*Math.sin(e*Math.PI/180)]:null;var w=360-e;return w>0&&w<180?[cx-Rx*Math.cos(w*Math.PI/180),hy-Ry*Math.sin(w*Math.PI/180)]:null}
+    for(var k=1;k<=3;k++){var q=pos(day-k);if(q){c.globalAlpha=.25;S.moon(c,q[0],q[1],22,mph(day-k));c.globalAlpha=1}}
+    var p=pos(day);if(p){S.glow(c,p[0],p[1],70,'rgba(255,255,240,.25)');S.moon(c,p[0],p[1],34,mph(day))}c.restore();
+    c.fillStyle='#0a0f0c';c.fillRect(0,hy,W,y0+h-hy);[[cx-Rx,'동'],[cx,'남'],[cx+Rx,'서']].forEach(function(d){ctx_t(c,d[1],d[0],hy+34,'#fff',26,'center',700)});
+    ctx_t(c,eve?'해 질 무렵 하늘':'해 뜰 무렵 하늘',24,y0+40,eve?'#FF9F0A':'#FFD60A',26,'left',800);ctx_t(c,p?'':'이 시각에는 달이 지평선 아래에 있어요',W-24,y0+40,'#a1a1a6',22,'right',700);return p}
+  var A=anim('sc-cal',cv,W,H,function(c,t,dt){if(play){acc+=dt;if(acc>.7){acc=0;day++;if(day>29){day=29;play=false;$('#clPlay').textContent='하루씩 넘기기'}$('#clD').value=day;$('#clDo').textContent='음력 '+day+'일'}}
+    c.clearRect(0,0,W,H);c.fillStyle='#000';c.fillRect(0,0,W,H);panel(c,0,312,true,t);panel(c,328,312,false,t);
+    c.fillStyle='rgba(0,0,0,.6)';c.beginPath();c.roundRect(W/2-170,250,340,58,14);c.fill();ctx_t(c,'음력 '+day+'일 · '+mname(day),W/2,290,'#fff',28,'center',800)});
+  $('#clD').addEventListener('input',function(){day=+this.value;play=false;$('#clPlay').textContent='하루씩 넘기기';$('#clDo').textContent='음력 '+day+'일';A.draw()});
+  $('#clPlay').addEventListener('click',function(){if(play){play=false;this.textContent='하루씩 넘기기';return}if(day>=29)day=1;play=true;acc=0;this.textContent='멈추기'});
+})();
+}catch(e){console.warn(e)}
+
+try{
+/* 7. 달 모양 달력 */
+(function(){var cv=$('#mcCv');if(!cv)return;var S=window.SA,W=1680,H=640,sel=15,names=false,hide=false,open={};
+  var A=anim('sc-mcal',cv,W,H,function(c,t){c.clearRect(0,0,W,H);c.fillStyle='#1c1c1e';c.fillRect(0,0,W,H);
+    for(var i=0;i<30;i++){var day=i+1,col=i%6,row=Math.floor(i/6),x=col*180,y=row*128,cxm=x+90,cym=y+56;c.fillStyle=day===sel?'#2c3e5c':'#0b0f1a';c.beginPath();c.roundRect(x+4,y+4,172,120,12);c.fill();
+      ctx_t(c,day+'일',x+16,y+30,'#a1a1a6',18,'left',700);if(hide&&!open[day]){ctx_t(c,'?',cxm,cym+14,'#636366',40,'center',800)}else S.moon(c,cxm+10,cym+4,36,mph(day));
+      if(names&&(!hide||open[day])){var nm=mname(day);if(nm!=='차오르는 달'&&nm!=='기우는 달')ctx_t(c,nm.replace(' (보름달)',''),cxm+10,y+116,'#FFD60A',17,'center',700)}}
+    var bx=1110;c.fillStyle='#000';c.beginPath();c.roundRect(bx,0,570,640,20);c.fill();S.stars(c,570,640,t,50,105,0);ctx_t(c,'음력 '+sel+'일',bx+30,52,'#fff',32,'left',800);
+    if(hide&&!open[sel])ctx_t(c,'눌러서 확인!',bx+285,330,'#636366',40,'center',800);else{S.moon(c,bx+285,320,190,mph(sel));ctx_t(c,mname(sel),bx+285,590,'#FFD60A',34,'center',800)}});
+  cv.addEventListener('pointerdown',function(e){var p=cvXY(cv,e,W,H);if(p.x>1080||p.y>640)return;var col=Math.floor(p.x/180),row=Math.floor(p.y/128),day=row*6+col+1;if(day<1||day>30||col>5)return;if(sel===day&&hide)open[day]=1;sel=day;if(!hide)open[day]=1;A.draw()});
+  $('#mcName').addEventListener('click',function(){names=!names;this.textContent=names?'이름 가리기':'이름 보이기';A.draw()});
+  $('#mcShuf').addEventListener('click',function(){hide=!hide;open={};this.textContent=hide?'모두 보이기':'모양 가리기';A.draw()});
+})();
+}catch(e){console.warn(e)}
+
+try{(function(){var sv=$('#qpSvg');if(!sv)return;var cx=560,cy=150,R=110,s='<rect width="1000" height="300" rx="16" fill="#0b1530"/>';
+  for(var k=-2;k<=2;k++)s+='<line x1="30" y1="'+(cy+k*45)+'" x2="110" y2="'+(cy+k*45)+'" stroke="#FFD60A" stroke-width="3" marker-end="url(#qpA)"/>';s='<defs><marker id="qpA" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#FFD60A"/></marker></defs>'+s+TX(70,40,'햇빛','#FFD60A',20,'middle',700);
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="#8e8e93" stroke-dasharray="5 6"/><circle cx="'+cx+'" cy="'+cy+'" r="26" fill="#3b78c4"/>'+TX(cx,cy+6,'지구','#fff',16,'middle',700);
+  'ABCDEFGH'.split('').forEach(function(L,j){var a=Math.PI+j*Math.PI/4,x=cx+Math.cos(a)*R,y=cy-Math.sin(a)*R;s+='<circle cx="'+x+'" cy="'+y+'" r="13" fill="#3a3a3c"/><path d="M'+x+' '+(y-13)+' A13 13 0 0 0 '+x+' '+(y+13)+'Z" fill="#ece9e0"/>';var lx=cx+Math.cos(a)*(R+34),ly=cy-Math.sin(a)*(R+34);s+=TX(lx,ly+8,L,'#fff',22,'middle',800)});
+  s+='<path d="M'+(cx+150)+' '+(cy-20)+' A150 150 0 0 0 '+(cx+130)+' '+(cy-76)+'" fill="none" stroke="#30D158" stroke-width="3" marker-end="url(#qpG)"/><defs><marker id="qpG" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#30D158"/></marker></defs>'+TX(cx+200,cy-50,'공전 방향','#30D158',18,'start',700);
+  sv.innerHTML=s})()}catch(e){console.warn(e)}
