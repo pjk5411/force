@@ -177,7 +177,10 @@ try{(function(){var p=$('#suitPick');if(!p)return;
     {btn:'우주 환경',how:['복사'],lines:['우주는 공기가 거의 없는 진공이라 전도와 대류가 거의 없고,','태양의 열은 복사로만 와요. 햇빛 받는 면과 그늘진 면의 온도 차이가 아주 커요.'],draw:function(c,W,H,t){
       c.fillStyle='#05060c';c.fillRect(40,110,1000,520);stars(c,40,110,1000,520,90,3);
       var g=c.createRadialGradient(150,360,10,150,360,150);g.addColorStop(0,'#fffbe0');g.addColorStop(.35,'#FFD60A');g.addColorStop(.6,'rgba(255,159,10,.5)');g.addColorStop(1,'rgba(255,159,10,0)');c.fillStyle=g;c.fillRect(0,210,300,300);label(c,'태양',150,560,'#FFD60A',26);
-      for(var k=-2;k<=2;k++)emWave(c,250,360+k*45,760,330+k*38,t,'#FFD60A',8,34,.9);label(c,'진공 · 복사로만 전달',505,170,'#a1a1a6',24);
+      /* 태양 표면 여러 곳에서 퍼져 나가 우주복 표면 전체(머리~발)에 실제로 닿도록: 평행한 직선 다발 대신 구면에서 나가는 부채꼴 */
+      var sunCx=150,sunCy=360,sunR=150,NR=8;
+      for(var k=0;k<NR;k++){var f=k/(NR-1),ang=-.6+1.2*f,sx=sunCx+sunR*Math.cos(ang),sy=sunCy+sunR*Math.sin(ang),ty=185+f*(560-185),tx=792+5*Math.sin(f*5+1);emWave(c,sx,sy,tx,ty,t+f*.35,'#FFD60A',7,32,.9-.15*Math.abs(f-.5))}
+      label(c,'진공 · 복사로만 전달',505,170,'#a1a1a6',24);
       astro(c,850,560,380,1);
       c.strokeStyle='#FF9F0A';c.lineWidth=2;c.beginPath();c.moveTo(700,520);c.lineTo(790,470);c.stroke();label(c,'햇빛 받는 면 약 120 ℃',690,528,'#FF9F0A',22,'right');c.strokeStyle='#64D2FF';c.beginPath();c.moveTo(930,580);c.lineTo(905,520);c.stroke();label(c,'그늘진 면 약 −150 ℃',920,606,'#64D2FF',21)}},
     {btn:'헬멧 바이저',how:['복사'],lines:['바이저 바깥쪽의 아주 얇은 금 막이 햇빛의 복사를 대부분 되돌려 보내요.','얼굴 쪽으로는 조금만 들어와요.'],draw:function(c,W,H,t){
@@ -205,13 +208,27 @@ try{(function(){var p=$('#suitPick');if(!p)return;
     {btn:'부츠 밑창',how:['전도'],lines:['밑창은 열을 잘 전도하지 않는 재료라','발의 열이 차가운 달 표면으로 거의 빠져나가지 않아요.'],draw:function(c,W,H,t,s,dt){
       if(!s.T){s.T=[0,0,0,0,0,0,0,0,0,0,0,0,0,0];s.k=kArr([[4,1],[6,.03],[4,1]])}diffuse(s.T,s.k,1,dt||0,0);
       c.fillStyle='#0a0a10';c.fillRect(40,110,1000,520);c.fillStyle='#8e8e93';c.beginPath();c.moveTo(40,560);c.quadraticCurveTo(500,540,1040,570);c.lineTo(1040,630);c.lineTo(40,630);c.fill();
-      c.fillStyle='#e8e8ec';c.beginPath();c.roundRect(150,250,150,260,30);c.fill();c.beginPath();c.roundRect(150,430,250,90,30);c.fill();rr(c,140,515,270,40,12,'#3a3a3c');label(c,'달 표면 약 −170 ℃ (밤)',540,610,'#64D2FF',22);
+      /* 실제 부츠처럼: 정강이 + 발목 주름 + 앞으로 둥글게 나온 발끝 + 요철 밑창 */
+      c.fillStyle='#e8e8ec';c.beginPath();c.roundRect(165,230,120,160,22);c.fill();
+      for(var ak=0;ak<3;ak++){c.fillStyle=ak%2?'#cfd0d4':'#e8e8ec';c.beginPath();c.ellipse(225,392+ak*15,72,11,0,0,6.2832);c.fill()}
+      c.fillStyle='#e8e8ec';c.beginPath();c.moveTo(155,432);c.lineTo(295,432);c.quadraticCurveTo(352,440,356,478);c.quadraticCurveTo(358,508,318,520);c.lineTo(205,520);c.quadraticCurveTo(152,510,152,470);c.closePath();c.fill();
+      c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse(230,455,70,30,0,0,6.2832);c.fill();
+      rr(c,145,520,225,34,14,'#3a3a3c');c.strokeStyle='#1c1c1e';c.lineWidth=5;for(var tk=0;tk<5;tk++){c.beginPath();c.moveTo(165+tk*42,522);c.lineTo(165+tk*42,550);c.stroke()}
+      label(c,'달 표면 약 −170 ℃ (밤)',540,610,'#64D2FF',22);
       zoomC(c,280,535,760,340,210,'부츠 바닥 단면 (확대)',function(x,y,S){rr(c,x,y,S,S*.32,0,'#e0a66b');rr(c,x,y+S*.32,S,S*.4,0,'#3a3a3c');rr(c,x,y+S*.72,S,S*.3,0,'#8e8e93');
         for(var col=0;col<7;col++)chain(c,x+S*(.12+col*.13),y+S*.05,x+S*(.12+col*.13),y+S*.98,s.T,t,8);label(c,'발',x+S*.5,y+S*.18,'#3a2000',22);label(c,'밑창',x+S*.5,y+S*.53,'#f5f5f7',22);label(c,'달 표면',x+S*.5,y+S*.86,'#1c1c1e',22)})}},
     {btn:'장갑 손끝 히터',how:['전도'],lines:['손끝 쪽에 넣은 작은 히터의 열이','장갑 안감을 지나 손가락으로 전도돼요.'],draw:function(c,W,H,t,s,dt){
       if(!s.T){s.T=[0,0,0,0,0,0,0,0,0,0,0,0];s.k=kArr([[4,.3],[8,.3]])}diffuse(s.T,s.k,1,dt||0);
-      c.fillStyle='#16161c';c.fillRect(40,110,1000,520);c.fillStyle='#e8e8ec';c.beginPath();c.roundRect(120,300,260,200,50);c.fill();for(var f=0;f<4;f++){c.beginPath();c.roundRect(370,300+f*50,170,44,22);c.fill()}c.beginPath();c.roundRect(200,230,60,110,30);c.fill();
-      for(var f2=0;f2<4;f2++){c.strokeStyle='rgba(255,'+Math.round(90+60*Math.sin(t*4))+',40,.95)';c.lineWidth=4;c.beginPath();for(var z=0;z<6;z++){var zx=500+z*6;c.lineTo(zx,306+f2*50+(z%2?30:4))}c.stroke()}label(c,'히터',520,280,'#FF6A3D',22);
+      c.fillStyle='#16161c';c.fillRect(40,110,1000,520);
+      /* 실제 장갑처럼: 손목 커프 + 손등 + 길이가 다른 둥근 손가락(검지~새끼) + 옆으로 붙은 엄지 */
+      c.fillStyle='#cfd0d4';rr(c,55,315,75,165,18,'#cfd0d4');
+      c.fillStyle='#e8e8ec';c.beginPath();c.roundRect(118,298,235,196,42);c.fill();
+      var flen=[148,172,162,128],fy0=312,fh=40,fgap=4;
+      for(var f=0;f<4;f++){var fy=fy0+f*(fh+fgap),fl=flen[f],fr=fh/2;
+        c.beginPath();c.moveTo(348,fy);c.lineTo(348+fl-fr,fy);c.arc(348+fl-fr,fy+fr,fr,-Math.PI/2,Math.PI/2);c.lineTo(348,fy+fh);c.closePath();c.fill();
+        c.strokeStyle='rgba(0,0,0,.14)';c.lineWidth=2;c.beginPath();c.moveTo(348+20,fy+3);c.lineTo(348+20,fy+fh-3);c.stroke()}
+      c.save();c.translate(205,300);c.rotate(-.5);c.beginPath();c.roundRect(-28,-92,56,104,26);c.fill();c.restore();
+      for(var f2=0;f2<4;f2++){var wy=fy0+f2*(fh+fgap)+fh/2;c.strokeStyle='rgba(255,'+Math.round(90+60*Math.sin(t*4))+',40,.95)';c.lineWidth=4;c.beginPath();for(var z=0;z<6;z++){var zx=500+z*6;c.lineTo(zx,wy+(z%2?14:-14))}c.stroke()}label(c,'히터',520,280,'#FF6A3D',22);
       zoomC(c,515,325,800,370,200,'손끝 단면 (확대)',function(x,y,S){rr(c,x,y,S*.22,S,0,'#c0392b');rr(c,x+S*.22,y,S*.3,S,0,'#5e5ce6');rr(c,x+S*.52,y,S*.5,S,0,'#e0a66b');
         for(var r=0;r<5;r++)chain(c,x+S*.04,y+S*(.18+r*.16),x+S*.98,y+S*(.18+r*.16),[1,1,1].concat(s.T),t,8);label(c,'히터',x+S*.11,y+S*.08,'#fff',19);label(c,'안감',x+S*.37,y+S*.08,'#fff',19);label(c,'손가락',x+S*.76,y+S*.08,'#3a2000',19)})}}],'sc-suit');
 })()}catch(e){console.warn(e)}
@@ -236,7 +253,7 @@ try{(function(){var p=$('#homePick');if(!p)return;
       room(c,40,110,1000,520,0);snow(c,40,110,1000,520,t);var x=260,y=600,u=60;dot(c,x,y-7.1*u,.62*u,'#e0a66b');
       for(var b=0;b<5;b++)rr(c,x-1.4*u,y-6.3*u+b*.62*u,2.8*u,.7*u,.35*u,'#c0392b');rr(c,x-.9*u,y-3.2*u,.8*u,3.1*u,.3*u,'#2c2c3a');rr(c,x+.1*u,y-3.2*u,.8*u,3.1*u,.3*u,'#2c2c3a');
       zoomC(c,x+60,y-4.6*u,770,350,210,'패딩 단면 (확대)',function(X,Y,S){rr(c,X,Y,S*.22,S,0,'#e0a66b');rr(c,X+S*.22,Y,S*.04,S,0,'#8a2a20');c.fillStyle='#f4efe6';c.fillRect(X+S*.26,Y,S*.48,S);rr(c,X+S*.74,Y,S*.04,S,0,'#c0392b');rr(c,X+S*.78,Y,S*.3,S,0,'#1d2a3a');
-        for(var k=0;k<14;k++){var cx=X+S*(.32+.36*((k*41)%14)/14),cy=Y+S*(.08+.065*k);c.strokeStyle='rgba(150,140,120,.6)';c.lineWidth=1.5;for(var a=0;a<8;a++){c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+16*Math.cos(a*.8+k),cy+16*Math.sin(a*.8+k));c.stroke()}dot(c,cx+10*Math.sin(t*4+k),cy+10*Math.cos(t*3.6+k),4,'#7a8aa0')}
+        for(var k=0;k<8;k++){var cx=X+S*(.3+.4*((k*41)%8)/8),cy=Y+S*(.1+.115*k);c.strokeStyle='rgba(150,140,120,.65)';c.lineWidth=2.2;for(var a=0;a<9;a++){c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+27*Math.cos(a*.7+k),cy+27*Math.sin(a*.7+k));c.stroke()}dot(c,cx+16*Math.sin(t*4+k),cy+16*Math.cos(t*3.6+k),9,'#7a8aa0')}
         heatDots(c,X+S*.05,Y+S*.5,X+S*.3,Y+S*.5,t,4);label(c,'몸',X+S*.1,Y+S*.15,'#3a2000',19);label(c,'솜털+공기',X+S*.5,Y+S*.96,'#3a3a3c',18);label(c,'바깥',X+S*.9,Y+S*.15,'#64D2FF',19)})}},
     {btn:'전기장판 위 이불',how:['단열'],lines:['이불이 데워진 공기를 가둬 대류로 빠져나가지 못하게 해요.','그래서 이불 속이 오래 따뜻해요.'],draw:function(c,W,H,t){
       room(c,40,110,1000,520,0);rr(c,100,480,880,90,20,'#6e5a4a');rr(c,120,470,840,18,6,'#c0392b');for(var i=0;i<12;i++){c.strokeStyle='rgba(255,180,100,'+(.5+.3*Math.sin(t*3))+')';c.lineWidth=3;c.beginPath();c.moveTo(140+i*68,472);c.lineTo(140+i*68,486);c.stroke()}
@@ -260,14 +277,14 @@ try{(function(){var p=$('#homePick');if(!p)return;
 /* ---------- 표지: 눈 오는 밤, 보온병에서 따르는 김 나는 코코아 · 보온병 속 구조는 보여 주지 않음 ---------- */
 COVER=function(c,W,H,t){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a1020');g.addColorStop(1,'#1a2030');c.fillStyle=g;c.fillRect(0,0,W,H);
   for(var i=0;i<120;i++){var a=(i*97.13)%1,b=(i*61.7)%1,x=(a*W+30*Math.sin(t*.8+i))%W,y=(b*H+t*(40+(i%5)*12))%H;dot(c,x,y,1.5+(i%4),'rgba(255,255,255,.75)')}
-  c.fillStyle='#e8eef5';c.beginPath();c.moveTo(0,H);c.lineTo(0,820);c.quadraticCurveTo(700,760,W,830);c.lineTo(W,H);c.fill();
-  /* 기울여 따르는 보온병 (바깥 모습) */
-  c.save();c.translate(1330,520);c.rotate(-1.0+.06*Math.sin(t*.8));var fg=c.createLinearGradient(-80,0,80,0);fg.addColorStop(0,'#7a1f2b');fg.addColorStop(.35,'#d84a5a');fg.addColorStop(1,'#5a1620');
+  c.fillStyle='#e8eef5';c.beginPath();c.moveTo(0,H);c.lineTo(0,710);c.quadraticCurveTo(700,650,W,720);c.lineTo(W,H);c.fill();
+  /* 기울여 따르는 보온병 (바깥 모습) — 아래 "생각 열기" 카드와 겹치지 않도록 화면 위쪽에만 그림 */
+  c.save();c.translate(1330,410);c.rotate(-1.0+.06*Math.sin(t*.8));var fg=c.createLinearGradient(-80,0,80,0);fg.addColorStop(0,'#7a1f2b');fg.addColorStop(.35,'#d84a5a');fg.addColorStop(1,'#5a1620');
   c.fillStyle=fg;c.beginPath();c.roundRect(-80,-60,160,360,30);c.fill();c.fillStyle='#c9ced3';c.beginPath();c.roundRect(-60,-110,120,60,12);c.fill();c.restore();
-  /* 흘러내리는 코코아 */c.strokeStyle='#6b3a1f';c.lineWidth=14;c.lineCap='round';c.beginPath();c.moveTo(1205,445);c.quadraticCurveTo(1180,520,1185,650);c.stroke();
-  /* 컵 */var cg=c.createLinearGradient(1080,0,1300,0);cg.addColorStop(0,'#cfd6de');cg.addColorStop(.4,'#ffffff');cg.addColorStop(1,'#aab3bc');c.fillStyle=cg;c.beginPath();c.moveTo(1080,640);c.lineTo(1290,640);c.lineTo(1270,820);c.lineTo(1100,820);c.closePath();c.fill();
-  c.fillStyle='#6b3a1f';c.beginPath();c.ellipse(1185,645,100,16,0,0,6.2832);c.fill();steam(c,1185,620,t,4,'rgba(255,255,255,.55)');
-  c.strokeStyle='#cfd6de';c.lineWidth=14;c.beginPath();c.arc(1300,720,40,-1.2,1.2);c.stroke()};
+  /* 흘러내리는 코코아 */c.strokeStyle='#6b3a1f';c.lineWidth=14;c.lineCap='round';c.beginPath();c.moveTo(1205,335);c.quadraticCurveTo(1180,410,1185,540);c.stroke();
+  /* 컵 */var cg=c.createLinearGradient(1080,0,1300,0);cg.addColorStop(0,'#cfd6de');cg.addColorStop(.4,'#ffffff');cg.addColorStop(1,'#aab3bc');c.fillStyle=cg;c.beginPath();c.moveTo(1080,530);c.lineTo(1290,530);c.lineTo(1270,710);c.lineTo(1100,710);c.closePath();c.fill();
+  c.fillStyle='#6b3a1f';c.beginPath();c.ellipse(1185,535,100,16,0,0,6.2832);c.fill();steam(c,1185,510,t,4,'rgba(255,255,255,.55)');
+  c.strokeStyle='#cfd6de';c.lineWidth=14;c.beginPath();c.arc(1300,610,40,-1.2,1.2);c.stroke()};
 var E5={};END=[
  function(c,w,h,t){potCut(c,170,40,190,170,t,E5,{fire:2,handle:1,hand:1})},
  function(c,w,h,t){rr(c,150,30,140,250,30,'#3d4248');rr(c,166,46,108,218,22,'#07070c');rr(c,178,58,84,194,18,'#c0392b');c.fillStyle='#f4f4f6';c.fillRect(176,58,3,194);c.fillRect(262,58,3,194);c.fillRect(166,46,3,218);c.fillRect(272,46,3,218);
