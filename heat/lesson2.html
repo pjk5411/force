@@ -200,6 +200,7 @@ body.stu .stu-only{display:block}
 @keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
 .ftb tr.on td{background:rgba(255,214,10,.14)}
 .rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
 
 </style>
 </head>
@@ -985,50 +986,64 @@ try{
         c.fillStyle='#FFD60A';c.textAlign='right';c.font='700 28px Pretendard Variable, system-ui';c.fillText('열평형 '+Te.toFixed(1)+' ℃',GW-50,Y(Te)-14)}}
     else{c.fillStyle='#a1a1a6';c.textAlign='center';c.font='600 26px Pretendard Variable, system-ui';c.fillText('「넣기」를 누르면 두 물의 온도가 그려져요',GW/2,GH/2)}}
   /* 열량계 단면 */
-  var K=$('#eqCal'),KW=520,KH=800,k=hiDPI(K,KW,KH),OUT=[48,250,472,760],CUP=[150,300,370,690],INW=[160,350,360,680],parts=[],kt=0,krf=0,arrows=0;
-  var OUTY0=OUT[1],ABOVE=-(OUTY0+260),cupY=ABOVE,dropping=false,dropT=0,splash=0;
+  var K=$('#eqCal'),KW=520,KH=800,k=hiDPI(K,KW,KH),OUT=[48,452,472,770],CUP=[160,472,360,722],INW=[170,482,350,712],parts=[],kt=0,krf=0,arrows=0;
+  /* 컵은 넣기 전 열량계 위(위쪽 글자 아래)에 들려 있다가 내려가고, 뚜껑(두 쪽)은 넣기 전엔 열려 있고 컵이 자리 잡으면 닫힘 */
+  var ABOVE=-(CUP[1]-162),cupY=ABOVE,dropping=false,dropT=0,splash=0,lidA=1,lidTo=1;
   function inR(x,y,R){return x>R[0]&&x<R[2]&&y>R[1]&&y<R[3]}
-  function seed(){parts=[];for(var i=0;i<110;i++){var x,y;do{x=OUT[0]+8+Math.random()*(OUT[2]-OUT[0]-16);y=OUT[1]+8+Math.random()*(OUT[3]-OUT[1]-16)}while(inR(x,y,[CUP[0]-8,CUP[1]-8,CUP[2]+8,CUP[3]+8]));var a=Math.random()*6.283;parts.push({x:x,y:y,dx:Math.cos(a),dy:Math.sin(a),w:0})}
-    for(var j=0;j<55;j++){var a2=Math.random()*6.283;parts.push({x:INW[0]+8+Math.random()*(INW[2]-INW[0]-16),y:INW[1]+8+Math.random()*(INW[3]-INW[1]-16),dx:Math.cos(a2),dy:Math.sin(a2),w:1})}}
+  function seed(){parts=[];for(var i=0;i<76;i++){var x,y;do{x=OUT[0]+8+Math.random()*(OUT[2]-OUT[0]-16);y=OUT[1]+8+Math.random()*(OUT[3]-OUT[1]-16)}while(inR(x,y,[CUP[0]-8,CUP[1]-8,CUP[2]+8,CUP[3]+8]));var a=Math.random()*6.283;parts.push({x:x,y:y,dx:Math.cos(a),dy:Math.sin(a),w:0})}
+    for(var j=0;j<36;j++){var a2=Math.random()*6.283;parts.push({x:INW[0]+8+Math.random()*(INW[2]-INW[0]-16),y:INW[1]+8+Math.random()*(INW[3]-INW[1]-16),dx:Math.cos(a2),dy:Math.sin(a2),w:1})}}
   function vis(T){var r=vMean(T)/vMean(25);return 70*(1+(ex?5:1)*(r-1))}
   /* 물의 양(질량) 표시 막대: 각 물 종류 g값에 비례해 채워짐 */
-  function gauge(x,y,h,m,col,lab){var lv=h*Math.max(0,Math.min(1,(m-100)/300));k.strokeStyle='#5a5a5e';k.lineWidth=2;k.strokeRect(x,y,22,h);k.fillStyle=col;k.fillRect(x+2,y+h-lv+2,18,lv-4);label(k,m+' g',x+11,y+h+22,'#d1d1d6',17,'center')}
+  function gauge(x,y,h,m,col){var lv=h*Math.max(0,Math.min(1,(m-100)/300));k.strokeStyle='#5a5a5e';k.lineWidth=2;k.strokeRect(x,y,22,h);k.fillStyle=col;k.fillRect(x+2,y+h-lv+2,18,lv-4);label(k,m+' g',x+11,y+h+22,col,16,'center')}
+  function chip(txt,x,y,col,sz,bg,al){k.font='700 '+sz+'px Pretendard Variable, system-ui';var w=k.measureText(txt).width+18,x0=al==='left'?x-9:x-w/2;k.fillStyle=bg||'rgba(15,15,20,.82)';k.beginPath();k.roundRect(x0,y-sz*1.02,w,sz*1.5,8);k.fill();label(k,txt,x,y,col,sz,al||'center')}
+  function lid(a){var ang=a*1.45;k.fillStyle='#d8d2c2';k.strokeStyle='#9c9584';k.lineWidth=2;
+    k.save();k.translate(28,432);k.rotate(-ang);k.beginPath();k.roundRect(0,-18,232,18,5);k.fill();k.stroke();k.restore();
+    k.save();k.translate(492,432);k.rotate(ang);k.beginPath();k.roundRect(-232,-18,232,18,5);k.fill();k.stroke();k.restore();
+    dot(k,28,432,6,'#9c9584');dot(k,492,432,6,'#9c9584')}
   function kdraw(dt){k.clearRect(0,0,KW,KH);
-    var cy=cupY; /* 컵이 넣어지기 전/애니메이션 중인 세로 오프셋 */
+    var cy=cupY;
     if(dropping){dropT=Math.min(1,dropT+dt/0.85);var e=1-Math.pow(1-dropT,3);cupY=ABOVE*(1-e);
-      if(dropT>=1){dropping=false;cupY=0;splash=1;run=true;loop.l=0;rf=requestAnimationFrame(loop)}
+      if(dropT>=1){dropping=false;cupY=0;splash=1;lidTo=0;run=true;loop.l=0;rf=requestAnimationFrame(loop)}
       cy=cupY}
     if(splash>0)splash=Math.max(0,splash-dt*1.6);
-    /* 뚜껑 · 몸통 (컵을 넣기 전엔 뚜껑이 열려 있는 느낌으로 입구만 표시) */
-    rr(k,28,214,464,566,26,'#e8e3d6');rr(k,40,226,440,544,20,'#cfc8b6');
+    lidA+=(lidTo-lidA)*Math.min(1,dt*5);
+    /* 열량계 몸통 */
+    rr(k,28,432,464,360,24,'#e8e3d6');rr(k,40,444,440,340,18,'#cfc8b6');
     k.fillStyle='#2a2a2e';k.fillRect(OUT[0],OUT[1],OUT[2]-OUT[0],OUT[3]-OUT[1]);
     var vh=vis(Tn[0]),vc=vis(Tn[1]);
-    /* 바깥 물(뜨거운 물, w=0): 컵이 들어와 있을 때만 그 자리를 피해 움직임 */
     parts.forEach(function(q){if(q.w)return;var v=vh,blocked=cy>-4,nx=q.x+q.dx*v*dt,ny=q.y+q.dy*v*dt;
       if(nx<OUT[0]+7||nx>OUT[2]-7){q.dx*=-1}else if(blocked&&inR(nx,q.y,[CUP[0]-7,CUP[1]-7,CUP[2]+7,CUP[3]+7])){q.dx*=-1}else q.x=nx;
       if(ny<OUT[1]+7||ny>OUT[3]-7){q.dy*=-1}else if(blocked&&inR(q.x,ny,[CUP[0]-7,CUP[1]-7,CUP[2]+7,CUP[3]+7])){q.dy*=-1}else q.y=ny;
       dot(k,q.x,q.y,7,tCol2(Tn[0],5,90))});
-    /* 알루미늄 컵과 안의 찬물(w=1): cy만큼 올려서 그려 바깥에서 내려오는 것처럼 보이게 */
     if(!dropping)parts.forEach(function(q){if(!q.w)return;var v=vc,nx=q.x+q.dx*v*dt,ny=q.y+q.dy*v*dt;
       if(nx<INW[0]+7||nx>INW[2]-7)q.dx*=-1;else q.x=nx;if(ny<INW[1]+7||ny>INW[3]-7)q.dy*=-1;else q.y=ny});
+    /* 컵 속 찬물 배경 + 입자 + 알루미늄 컵 벽 */
+    k.fillStyle='rgba(40,60,90,.55)';k.fillRect(INW[0],INW[1]+cy,INW[2]-INW[0],INW[3]-INW[1]);
     parts.forEach(function(q){if(!q.w)return;dot(k,q.x,q.y+cy,7,tCol2(Tn[1],5,90))});
-    k.fillStyle='#b9bec5';k.fillRect(CUP[0],CUP[1]+cy,10,CUP[3]-CUP[1]);k.fillRect(CUP[2]-10,CUP[1]+cy,10,CUP[3]-CUP[1]);k.fillRect(CUP[0],CUP[3]-10+cy,CUP[2]-CUP[0],10);
-    if(cy<-4){label(k,'↓ 넣는 중',(CUP[0]+CUP[2])/2,CUP[1]+cy-16,'#FFD60A',20,'center')}
-    /* 착수 물보라 */
-    if(splash>0){k.strokeStyle='rgba(255,255,255,'+(splash*.8)+')';k.lineWidth=3;for(var si=0;si<3;si++){var rad=(1-splash)*70+si*18;k.beginPath();k.ellipse((CUP[0]+CUP[2])/2,CUP[1]-4,rad,rad*.22,0,0,6.2832);k.stroke()}}
-    /* 열 이동 화살표 (컵 벽을 지나, 컵이 자리 잡은 뒤에만) */
-    if(cy>=-4&&!dropping){var d=Tn[0]-Tn[1],w=Math.min(9,Math.abs(d)/9);if(Math.abs(d)>.4){var sg=d>0?1:-1;[[CUP[0]-34,480,CUP[0]+30,480],[CUP[2]+34,560,CUP[2]-30,560],[260,CUP[3]+40,260,CUP[3]-26]].forEach(function(a){if(sg>0)arrow(k,a[0],a[1],a[2],a[3],'#FFD60A',2+w);else arrow(k,a[2],a[3],a[0],a[1],'#FFD60A',2+w)})}}
-    /* 온도 센서 */
-    k.fillStyle='#d1d1d6';k.fillRect(90,120,8,220);k.fillRect(250,120,8,300);
-    label(k,'뜨거운 물 '+Tn[0].toFixed(1)+' ℃',20,48,'#FF8A65',26,'left');label(k,'찬물(컵 속) '+Tn[1].toFixed(1)+' ℃',20,90,'#7cc4ff',26,'left');
-    gauge(392,36,130,+s.M1.value,'#FF8A65','');gauge(450,36,130,+s.M2.value,'#7cc4ff','');
-    label(k,'열량계',KW/2,KH-4,'#a1a1a6',20);if(cy>=-4)label(k,'알루미늄 컵',260,CUP[1]+cy-12,'#d1d1d6',18)}
+    var g=k.createLinearGradient(CUP[0],0,CUP[2],0);g.addColorStop(0,'#8e959d');g.addColorStop(.3,'#e1e5ea');g.addColorStop(1,'#8e959d');k.fillStyle=g;
+    k.fillRect(CUP[0],CUP[1]+cy,10,CUP[3]-CUP[1]);k.fillRect(CUP[2]-10,CUP[1]+cy,10,CUP[3]-CUP[1]);k.fillRect(CUP[0],CUP[3]-10+cy,CUP[2]-CUP[0],10);k.fillRect(CUP[0]-6,CUP[1]+cy,22,6);k.fillRect(CUP[2]-16,CUP[1]+cy,22,6);
+    /* 온도 센서: 바깥 물용은 고정, 컵 속 물용은 컵과 함께 움직임 */
+    k.fillStyle='#d1d1d6';k.fillRect(96,330,7,330);k.fillRect(296,CUP[1]-(cy<-4?-8:150)+cy,7,cy<-4?142:300);dot(k,99.5,662,6,'#FF8A65');dot(k,299.5,CUP[1]+152+cy,6,'#7cc4ff');
+    /* 뚜껑: 넣기 전 열림 · 컵이 들어가면 닫힘 */
+    lid(lidA);
+    if(cy<-4&&!dropping)chip('찬물이 든 알루미늄 컵',260,CUP[1]+cy-16,'#7cc4ff',18);
+    if(dropping)chip('↓ 넣는 중',260,CUP[1]+cy-16,'#FFD60A',18);
+    if(lidA>.5&&cy<-4)chip('뚜껑 열림',428,300,'#d1d1d6',16,'rgba(15,15,20,.8)');
+    if(splash>0){k.strokeStyle='rgba(255,255,255,'+(splash*.8)+')';k.lineWidth=3;for(var si=0;si<3;si++){var rad=(1-splash)*70+si*18;k.beginPath();k.ellipse((CUP[0]+CUP[2])/2,OUT[1]+4,rad,rad*.22,0,0,6.2832);k.stroke()}}
+    if(cy>=-4&&!dropping){var d=Tn[0]-Tn[1],w=Math.min(9,Math.abs(d)/9);if(Math.abs(d)>.4){var sg=d>0?1:-1;[[CUP[0]-34,590,CUP[0]+30,590],[CUP[2]+34,660,CUP[2]-30,660],[230,CUP[3]+34,230,CUP[3]-24]].forEach(function(a){if(sg>0)arrow(k,a[0],a[1],a[2],a[3],'#FFD60A',2+w);else arrow(k,a[2],a[3],a[0],a[1],'#FFD60A',2+w)})}
+      chip('알루미늄 컵',200,CUP[1]+30,'#f5f5f7',17,'rgba(60,66,74,.92)')}
+    if(lidA<.5&&cy>=-4)chip('뚜껑 닫힘 (열이 밖으로 덜 빠져나감)',260,394,'#d1d1d6',16,'rgba(15,15,20,.8)');
+    /* 위쪽: 온도·질량 (바탕 칩으로 겹치지 않게) */
+    k.fillStyle='rgba(15,15,20,.85)';k.beginPath();k.roundRect(10,12,346,98,12);k.fill();
+    label(k,'뜨거운 물 '+Tn[0].toFixed(1)+' ℃',24,52,'#FF8A65',26,'left');label(k,'찬물(컵 속) '+Tn[1].toFixed(1)+' ℃',24,94,'#7cc4ff',26,'left');
+    gauge(392,20,110,+s.M1.value,'#FF8A65');gauge(460,20,110,+s.M2.value,'#7cc4ff');
+    chip('열량계',KW/2,786,'#3a3a3c',18,'#e8e3d6')}
   function kloop(ts){var last=kloop.l||ts,dt=Math.min(.05,(ts-last)/1000);kloop.l=ts;kdraw(dt);krf=requestAnimationFrame(kloop)}
   function cur(){var p=P();return twoBody(p.T1,p.T2,p.C1,p.C2,HA,t)}
   function loop(tt){var last=loop.l||tt,dt=Math.min(.05,(tt-last)/1000);loop.l=tt;if(!run)return;t=Math.min(TMAX,t+dt*SPEED);var r=cur();Tn=[r[0],r[1]];hist.push([t,r[0],r[1]]);draw();if(t<TMAX)rf=requestAnimationFrame(loop);else run=false}
-  function reset(){run=false;dropping=false;cupY=ABOVE;cancelAnimationFrame(rf);t=0;hist=[];var p=P();Tn=[p.T1,p.T2];draw()}
+  function reset(){run=false;dropping=false;cupY=ABOVE;lidTo=1;splash=0;cancelAnimationFrame(rf);t=0;hist=[];var p=P();Tn=[p.T1,p.T2];seed();draw()}
   Object.keys(s).forEach(function(kk){s[kk].addEventListener('input',function(){o[kk].textContent=this.value+(kk[0]==='T'?' ℃':' g');reset()})});
-  $('#eqGo').addEventListener('click',function(){reset();seed();dropping=true;dropT=0});
+  $('#eqGo').addEventListener('click',function(){reset();lidA=1;dropping=true;dropT=0});
   $('#eqRe').addEventListener('click',reset);
   $('#eqEx').addEventListener('click',function(){ex=!ex;this.classList.toggle('on',ex);$$('#sc-exp .exS').forEach(function(e){e.classList.toggle('on',ex)})});
   seed();reset();kdraw(0);
@@ -1166,7 +1181,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="heat-games.js?v=20261202f"></script>
-<script type="module" src="../live-tv.js?v=20261202f"></script>
+<script src="heat-games.js?v=20261202g"></script>
+<script type="module" src="../live-tv.js?v=20261202g"></script>
 </body>
 </html>

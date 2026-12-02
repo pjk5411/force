@@ -111,6 +111,12 @@ try{
     c.strokeStyle='#9aa0a6';c.lineWidth=14;c.lineCap='round';c.beginPath();c.moveTo(FX+40,GY-40);c.lineTo(900,560);c.stroke();
     rr(c,880,535,70,46,20,'#e0a66b');rr(c,940,520,120,70,20,'#5e5ce6');
     person(150);
+    /* 아직 안 눌러 본 곳에 깜빡이는 표시 + 안내 (그림을 직접 눌러도 됨) */
+    var seen={};$$('#sc-fire [data-f3]').forEach(function(b){if(b.classList.contains('seen'))seen[b.dataset.f3]=1});
+    [['rod',800,585,'#FF9F0A','①'],['pot',470,400,'#30D158','②'],['ray',150,520,'#FFD60A','③']].forEach(function(m){if(seen[m[0]]||mode===m[0])return;var ph=(t*.6)%1;
+      c.strokeStyle=m[3];c.globalAlpha=.85*(1-ph);c.lineWidth=4;c.beginPath();c.arc(m[1],m[2],34+ph*30,0,6.2832);c.stroke();c.globalAlpha=1;
+      dot(c,m[1],m[2],22,'rgba(20,20,24,.85)');label(c,m[4],m[1],m[2]+10,m[3],28)});
+    if(!seen.rod||!seen.pot||!seen.ray)tag(c,'그림 속 ①②③이나 오른쪽 단추를 눌러 보세요',W/2,768,'#f5f5f7',26);
     if(mode==='ray'){for(var k=-2;k<=2;k++)emWave(c,FX-60,GY-90+k*22,230,GY-190+k*30,t,'#FFD60A',8,36,.9);label(c,'복사',330,GY-250,'#FFD60A',34)}
     if(mode==='rod'||mode==='pot'){var ox=mode==='rod'?760:470,oy=mode==='rod'?620:420,zx=820,zy=230,R=200;
       c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=3;c.beginPath();c.moveTo(ox,oy);c.lineTo(zx-R*.7,zy+R*.7);c.moveTo(ox,oy);c.lineTo(zx+R*.3,zy+R*.95);c.stroke();
@@ -124,6 +130,10 @@ try{
     if(mode==='rod')for(var k=0;k<6;k++){var h=dt/6,N=rodT.slice();for(var i=0;i<NR;i++){var L=i?rodT[i-1]:300,R2=i<NR-1?rodT[i+1]:rodT[i];N[i]=rodT[i]+h*(3*(L-2*rodT[i]+R2)-.03*(rodT[i]-20))}rodT=N}
     if(mode==='pot')Fl.step(.35);
     scene();rf=requestAnimationFrame(loop)}
+  /* 그림 속 쇠막대·주전자·사람을 눌러도 같은 단추가 눌림 */
+  cv.addEventListener('click',function(e){var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,k='';
+    if(x>560&&x<1080&&y>500&&y<700)k='rod';else if(x>380&&x<640&&y>280&&y<560)k='pot';else if(x>40&&x<300&&y>460&&y<730)k='ray';
+    if(k){var b=$('#sc-fire [data-f3="'+k+'"]');if(b)b.click()}});
   $$('#sc-fire [data-f3]').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.f3;b.classList.add('seen');$$('#sc-fire [data-f3]').forEach(function(x){x.classList.toggle('sel',x===b)});var h=$('#sc-fire .pickhint');if(h)h.style.display='none';if(mode==='rod')rodReset()})});
   reg('sc-fire',{enter:function(){run=true;loop.l=0;rf=requestAnimationFrame(loop)},leave:function(){run=false;cancelAnimationFrame(rf)}});
   scene();

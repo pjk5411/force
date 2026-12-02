@@ -200,6 +200,7 @@ body.stu .stu-only{display:block}
 @keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
 .ftb tr.on td{background:rgba(255,214,10,.14)}
 .rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
 
 </style>
 </head>
@@ -1004,12 +1005,21 @@ try{
   function reset(){rod=[];for(var i=0;i<NR;i++)rod.push(20);F=new Fluid(34,26,{T0:Tw,buoy:.05,kappa:.05,damp:.02});F.seed(140)}reset();
   function zoomFrame(ox,oy,title){var zx=860,zy=200,R=180;c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=3;c.beginPath();c.moveTo(ox,oy);c.lineTo(zx-R*.6,zy+R*.8);c.moveTo(ox,oy);c.lineTo(zx+R*.2,zy+R*.98);c.stroke();
     c.save();c.beginPath();c.arc(zx,zy,R,0,6.2832);c.clip();c.fillStyle='#101014';c.fillRect(zx-R,zy-R,2*R,2*R);return {zx:zx,zy:zy,R:R,end:function(){c.restore();c.strokeStyle='#d2d2d7';c.lineWidth=6;c.beginPath();c.arc(zx,zy,R,0,6.2832);c.stroke();label(c,title,zx,zy+R+34,'#f5f5f7',24)}}}
+  /* 옆에서 본 손: 팔을 뻗고 손목을 세워 손바닥이 오른쪽(냄비)을 향함. 팔·손목·손바닥·손가락이 한 덩어리로 이어지게 */
+  function warmHand(c,x,y,s){var sk='#e7b48a',sh='rgba(150,85,45,.28)';c.save();c.translate(x,y);c.scale(s,s);
+    c.fillStyle=sk;c.beginPath();c.moveTo(-70,-10);c.lineTo(-14,-12);c.quadraticCurveTo(-26,-60,-20,-112);c.quadraticCurveTo(-14,-156,-8,-182);
+    c.quadraticCurveTo(4,-206,22,-192);c.quadraticCurveTo(34,-152,42,-114);c.quadraticCurveTo(58,-62,56,-22);c.quadraticCurveTo(52,32,6,44);c.lineTo(-70,44);c.closePath();c.fill();
+    c.strokeStyle=sh;c.lineWidth=2;c.lineCap='round';[[-2,-158,22,-152],[2,-136,30,-130],[6,-116,36,-110]].forEach(function(l){c.beginPath();c.moveTo(l[0],l[1]);c.quadraticCurveTo((l[0]+l[2])/2+4,l[1]+3,l[2],l[3]);c.stroke()});
+    c.beginPath();c.moveTo(44,-84);c.quadraticCurveTo(36,-52,44,-24);c.stroke();
+    c.save();c.translate(44,-40);c.rotate(-.55);c.fillStyle='#dca57b';c.beginPath();c.roundRect(-14,-42,28,70,14);c.fill();c.strokeStyle=sh;c.stroke();c.restore();
+    c.fillStyle='#3f63b5';c.beginPath();c.roundRect(-210,-20,160,70,26);c.fill();c.fillStyle='#35539a';c.beginPath();c.roundRect(-62,-22,16,74,8);c.fill();
+    c.restore()}
   function draw(){c.clearRect(0,0,W,H);c.fillStyle='#1a1a1e';c.fillRect(0,0,W,H);
     /* 가스레인지 */rr(c,200,STOVE,580,90,16,'#2c2c2e');rr(c,200,STOVE,580,12,6,'#48484a');rr(c,400,STOVE-14,180,14,6,'#1c1c1e');
     if(fire)gasFlames(c,490,STOVE-12,9,pw,t);
     pot(c,X0,X1,Y0,Y1,tColor(Tw,15,100),{hl:300});
     if(Tw>70)steam(c,490,Y0-30,t,3,'rgba(255,255,255,'+(.15+.3*(Tw-70)/30)+')');
-    hand(c,190,520,1.05);
+    warmHand(c,175,560,1.05);
     label(c,'냄비 손잡이 · 물 · 손을 눌러 보세요',W/2,H-14,'#a1a1a6',24);
     if(!fire&&mode)label(c,'불을 켜 보세요',490,330,'#FF9F0A',30);
     if(mode==='handle'){var z=zoomFrame(860,Y0+44,'냄비 금속 속 입자 (확대)');
@@ -1018,8 +1028,8 @@ try{
     if(mode==='water'){var z2=zoomFrame(490,520,'냄비 속 물 (확대) · 점: 물 입자 무리');var CW=2*z2.R/34,CH=2*z2.R/26;
       for(var j=0;j<26;j++)for(var i2=0;i2<34;i2++){c.globalAlpha=.4;c.fillStyle=tColor(F.T[j*34+i2],15,100);c.fillRect(z2.zx-z2.R+i2*CW,z2.zy-z2.R+j*CH,CW+.5,CH+.5)}c.globalAlpha=1;
       F.tr.forEach(function(q){dot(c,z2.zx-z2.R+q[0]*CW,z2.zy-z2.R+q[1]*CH,5,tCol2(F.samp(F.T,q[0],q[1]),Tw-5,Tw+20))});z2.end()}
-    if(mode==='hand'){var n=fire||Tw>30?Math.max(1,Math.round(1+4*(Tw-20)/80)):0;for(var k=0;k<n;k++){var yy=440+k*36;emWave(c,X0-10,yy,250,yy+(520-yy)*.3,t,'#FFD60A',6+4*(Tw-20)/80,34,.9)}
-      label(c,'복사 (전자기파)',300,400,'#FFD60A',28);label(c,n?'손이 따뜻해져요':'',190,630,'#FFD60A',24)}}
+    if(mode==='hand'){var n=fire||Tw>30?Math.max(1,Math.round(1+4*(Tw-20)/80)):0,ys=[470,430,510,395,540];for(var k=0;k<n;k++){var yy=ys[k];emWave(c,X0-8,yy,242,yy,t+k*.2,'#FFD60A',5+3*(Tw-20)/80,30,.9)}
+      tag(c,'복사 (전자기파)',345,372,'#FFD60A',24);if(n)tag(c,'손이 따뜻해져요',150,660,'#FFD60A',22)}}
   function loop(ts){var last=loop.l||ts,dt=Math.min(.05,(ts-last)/1000);loop.l=ts;if(!run)return;t+=dt;
     /* 물 0.4 kg, 시간 몇 배 빠르게: 불 세기 1·2·3 → 데우는 빠르기 */
     Tw+=dt*((fire?[0,1.2,2.4,3.6][pw]:0)*(Tw<100?1:0)-.012*(Tw-20));Tw=Math.min(100,Tw);
@@ -1281,7 +1291,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="heat-games.js?v=20261202f"></script>
-<script type="module" src="../live-tv.js?v=20261202f"></script>
+<script src="heat-games.js?v=20261202g"></script>
+<script type="module" src="../live-tv.js?v=20261202g"></script>
 </body>
 </html>
