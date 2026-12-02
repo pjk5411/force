@@ -929,13 +929,13 @@ function runEnd(){var ec=$$('#sc-end canvas.endc');if(!ec.length||!END.length)re
    - 흑점: 불규칙한 암부(가장 어두움) + 바깥으로 뻗은 가는 줄무늬의 반암부, 암부 속 작은 밝은 점, 빛 다리
    - 코로나: 헬멧 모양 스트리머 + 바깥으로 흘러 나가는 가는 줄기와 입자(태양풍) · 채층: 붉은 고리 위 가는 불꽃(스피큘)
    - 홍염: 자기력선을 따라 고리 모양으로 떠 있는 붉은 기체, 기체가 고리를 따라 흘러내림 */
-function Gran(GW,GH,n){var G={cv:document.createElement('canvas'),S:[],fc:0};G.cv.width=GW;G.cv.height=GH;var oc=G.cv.getContext('2d'),img=oc.createImageData(GW,GH);
+function Gran(GW,GH,n){var G={cv:document.createElement('canvas'),S:[],fc:0,own:[],row:-1};G.cv.width=GW;G.cv.height=GH;var oc=G.cv.getContext('2d'),img=oc.createImageData(GW,GH);
   function seed(){return {x:Math.random()*GW,y:Math.random()*GH,b:Math.random()*6,l:5+Math.random()*4,vx:(Math.random()-.5)*.8,vy:(Math.random()-.5)*.8,k:.85+Math.random()*.3}}
   for(var i=0;i<n;i++)G.S.push(seed());
   G.tick=function(dt,every){if((G.fc++)%(every||3))return;dt*=(every||3);G.S.forEach(function(s,i){s.b+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.b>s.l){G.S[i]=seed();G.S[i].b=0}});
     var d=img.data;for(var y=0;y<GH;y++)for(var x=0;x<GW;x++){var d1=1e9,d2=1e9,bi=0;for(var k=0;k<G.S.length;k++){var s=G.S[k],dx=x-s.x,dy=y-s.y,q=dx*dx+dy*dy;if(q<d1){d2=d1;d1=q;bi=k}else if(q<d2)d2=q}
-      var e=Math.sqrt(d2)-Math.sqrt(d1),sb=G.S[bi],life=Math.sin(Math.PI*Math.min(1,sb.b/sb.l)),v=Math.min(1,e/2.2),cen=Math.max(0,1-Math.sqrt(d1)/9)*.12,br=(v*.8+cen)*(.75+.25*life)*sb.k,o=(y*GW+x)*4;
-      d[o]=Math.min(255,170+90*br);d[o+1]=Math.min(255,80+140*br);d[o+2]=Math.min(255,20+70*br);d[o+3]=255}
+      var e=Math.sqrt(d2)-Math.sqrt(d1),sb=G.S[bi],life=Math.sin(Math.PI*Math.min(1,sb.b/sb.l)),v=Math.min(1,e/(G.lane||2.2)),cen=Math.max(0,1-Math.sqrt(d1)/9)*.12,br=Math.min(1,(v*.8+cen)*(.75+.25*life)*sb.k),o=(y*GW+x)*4;
+      if(G.hc){var rr2=Math.sqrt(d1)/(Math.sqrt(d1)+Math.sqrt(d2)+1e-6)*2;br=Math.pow(Math.max(0,1-rr2*.75),1.3)*Math.min(1,e/(G.lane||2))*(.85+.15*life)*sb.k;br=Math.max(0,Math.min(1,br));d[o]=110+145*br;d[o+1]=35+205*Math.pow(br,1.15);d[o+2]=5+160*Math.pow(br,2.6)}else{d[o]=Math.min(255,170+90*br);d[o+1]=Math.min(255,80+140*br);d[o+2]=Math.min(255,20+70*br)}d[o+3]=255;if(G.row===y)G.own[x]=bi}
     oc.putImageData(img,0,0)};
   /* 화면 위 가운데(올라옴)·테두리(내려감) 위치 */
   G.marks=function(){var up=[],dn=[];G.S.forEach(function(s,i){if(s.b>1&&s.b<s.l-1)up.push([s.x,s.y])});
@@ -1022,11 +1022,7 @@ try{
     function P(s,d){var lon=s[1]+rotDeg(s[0])*d,la=s[0]*Math.PI/180,lo=lon*Math.PI/180;return {x:cx+R*Math.sin(lo)*Math.cos(la),y:cy-R*Math.sin(la),z:Math.cos(lo)*Math.cos(la)}}
     SP.forEach(function(s){if(trace)for(var d=0;d<day;d++){var q=P(s,d);if(q.z>0){c.fillStyle='rgba(10,132,255,.45)';c.beginPath();c.arc(q.x,q.y,4,0,6.2832);c.fill()}}
       var p=P(s,day);if(p.z<=0)return;var w=s[2]/1000*R*Math.max(.15,p.z),h=s[2]/1000*R;c.fillStyle='rgba(60,40,20,.45)';c.beginPath();c.ellipse(p.x,p.y,w*1.7,h*1.7,0,0,6.2832);c.fill();c.fillStyle='#1d1208';c.beginPath();c.ellipse(p.x,p.y,w,h,0,0,6.2832);c.fill()});
-    ctx_t(c,(day+1)+'일째',cx+R-10,cy+R+34,'#1d1d1f',26,'right',700);
-    /* 노란 고리 흑점: 날마다 투영판 위에서 움직인 거리 */ var hs=SP[4],hp=P(hs,day);if(hp.z>0){c.strokeStyle='#FFB800';c.lineWidth=3;c.beginPath();c.arc(hp.x,hp.y,16,0,6.2832);c.stroke()}
-    c.fillStyle='#1c1c1e';c.beginPath();c.roundRect(10,490,380,160,12);c.fill();ctx_t(c,'노란 고리 흑점이 하루에 움직인 거리',22,518,'#FFD60A',18,'left',700);
-    for(var d2=1;d2<=12;d2++){var a1=P(hs,d2-1),a2=P(hs,d2),ok=a1.z>0&&a2.z>0&&d2<=day,len=ok?Math.abs(a2.x-a1.x):0,bh=len*1.6;c.fillStyle=ok?'#FFB800':'#3a3a3c';c.fillRect(22+(d2-1)*30,632-Math.max(3,bh),20,Math.max(3,bh));if(d2%2===1)ctx_t(c,d2+'',32+(d2-1)*30,646,'#8e8e93',12,'center')}
-    ctx_t(c,'가장자리 → 짧게 · 가운데 → 길게',380,518+20,'#a1a1a6',14,'right',600)});
+    ctx_t(c,(day+1)+'일째',cx+R-10,cy+R+34,'#1d1d1f',26,'right',700);});
   function set(){$('#prDayo').textContent=(day+1)+'일째';A.draw()}
   $('#prDay').addEventListener('input',function(){day=+this.value;play=false;set()});
   $('#prPlay').addEventListener('click',function(){if(play){play=false;this.textContent='날마다 넘겨 보기';return}if(day>=12)day=0;play=true;pt=0;this.textContent='멈추기';set()});
@@ -1037,22 +1033,33 @@ try{
 try{
 /* 3. 광구 확대: 쌀알 무늬(위에서 본 모습 + 광구 아래 대류 단면) · 흑점 */
 (function(){var cv=$('#sfCv');if(!cv)return;var view=0,W=1040,H=580,S=window.SA;
-  var G1=Gran(240,60,58),G2=Gran(260,145,150),F=new SFluid(80,22,{buoy:.12,kappa:.03,heat:[[20,21,100,2],[0,1,8,2]]}),FC=document.createElement('canvas');FC.width=80;FC.height=22;var FX=FC.getContext('2d'),FI=FX.createImageData(80,22);for(var i=0;i<360;i++)F.tr.push([Math.random()*80,1+Math.random()*20]);
-  for(i=0;i<200;i++)F.step(.4);
-  var NOTE=['<b>광구</b> : 우리 눈에 보이는 태양의 둥근 표면이에요. 가장자리가 조금 더 어둡게 보여요.','<b>쌀알 무늬</b> : 밝은 가운데는 뜨거운 기체가 <b style="color:#FF9F0A">올라오는</b> 곳, 어두운 좁은 테두리는 식은 기체가 <b style="color:#64D2FF">내려가는</b> 곳이에요. 아래 단면처럼 광구 아래의 <b>대류</b> 때문에 생겨요.','<b>흑점</b> : 가운데 가장 어두운 <b>암부</b>와 가는 줄무늬가 바깥으로 뻗은 <b>반암부</b>로 되어 있어요. 주변(약 6000 ℃)보다 온도가 낮아(약 4000 ℃) 어둡게 보여요.'];
+  var G1=Gran(240,53,17);G1.hc=1;G1.lane=2.4;G1.row=Math.round((150-40)/220*53);G1.tick(1,1);var G2=Gran(260,145,150),i;
+  var NOTE=['<b>광구</b> : 우리 눈에 보이는 태양의 둥근 표면이에요. 가장자리가 조금 더 어둡게 보여요.','<b>쌀알 무늬</b> : 밝은 가운데는 뜨거운 기체가 <b style="color:#FF9F0A">올라오는</b> 곳, 어두운 좁은 테두리는 식은 기체가 <b style="color:#64D2FF">내려가는</b> 곳이에요. 흰 점선을 따라 자른 아래 단면에서 광구 아래의 <b>대류</b>가 보여요.','<b>흑점</b> : 가운데 가장 어두운 <b>암부</b>와 가는 줄무늬가 바깥으로 뻗은 <b>반암부</b>로 되어 있어요. 주변(약 6000 ℃)보다 온도가 낮아(약 4000 ℃) 어둡게 보여요.'];
   var A=anim('sc-surf',cv,W,H,function(c,t,dt){dt=dt||.016;c.clearRect(0,0,W,H);c.fillStyle='#000';c.fillRect(0,0,W,H);
     if(view===0){S.stars(c,W,H,t,80,52,0);S.sun(c,W/2,H/2,250,t);ctx_t(c,'광구',W/2+180,H/2-200,'#FFD60A',28,'left',700);return}
-    if(view===1){G1.tick(dt,2);var tx=20,ty=40,tw=1000,th=250;c.imageSmoothingEnabled=true;c.drawImage(G1.cv,tx,ty,tw,th);ctx_t(c,'위에서 본 광구 (쌀알 무늬 · 세포 하나의 폭 약 1000 km)',tx,28,'#fff',20,'left',700);
-      var M=G1.marks(),kx=tw/240,ky=th/60;M.up.slice(0,9).forEach(function(q){var x=tx+q[0]*kx,y=ty+q[1]*ky;if(x<tx+30||x>tx+tw-30||y<ty+30||y>ty+th-30)return;ctx_ar(c,x,y+18,x,y-18,'rgba(255,255,255,.95)',4)});
-      M.dn.slice(0,14).forEach(function(q){var x=tx+q[0]*kx,y=ty+q[1]*ky;if(x<tx+20||x>tx+tw-20||y<ty+20||y>ty+th-20)return;c.fillStyle='#64D2FF';c.beginPath();c.arc(x,y,6,0,6.2832);c.fill();c.strokeStyle='#0b2a4a';c.lineWidth=2;c.beginPath();c.moveTo(x-3.5,y-3.5);c.lineTo(x+3.5,y+3.5);c.moveTo(x+3.5,y-3.5);c.lineTo(x-3.5,y+3.5);c.stroke()});
-      c.fillStyle='rgba(0,0,0,.6)';c.beginPath();c.roundRect(tx+tw-330,ty+th-44,320,36,10);c.fill();ctx_ar(c,tx+tw-310,ty+th-14,tx+tw-310,ty+th-36,'#fff',3);ctx_t(c,'올라옴',tx+tw-296,ty+th-18,'#fff',18,'left',700);c.fillStyle='#64D2FF';c.beginPath();c.arc(tx+tw-200,ty+th-26,6,0,6.2832);c.fill();ctx_t(c,'내려감(테두리)',tx+tw-186,ty+th-18,'#64D2FF',18,'left',700);
-      var n=Math.min(6,Math.ceil(dt*60));for(var s=0;s<n;s++)F.step(.35);
-      var bx=20,by=330,bw=1000,bh=230,cw=bw/F.nx,ch=bh/F.ny;c.save();c.beginPath();c.roundRect(bx,by,bw,bh,10);c.clip();
-      var mT=0;for(var k2=0;k2<F.T.length;k2++)mT+=F.T[k2];mT/=F.T.length;function cf(T){return .5+(T-mT)/45}
-      for(var k3=0;k3<F.T.length;k3++){var f=Math.max(0,Math.min(1,cf(F.T[k3]))),o=k3*4;FI.data[o]=120+135*f;FI.data[o+1]=30+200*f;FI.data[o+2]=5+120*f*f*f;FI.data[o+3]=255}FX.putImageData(FI,0,0);c.imageSmoothingEnabled=true;c.drawImage(FC,bx,by,bw,bh);
-      F.tr.forEach(function(q){c.fillStyle=sunT(cf(F.samp(F.T,q[0],q[1]))*1.1);c.beginPath();c.arc(bx+q[0]*cw,by+q[1]*ch,3,0,6.2832);c.fill()});
-      for(var i2=4;i2<F.nx;i2+=8)for(var j=5;j<F.ny-3;j+=6){var vx=F.samp(F.u,i2,j),vy=F.samp(F.v,i2,j),sp=Math.hypot(vx,vy);if(sp<.05)continue;var k=Math.min(26,sp*30)/sp,x0=bx+i2*cw,y0=by+j*ch;ctx_ar(c,x0,y0,x0+vx*k,y0+vy*k,vy<0?'rgba(255,255,255,.85)':'rgba(140,210,255,.9)',2.5)}
-      c.restore();ctx_t(c,'광구 아래를 옆에서 자른 모습 · 아래쪽이 뜨거워요 (대류)',bx,by-10,'#fff',20,'left',700);ctx_t(c,'↑ 광구 표면',bx+bw-10,by+22,'#fff',18,'right',700);return}
+    if(view===1){var tx=20,ty=40,tw=1000,th=220,cutY=150,bx=20,by=330,bw=1000,bh=230;G1.tick(dt,2);c.imageSmoothingEnabled=true;c.drawImage(G1.cv,tx,ty,tw,th);
+      /* 흰 점선(자른 곳) 위의 세포 구간: 위 그림과 아래 단면이 같은 x 위치 */ var own=G1.own,kx=tw/240,cells=[],s0=0;for(var x=1;x<=240;x++){if(x===240||own[x]!==own[s0]){cells.push([tx+s0*kx,tx+x*kx]);s0=x}}
+      for(var q=cells.length-1;q>=0;q--){if(cells[q][1]-cells[q][0]<70&&cells.length>1){if(q>0){cells[q-1][1]=cells[q][1]}else{cells[1][0]=cells[0][0]}cells.splice(q,1)}}
+      c.strokeStyle='rgba(255,255,255,.85)';c.setLineDash([10,7]);c.lineWidth=2;c.beginPath();c.moveTo(tx,cutY);c.lineTo(tx+tw,cutY);c.stroke();c.setLineDash([]);
+      ctx_t(c,'위에서 본 광구 (쌀알 무늬 · 세포 하나의 폭 약 1000 km)',tx,28,'#fff',20,'left',700);
+      function icon(x,y,up){c.fillStyle=up?'#FFF2B0':'#123a63';c.strokeStyle=up?'#FF9F0A':'#64D2FF';c.lineWidth=3;c.beginPath();c.arc(x,y,13,0,6.2832);c.fill();c.stroke();c.strokeStyle=up?'#c25b00':'#bfe6ff';c.lineWidth=3;c.beginPath();c.moveTo(x,y+(up?7:-7));c.lineTo(x,y+(up?-7:7));c.moveTo(x-5,y+(up?-2:2));c.lineTo(x,y+(up?-7:7));c.lineTo(x+5,y+(up?-2:2));c.stroke()}
+      var NX=250,NY=58;if(!S._fi){S._fc=document.createElement('canvas');S._fc.width=NX;S._fc.height=NY;S._fi=S._fc.getContext('2d').createImageData(NX,NY)}
+      function cellAt(X){for(var q=0;q<cells.length;q++)if(X>=cells[q][0]&&X<cells[q][1])return cells[q];return cells[cells.length-1]}
+      function temp(X,Y){var ce=cellAt(X),w=ce[1]-ce[0],xi=(X-ce[0])/w,yy=(Y-by)/bh;var pl=Math.pow(.5-.5*Math.cos(2*Math.PI*xi),2);return Math.max(0,Math.min(1,.08+.28*yy+.62*pl*(.6+.4*yy)))}
+      var D=S._fi.data;for(var j=0;j<NY;j++)for(var i=0;i<NX;i++){var f=temp(bx+(i+.5)/NX*bw,by+(j+.5)/NY*bh),o=(j*NX+i)*4;D[o]=110+145*f;D[o+1]=35+205*Math.pow(f,1.15);D[o+2]=5+160*Math.pow(f,2.6);D[o+3]=255}
+      S._fc.getContext('2d').putImageData(S._fi,0,0);c.save();c.beginPath();c.roundRect(bx,by,bw,bh,10);c.clip();c.drawImage(S._fc,bx,by,bw,bh);
+      if(!S._pp){S._pp=[];for(i=0;i<420;i++)S._pp.push([bx+Math.random()*bw,by+12+Math.random()*(bh-24)])}
+      S._pp.forEach(function(p){var ce=cellAt(p[0]),w=ce[1]-ce[0],xi=(p[0]-ce[0])/w,yy=(p[1]-by)/bh,A=w*.55,u=-A*Math.sin(2*Math.PI*xi)*(Math.PI/bh)*Math.cos(Math.PI*yy),v=A*(2*Math.PI/w)*Math.cos(2*Math.PI*xi)*Math.sin(Math.PI*yy);
+        p[0]+=u*dt*.9;p[1]+=v*dt*.9*bh/w*.5;if(p[1]<by+6)p[1]=by+6;if(p[1]>by+bh-6)p[1]=by+bh-6;if(p[0]<bx)p[0]+=bw;if(p[0]>bx+bw)p[0]-=bw;
+        var f=temp(p[0],p[1]);c.fillStyle='rgba('+Math.round(150+105*f)+','+Math.round(60+190*f)+','+Math.round(20+200*f*f)+',.9)';c.beginPath();c.arc(p[0],p[1],2.6,0,6.2832);c.fill()});
+      cells.forEach(function(ce,q){var w=ce[1]-ce[0],xc=(ce[0]+ce[1])/2;ctx_ar(c,xc,by+bh*.82,xc,by+bh*.3,'rgba(255,255,255,.95)',5);ctx_ar(c,xc-8,by+bh*.16,Math.max(ce[0]+16,xc-w*.32),by+bh*.16,'rgba(255,255,255,.85)',3.5);ctx_ar(c,xc+8,by+bh*.16,Math.min(ce[1]-16,xc+w*.32),by+bh*.16,'rgba(255,255,255,.85)',3.5);
+        if(q>0)ctx_ar(c,ce[0],by+bh*.28,ce[0],by+bh*.78,'#7cc8ff',5)});
+      c.restore();
+      c.strokeStyle='rgba(255,255,255,.28)';c.setLineDash([4,6]);c.lineWidth=1.5;cells.forEach(function(ce,q){if(q===0)return;c.beginPath();c.moveTo(ce[0],cutY);c.lineTo(ce[0],by);c.stroke()});c.setLineDash([]);
+      cells.forEach(function(ce,q){var w=ce[1]-ce[0];if(w>50)icon((ce[0]+ce[1])/2,cutY,true);if(q>0)icon(ce[0],cutY,false)});
+      ctx_t(c,'광구 아래를 옆에서 자른 모습 · 흰 점선을 따라 잘랐어요',bx,by-12,'#fff',20,'left',700);
+      c.fillStyle='rgba(0,0,0,.7)';c.beginPath();c.roundRect(tx+tw-360,ty+th-46,350,38,10);c.fill();icon(tx+tw-338,ty+th-27,true);ctx_t(c,'올라옴(밝은 가운데)',tx+tw-318,ty+th-20,'#FFD27A',17,'left',700);icon(tx+tw-160,ty+th-27,false);ctx_t(c,'내려감(테두리)',tx+tw-140,ty+th-20,'#9ad7ff',17,'left',700);
+      return}
     G2.tick(dt,3);c.imageSmoothingEnabled=true;c.drawImage(G2.cv,0,0,W,H);spotDraw(c,W/2-40,H/2+10,210,t,7);spotDraw(c,880,120,62,t,23,1);
     [[150,470,5],[220,90,4],[760,470,6],[960,330,4]].forEach(function(p){c.fillStyle='rgba(40,15,5,.85)';c.beginPath();c.arc(p[0],p[1],p[2],0,6.2832);c.fill()});
     ctx_ar(c,170,140,W/2-75,H/2-5,'#fff',3);ctx_t(c,'암부 (가장 어두움)',30,130,'#fff',22,'left',800);ctx_ar(c,170,530,W/2-120,H/2+160,'#fff',3);ctx_t(c,'반암부 (가는 줄무늬)',30,545,'#fff',22,'left',800);

@@ -29,10 +29,10 @@ try{
         S.body(c,'ju',cx+jit,cy,r,t,Math.PI*.92,{per:6})}
       else S.body(c,'sa',cx+jit,cy,3*s*k*.9,t,Math.PI*.92,{tilt:-.12,per:6})}
     c.filter='none'}
-  var A=anim('sc-scope',cv,900,660,function(c,t){var cx=450,cy=330,R=300,m=MAG[zi];var key=tg+'|'+zi+'|'+F+'|'+day+'|'+cv.width;if(key!==ck){ck=key;build(t)}
+  var A=anim('sc-scope',cv,900,660,function(c,t){var cx=450,cy=330,R=300,m=MAG[zi];var key=tg+'|'+zi+'|'+F+'|'+day+'|'+cv.width;if(key===ck)return;ck=key;build(t);   /* 바뀔 때만 다시 그림(매 순간 그리지 않아 버벅이지 않음) */
     c.clearRect(0,0,900,660);c.fillStyle='#000';c.fillRect(0,0,900,660);
-    c.save();c.beginPath();c.arc(cx,cy,R,0,6.2832);c.clip();var jit=Math.sin(t*7)*.6;   /* 대기 때문에 살짝 일렁임 */
-    c.drawImage(OC,jit,0,900,660);
+    c.save();c.beginPath();c.arc(cx,cy,R,0,6.2832);c.clip();
+    c.drawImage(OC,0,0,900,660);
     var g=c.createRadialGradient(cx,cy,R*.82,cx,cy,R);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.9)');c.fillStyle=g;c.fillRect(0,0,900,660);c.restore();
     c.strokeStyle='#2c2c2e';c.lineWidth=22;c.beginPath();c.arc(cx,cy,R+11,0,6.2832);c.stroke();
     ctx_t(c,'배율 '+m+'배',20,36,'#a1a1a6',22);if(tg!=='moon')ctx_t(c,'행성은 보기 쉽게 약 3배 크게 그렸어요',880,644,'#8e8e93',18,'right')});

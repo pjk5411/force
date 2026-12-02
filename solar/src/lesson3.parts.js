@@ -4,13 +4,13 @@
    - 흑점: 불규칙한 암부(가장 어두움) + 바깥으로 뻗은 가는 줄무늬의 반암부, 암부 속 작은 밝은 점, 빛 다리
    - 코로나: 헬멧 모양 스트리머 + 바깥으로 흘러 나가는 가는 줄기와 입자(태양풍) · 채층: 붉은 고리 위 가는 불꽃(스피큘)
    - 홍염: 자기력선을 따라 고리 모양으로 떠 있는 붉은 기체, 기체가 고리를 따라 흘러내림 */
-function Gran(GW,GH,n){var G={cv:document.createElement('canvas'),S:[],fc:0};G.cv.width=GW;G.cv.height=GH;var oc=G.cv.getContext('2d'),img=oc.createImageData(GW,GH);
+function Gran(GW,GH,n){var G={cv:document.createElement('canvas'),S:[],fc:0,own:[],row:-1};G.cv.width=GW;G.cv.height=GH;var oc=G.cv.getContext('2d'),img=oc.createImageData(GW,GH);
   function seed(){return {x:Math.random()*GW,y:Math.random()*GH,b:Math.random()*6,l:5+Math.random()*4,vx:(Math.random()-.5)*.8,vy:(Math.random()-.5)*.8,k:.85+Math.random()*.3}}
   for(var i=0;i<n;i++)G.S.push(seed());
   G.tick=function(dt,every){if((G.fc++)%(every||3))return;dt*=(every||3);G.S.forEach(function(s,i){s.b+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.b>s.l){G.S[i]=seed();G.S[i].b=0}});
     var d=img.data;for(var y=0;y<GH;y++)for(var x=0;x<GW;x++){var d1=1e9,d2=1e9,bi=0;for(var k=0;k<G.S.length;k++){var s=G.S[k],dx=x-s.x,dy=y-s.y,q=dx*dx+dy*dy;if(q<d1){d2=d1;d1=q;bi=k}else if(q<d2)d2=q}
-      var e=Math.sqrt(d2)-Math.sqrt(d1),sb=G.S[bi],life=Math.sin(Math.PI*Math.min(1,sb.b/sb.l)),v=Math.min(1,e/2.2),cen=Math.max(0,1-Math.sqrt(d1)/9)*.12,br=(v*.8+cen)*(.75+.25*life)*sb.k,o=(y*GW+x)*4;
-      d[o]=Math.min(255,170+90*br);d[o+1]=Math.min(255,80+140*br);d[o+2]=Math.min(255,20+70*br);d[o+3]=255}
+      var e=Math.sqrt(d2)-Math.sqrt(d1),sb=G.S[bi],life=Math.sin(Math.PI*Math.min(1,sb.b/sb.l)),v=Math.min(1,e/(G.lane||2.2)),cen=Math.max(0,1-Math.sqrt(d1)/9)*.12,br=Math.min(1,(v*.8+cen)*(.75+.25*life)*sb.k),o=(y*GW+x)*4;
+      if(G.hc){var rr2=Math.sqrt(d1)/(Math.sqrt(d1)+Math.sqrt(d2)+1e-6)*2;br=Math.pow(Math.max(0,1-rr2*.75),1.3)*Math.min(1,e/(G.lane||2))*(.85+.15*life)*sb.k;br=Math.max(0,Math.min(1,br));d[o]=110+145*br;d[o+1]=35+205*Math.pow(br,1.15);d[o+2]=5+160*Math.pow(br,2.6)}else{d[o]=Math.min(255,170+90*br);d[o+1]=Math.min(255,80+140*br);d[o+2]=Math.min(255,20+70*br)}d[o+3]=255;if(G.row===y)G.own[x]=bi}
     oc.putImageData(img,0,0)};
   /* 화면 위 가운데(올라옴)·테두리(내려감) 위치 */
   G.marks=function(){var up=[],dn=[];G.S.forEach(function(s,i){if(s.b>1&&s.b<s.l-1)up.push([s.x,s.y])});
