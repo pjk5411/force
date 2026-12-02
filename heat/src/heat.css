@@ -21,6 +21,8 @@
 #mnPick .pick{font-size:24px;padding:14px 16px}
 .ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
 #feelPick .btn{padding:12px 22px;font-size:26px}
-.f3glow{position:relative;animation:f3pulse 1.6s ease-in-out infinite}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
 .f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
-@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.55)}50%{box-shadow:0 0 0 14px rgba(255,214,10,0)}}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}

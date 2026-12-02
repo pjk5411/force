@@ -102,10 +102,7 @@ try{
     c.fillText('A  '+avgAll(0).toFixed(1)+' ℃',(80-gap/2)+230,110);c.fillText('B  '+avgAll(1).toFixed(1)+' ℃',(560+gap/2)+230,110);
     sites.forEach(function(p){var Tc=T[p.a][p.b],A=amp(Tc),sx=p.b>=COLS/2?gap/2:-gap/2,col=tCol2(Tc,lo(),hi());
       c.fillStyle=col;c.beginPath();c.arc(p.x+sx+A*Math.sin(p.f1*t+p.p1),p.y+A*Math.cos(p.f2*t+p.p2),19,0,6.2832);c.fill()});
-    /* 경계에서 입자끼리 부딪치는 순간의 불꽃 (양방향으로 계속 일어남) */
-    sparks.forEach(function(s){var f=s.a/0.4;c.globalAlpha=1-f;c.strokeStyle='#FFD60A';c.lineWidth=3;
-      for(var i=0;i<4;i++){var ang=i*1.571+f*2;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(s.x+Math.cos(ang)*(10+f*16),s.y+Math.sin(ang)*(10+f*16));c.stroke()}
-      c.fillStyle=s.d>0?'#FF8A65':'#7cc4ff';c.globalAlpha=1-f;c.font='700 20px system-ui';c.textAlign='center';c.fillText(s.d>0?'→':'←',s.x,s.y-24);c.globalAlpha=1});}
+    /* 경계 표시(화살표·불꽃)는 넣지 않음: 입자 색이 퍼지는 것만으로 열의 이동을 보여 줌 */}
   function avgAll(side){var s=0,n=0;for(var a=0;a<ROWS;a++)for(var b=0;b<COLS;b++)if((side===0)===(b<COLS/2)){s+=T[a][b];n++}return s/n}
   function loop(tt){var last=loop.l||tt,dt=Math.min(.05,(tt-last)/1000);loop.l=tt;if(!run)return;t+=dt;
     if(touch&&slide<1){slide=Math.min(1,slide+dt/0.6)}
