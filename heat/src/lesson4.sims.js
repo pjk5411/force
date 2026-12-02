@@ -38,70 +38,74 @@ try{
 try{
 /* 4. 방 안 공기 · 냉난방기 위치 */
 (function(){var cv=$('#rmCv');if(!cv)return;
-  /* 방을 높이별 공기층(NL개)으로 나눈 대류 모형.
-     위층보다 아래층이 따뜻하면(불안정) 공기가 올라가고 내려오며 빠르게 섞이고(대류),
-     위가 따뜻하고 아래가 차면(안정) 거의 섞이지 않고 천천히 전도만 됨.
-     화면의 1초 = 실제 1분으로 계산 */
-  var W=1100,H=780,c=hiDPI(cv,W,H),X0=50,Y0=110,RW=1000,RH=640,PXM=RH/2.4,NL=24,mode='',run=false,rf=0,t=0,T=[],tr=[];
-  var KD=.25,LOSS=.03,M=2,GAIN=.35;
-  function cfg(){var win=mode[0]==='h',top=mode[1]==='t';return {win:win,top:top,T0:win?12:30,Tout:win?8:32,Ts:win?45:10}}
-  function hOf(i){return 2.4*(1-(i+.5)/NL)} function iOf(h){return Math.max(0,Math.min(NL-1,Math.round(NL*(1-h/2.4)-.5)))}
-  function reset(m){mode=m;var k=cfg();T=[];for(var i=0;i<NL;i++)T.push(k.T0);t=0;tr=[];
-    for(var n=0;n<110;n++)tr.push([.03+.94*Math.random(),.03+.94*Math.random(),Math.random()*6.3]);
-    $$('#sc-room [data-rm]').forEach(function(b){var on=b.dataset.rm===m;b.className='btn'+(on?'':' ghost')});
+  /* 입자 기반 방 공기 모형 (옆에서 본 단면, 높이 2.4 m)
+     · 입자마다 온도 T와 속도 (vx,vy)를 가짐. 뜨거울수록 열운동(무작위 움직임)이 빠르고 색이 붉어짐
+     · 부력: 주변(같은 칸)보다 따뜻하면 위로, 차가우면 아래로 가속
+     · 같은 칸 입자끼리 열을 주고받아 온도가 고르게 퍼짐(전도·섞임)
+     · 기기 송풍구 상자 안의 입자는 기기 온도 쪽으로 데워지거나 식고, 옆(방 안쪽)으로 밀려 나감
+     · 화면 1초 = 실제 1분 */
+  var W=1100,H=780,c=hiDPI(cv,W,H),X0=50,Y0=110,RW=1000,RH=640,PXM=RH/2.4,N=360,CS=50,GX=Math.ceil(RW/CS),GY=Math.ceil(RH/CS);
+  var mode='',run=false,rf=0,t=0,P=[],hist={};
+  var B=14,DRAG=1.4,MIX=.9,PW=5,BLOW=200,LOSS=.015;
+  function cfg(){var win=mode[0]==='h',top=mode[1]==='t';return {win:win,top:top,T0:win?12:30,Tout:win?4:35,Ts:win?40:10,lo:win?8:16,hi:win?32:34}}
+  function vth(T){return 40+4.6*Math.max(0,T)} /* 열운동 빠르기(px/s): 0 ℃ 26 → 40 ℃ 154 */
+  function reset(m){mode=m;var k=cfg();P=[];t=0;BT=[];FLOW=0;for(var i=0;i<N;i++){var a=Math.random()*6.2832,v=vth(k.T0);P.push({x:6+Math.random()*(RW-12),y:6+Math.random()*(RH-12),vx:v*Math.cos(a)*.5,vy:v*Math.sin(a)*.5,T:k.T0+(Math.random()-.5)*.6,ph:Math.random()*6.3})}
+    $$('#sc-room [data-rm]').forEach(function(b){b.className='btn'+(b.dataset.rm===m?'':' ghost')});
     $$('#sc-room .rmgrp').forEach(function(g){g.classList.toggle('on',g.dataset.g===m[0])});
     $('#rmNow').textContent=(k.win?'겨울 · 난방기 · ':'여름 · 냉방기 · ')+(k.top?'천장 쪽':'바닥 쪽')}
-  /* 불안정(바닥 난방, 천장 냉방): 기기에서 데워지거나 식은 공기 기둥이 천장(또는 바닥)까지 바로 올라가고(내려가고),
-     나머지 공기는 차례로 밀려 내려오며(올라오며) 방 전체가 돎.
-     안정(천장 난방, 바닥 냉방): 기기 바로 옆 층만 데워지거나 식고, 아래(위)로는 느린 전도만 일어남 */
-  function step(dt){var k=cfg(),sub=Math.ceil(dt*M/.4),h=dt/sub,uns=unstable();
-    for(var s=0;s<sub;s++){var N=T.slice(),i;
-      if(uns&&k.win){var Tp=T[NL-1]+GAIN*(k.Ts-T[NL-1]);N[0]+=h*M*(Tp-T[0]);for(i=1;i<NL;i++)N[i]+=h*M*(T[i-1]-T[i])}
-      else if(uns){var Tc=T[0]+GAIN*(k.Ts-T[0]);N[NL-1]+=h*M*(Tc-T[NL-1]);for(i=0;i<NL-1;i++)N[i]+=h*M*(T[i+1]-T[i])}
-      else{var si=k.top?0:NL-1;N[si]+=h*.9*(k.Ts-T[si])}
-      var kd=uns?6:KD;for(i=0;i<NL-1;i++){var f=h*kd*(T[i+1]-T[i]);N[i]+=f;N[i+1]-=f}
-      for(i=0;i<NL;i++)N[i]+=h*LOSS*(k.Tout-T[i]);T=N}}
-  function prof(v){var x=Math.max(0,Math.min(NL-1,v*NL-.5)),i=Math.floor(x),f=x-i;return T[i]*(1-f)+T[Math.min(NL-1,i+1)]*f}
-  /* 섞이는 정도: 불안정(대류)이면 방 전체 순환, 안정이면 기기 쪽 얇은 층에서만 옆으로 흐름 */
+  function vent(){var k=cfg();return {x0:0,x1:240,y0:k.top?0:RH-150,y1:k.top?150:RH}}
+  /* 높이를 12층(0.2 m)으로 나눈 층 평균 온도: 부력은 "같은 높이 공기"와 비교해 정함 → 안정한 층은 그대로 유지됨 */
+  var NB=12,BT=[],FLOW=0;
+  function bandOf(y){return Math.max(0,Math.min(NB-1,Math.floor((RH-y)/RH*NB)))}
   function unstable(){var k=cfg();return (k.win&&!k.top)||(!k.win&&k.top)}
-  function layerD(){var k=cfg(),mid=T[Math.floor(NL/2)],n=0;if(k.top){for(var i=0;i<NL&&Math.abs(T[i]-mid)>1.2;i++)n++}else{for(var j=NL-1;j>=0&&Math.abs(T[j]-mid)>1.2;j--)n++}return Math.max(.1,Math.min(.6,n/NL+.04))}
-  function vel(u,v){var A=.075,PI=Math.PI;
-    if(unstable())return [A*PI*Math.sin(PI*u)*Math.cos(PI*v),-A*PI*Math.cos(PI*u)*Math.sin(PI*v)];
-    var k=cfg(),d=layerD(),w=k.top?v/d:(v-(1-d))/d;if(w<0||w>1)return [0,0];var B=.05;
-    return [B*PI*Math.sin(PI*u)*Math.cos(PI*w)*(k.top?1:-1),-B*PI*d*Math.cos(PI*u)*Math.sin(PI*w)*(k.top?1:-1)]}
-  function person(x){var y=Y0+RH,h=1.7*PXM,hd=h/7.5;c.fillStyle='#5e5ce6';c.beginPath();c.roundRect(x-hd*.75,y-h+hd*1.05,hd*1.5,h*.42,hd*.5);c.fill();
-    c.fillRect(x-hd*.55,y-h*.5,hd*.45,h*.5);c.fillRect(x+hd*.1,y-h*.5,hd*.45,h*.5);c.fillStyle='#e0a66b';c.beginPath();c.arc(x,y-h+hd/2,hd/2,0,6.2832);c.fill()}
-  function draw(){c.clearRect(0,0,W,H);
-    if(!mode){c.fillStyle='#2a3442';c.fillRect(X0,Y0,RW,RH);c.fillStyle='#a1a1a6';c.font='600 30px Pretendard Variable, system-ui';c.textAlign='center';c.fillText('오른쪽에서 기기와 위치를 골라 보세요',X0+RW/2,Y0+RH/2);c.strokeStyle='#c7c7cc';c.lineWidth=8;c.strokeRect(X0-4,Y0-4,RW+8,RH+8);return}
-    var k=cfg(),NX=50,cw=RW/NX,ch=RH/NL,top=k.top,bandI=top?1:NL-2;
-    for(var j=0;j<NL;j++)for(var i=0;i<NX;i++){var u=(i+.5)/NX,Tv=T[j],near=Math.max(0,1-Math.abs(j-bandI)/2.5);
-      Tv+= (k.Ts-T[j])*.45*near*Math.exp(-u/.28);c.fillStyle=tColor(Tv,5,40);c.fillRect(X0+i*cw,Y0+j*ch,cw+.6,ch+.6)}
-    /* 공기 입자: 순환 경로를 따라 흐르고, 색은 그 높이의 온도 */
-    tr.forEach(function(q){var Tq=prof(q[1]);c.fillStyle=tColor(Tq+6*(Tq>20?1:-1),5,40);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.5;c.beginPath();c.arc(X0+q[0]*RW,Y0+q[1]*RH,5,0,6.2832);c.fill();c.stroke()});
+  function step(dt){var k=cfg(),v=vent(),S=[],C=[],bs=[],bc=[],i;
+    for(i=0;i<GX*GY;i++){S.push(0);C.push(0)}for(i=0;i<NB;i++){bs.push(0);bc.push(0)}
+    P.forEach(function(q){var gi=Math.min(GX-1,q.x/CS|0)+GX*Math.min(GY-1,q.y/CS|0);q.gi=gi;S[gi]+=q.T;C[gi]++;var b=bandOf(q.y);q.b=b;bs[b]+=q.T;bc[b]++});
+    for(i=0;i<NB;i++)BT[i]=bc[i]?bs[i]/bc[i]:(BT[i]||k.T0);
+    /* 기기에서 나온 공기 기둥이 위로 뜨는(바닥 난방) 또는 아래로 가라앉는(천장 냉방) 경우에만 방 전체 순환이 생김. 세기는 기기 공기와 주변 온도 차로 정함 */
+    var vb=k.top?NB-1:0,dT=Math.abs(k.Ts-BT[vb]),U=unstable()?Math.min(150,24*Math.sqrt(dT)):0;FLOW+=(U-FLOW)*Math.min(1,dt*.8);
+    var Sf=FLOW*RH/Math.PI,dir=k.win?1:-1;
+    P.forEach(function(q){var Tc=C[q.gi]?S[q.gi]/C[q.gi]:q.T,ay=-B*(q.T-BT[q.b]),sd=vth(q.T)*Math.sqrt(2*DRAG*dt);
+      q.vx+=(-DRAG*q.vx)*dt+sd*(Math.random()*2-1)*.9;q.vy+=(-DRAG*q.vy+ay)*dt+sd*(Math.random()*2-1)*.9;
+      if(q.x>v.x0&&q.x<v.x1&&q.y>v.y0&&q.y<v.y1){q.T+=(k.Ts-q.T)*(1-Math.exp(-PW*dt));q.vx+=BLOW*dt}
+      q.T+=(Tc-q.T)*(1-Math.exp(-MIX*dt))+LOSS*(k.Tout-q.T)*dt;
+      if(q.x>RW-12&&q.y>120&&q.y<420)q.T+=(k.Tout-q.T)*(1-Math.exp(-.3*dt)); /* 창문 */
+      var fx=dir*Sf*(Math.PI/RH)*Math.sin(Math.PI*q.x/RW)*Math.cos(Math.PI*q.y/RH),fy=-dir*Sf*(Math.PI/RW)*Math.cos(Math.PI*q.x/RW)*Math.sin(Math.PI*q.y/RH);
+      q.x+=(q.vx+fx)*dt;q.y+=(q.vy+fy)*dt;
+      if(q.x<4){q.x=4;q.vx=Math.abs(q.vx)}if(q.x>RW-4){q.x=RW-4;q.vx=-Math.abs(q.vx)}
+      if(q.y<4){q.y=4;q.vy=Math.abs(q.vy)}if(q.y>RH-4){q.y=RH-4;q.vy=-Math.abs(q.vy)}})}
+  /* 높이 구역의 입자 평균 온도 */
+  function band(h0,h1){var s2=0,n=0;P.forEach(function(q){var h=(RH-q.y)/PXM;if(h>=h0&&h<h1){s2+=q.T;n++}});return n?s2/n:null}
+  function bandC(key,h0,h1){var v=band(h0,h1);if(v!=null)hist[key]=hist[key]==null?v:hist[key]+(v-hist[key])*.15;return hist[key]}
+  function person(x){var y=Y0+RH,h=1.7*PXM,hd=h/7.5;c.globalAlpha=.9;c.fillStyle='#5e5ce6';c.beginPath();c.roundRect(x-hd*.75,y-h+hd*1.05,hd*1.5,h*.42,hd*.5);c.fill();
+    c.fillRect(x-hd*.55,y-h*.5,hd*.45,h*.5);c.fillRect(x+hd*.1,y-h*.5,hd*.45,h*.5);c.fillStyle='#e0a66b';c.beginPath();c.arc(x,y-h+hd/2,hd/2,0,6.2832);c.fill();c.globalAlpha=1}
+  function draw(){c.clearRect(0,0,W,H);c.fillStyle='#1f2630';c.fillRect(X0,Y0,RW,RH);
+    if(!mode){c.fillStyle='#a1a1a6';c.font='600 30px Pretendard Variable, system-ui';c.textAlign='center';c.fillText('오른쪽에서 기기와 위치를 골라 보세요',X0+RW/2,Y0+RH/2);c.strokeStyle='#c7c7cc';c.lineWidth=8;c.strokeRect(X0-4,Y0-4,RW+8,RH+8);return}
+    var k=cfg(),top=k.top;
     person(X0+RW*.55);
+    /* 공기 입자: 색 = 온도, 흔들림·속도 = 열운동 */
+    P.forEach(function(q){var A=.6+.05*Math.max(0,q.T);dot(c,X0+q.x+A*Math.sin(t*9+q.ph*3),Y0+q.y+A*Math.cos(t*8+q.ph*5),6,tColor(q.T,k.lo,k.hi))});
+    /* 오른쪽 끝 높이별 온도 막대(입자 평균) */
+    for(var hb=0;hb<12;hb++){var v=band(hb*.2,(hb+1)*.2);if(v==null)continue;c.fillStyle=tColor(v,k.lo,k.hi);c.fillRect(X0+RW+12,Y0+RH-(hb+1)*.2*PXM,22,.2*PXM+.5)}
+    c.fillStyle='#8e8e93';c.font='600 16px Pretendard Variable, system-ui';c.textAlign='center';c.fillText('높이별',X0+RW+23,Y0-10);
+    /* 색-온도 범례 */
+    var LX=X0+RW-330,LY=70;for(var li=0;li<=40;li++){c.fillStyle=tColor(k.lo+(k.hi-k.lo)*li/40,k.lo,k.hi);c.fillRect(LX+li*6,LY,6.5,14)}
+    c.fillStyle='#a1a1a6';c.font='600 16px Pretendard Variable, system-ui';c.textAlign='right';c.fillText('입자 색 = 온도  '+k.lo+' ℃',LX-6,LY+13);c.textAlign='left';c.fillText(k.hi+' ℃',LX+250,LY+13);
     /* 머리·발 높이 표시 */
-    /* 대류 순환 화살표: 불안정이면 방 전체를 도는 큰 고리(올라가는 쪽 붉게, 내려가는 쪽 파랗게), 안정이면 기기 쪽 얇은 층 안에서만 */
-    (function(){var cx,cy,rx,ry;if(unstable()){cx=X0+RW*.5;cy=Y0+RH*.5;rx=RW*.4;ry=RH*.38}else{var d=layerD();rx=RW*.4;ry=Math.max(14,d*RH*.32);cx=X0+RW*.5;cy=top?Y0+d*RH*.5:Y0+RH-d*RH*.5}
-      var PI=Math.PI,warm='rgba(255,140,70,.6)',cool='rgba(100,190,255,.6)',sg=unstable()?[[PI+.25,1.5*PI-.2,warm],[1.5*PI+.2,2*PI-.25,k.win?warm:cool],[.25,.5*PI-.2,cool],[.5*PI+.2,PI-.25,cool]]:[[PI+.25,1.5*PI-.2,k.win?warm:cool],[1.5*PI+.2,2*PI-.25,k.win?warm:cool],[.25,.5*PI-.2,k.win?warm:cool],[.5*PI+.2,PI-.25,k.win?warm:cool]];
-      sg.forEach(function(g){c.strokeStyle=g[2];c.lineWidth=7;c.lineCap='round';c.beginPath();c.ellipse(cx,cy,rx,ry,0,g[0],g[1]);c.stroke();
-        var rev=!unstable()&&!top,a=rev?g[0]:g[1],ex=cx+rx*Math.cos(a),ey=cy+ry*Math.sin(a),an=Math.atan2(ry*Math.cos(a),-rx*Math.sin(a))+(rev?Math.PI:0);c.save();c.translate(ex,ey);c.rotate(an);c.fillStyle=g[2];c.beginPath();c.moveTo(14,0);c.lineTo(-8,-12);c.lineTo(-8,12);c.closePath();c.fill();c.restore()})})();
-    [[1.6,'머리 1.6 m'],[.1,'발 0.1 m']].forEach(function(z){var y=Y0+RH-z[0]*PXM;c.strokeStyle='rgba(255,255,255,.45)';c.setLineDash([10,8]);c.lineWidth=2;c.beginPath();c.moveTo(X0+RW*.2,y);c.lineTo(X0+RW*.6,y);c.stroke();c.setLineDash([]);
-      c.fillStyle='rgba(20,20,24,.7)';c.beginPath();c.roundRect(X0+RW*.2-6,y-36,212,30,8);c.fill();
-      c.fillStyle='#fff';c.font='600 20px Pretendard Variable, system-ui';c.textAlign='left';c.fillText(z[1]+'  '+T[iOf(z[0])].toFixed(1)+' ℃',X0+RW*.2,y-14)});
-    /* 기기와 바람 방향: 옆으로 나온 뒤 데워진 공기는 위로(바닥 난방), 식은 공기는 아래로(천장 냉방), 안정한 경우 그 층을 따라 옆으로만 */
-    var dy=top?Y0+16:Y0+RH-96;c.fillStyle=k.win?'#FF6A3D':'#64D2FF';c.beginPath();c.roundRect(X0,dy,52,80,8);c.fill();c.fillStyle='#000';c.font='700 20px Pretendard Variable, system-ui';c.textAlign='center';c.fillText(k.win?'난방':'냉방',X0+26,dy+46);
-    var bend=unstable()?(k.win?-1:.35):0,col=k.win?'#FF9F0A':'#64D2FF';
-    for(var wk=0;wk<4;wk++){var f=((t*.8+wk/4)%1),px=X0+60+f*150,py=dy+40+bend*f*f*120,ang=Math.atan2(bend*2*f*120,150);c.globalAlpha=1-f*.8;c.save();c.translate(px,py);c.rotate(ang);c.strokeStyle=col;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-14,-9);c.lineTo(2,0);c.lineTo(-14,9);c.stroke();c.restore()}c.globalAlpha=1;
+    [['h',1.45,1.75,1.6,'머리 1.6 m'],['f',0,.25,.1,'발 0.1 m']].forEach(function(z){var y=Y0+RH-z[3]*PXM,val=bandC(z[0],z[1],z[2]);c.strokeStyle='rgba(255,255,255,.5)';c.setLineDash([10,8]);c.lineWidth=2;c.beginPath();c.moveTo(X0+RW*.2,y);c.lineTo(X0+RW*.62,y);c.stroke();c.setLineDash([]);
+      c.fillStyle='rgba(20,20,24,.8)';c.beginPath();c.roundRect(X0+RW*.2-8,y-38,232,32,8);c.fill();c.fillStyle='#fff';c.font='600 20px Pretendard Variable, system-ui';c.textAlign='left';c.fillText(z[4]+'  '+(val==null?'-':val.toFixed(1))+' ℃',X0+RW*.2,y-15)});
+    /* 기기와 송풍 방향 */
+    var dy=top?Y0+10:Y0+RH-90;c.fillStyle=k.win?'#FF6A3D':'#64D2FF';c.beginPath();c.roundRect(X0,dy,52,80,8);c.fill();c.fillStyle='#000';c.font='700 20px Pretendard Variable, system-ui';c.textAlign='center';c.fillText(k.win?'난방':'냉방',X0+26,dy+46);
+    var col=k.win?'#FF9F0A':'#64D2FF';for(var wk=0;wk<3;wk++){var f=((t*1.1+wk/3)%1),px=X0+62+f*110;c.globalAlpha=1-f;c.strokeStyle=col;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(px-12,dy+31);c.lineTo(px,dy+40);c.lineTo(px-12,dy+49);c.stroke()}c.globalAlpha=1;
     c.fillStyle='#9fd6e0';c.fillRect(X0+RW-8,Y0+120,8,300);c.fillStyle='#a1a1a6';c.font='600 20px Pretendard Variable, system-ui';c.textAlign='right';c.fillText('창문',X0+RW-14,Y0+110);
-    c.strokeStyle='#c7c7cc';c.lineWidth=8;c.strokeRect(X0-4,Y0-4,RW+8,RH+8);
-    c.fillStyle='rgba(20,20,24,.75)';c.beginPath();c.roundRect(X0+RW-300,Y0+RH-56,286,42,10);c.fill();c.fillStyle='#f5f5f7';c.textAlign='center';c.fillText(unstable()?'방 전체 대류 · 공기가 고루 섞임':'대류가 거의 없음 · 층이 나뉨',X0+RW-157,Y0+RH-28)}
-  function readout(){if(!mode){$('#rmRead').innerHTML='';return}var th=T[iOf(1.6)],tf=T[iOf(.1)];
-    $('#rmRead').innerHTML='경과 시간 <b>'+Math.floor(t)+' 분</b><br>천장 근처(2.3 m) <b>'+T[0].toFixed(1)+' ℃</b><br>머리 높이(1.6 m) <b>'+th.toFixed(1)+' ℃</b><br>발 높이(0.1 m) <b>'+tf.toFixed(1)+' ℃</b><br>차이 <b>'+Math.abs(th-tf).toFixed(1)+' ℃</b>'}
+    c.strokeStyle='#c7c7cc';c.lineWidth=8;c.strokeRect(X0-4,Y0-4,RW+8,RH+8)}
+  function readout(){if(!mode)return;var tc=bandC('c',2.15,2.4),th=hist.h,tf=hist.f;function f(v){return v==null?'-':v.toFixed(1)+' ℃'}
+    $('#rmRead').innerHTML='<div class="rmrow"><span>경과 시간</span><b>'+Math.floor(t)+' 분</b></div><div class="rmrow"><span>천장 근처 2.3 m</span><b>'+f(tc)+'</b></div><div class="rmrow"><span>머리 1.6 m</span><b>'+f(th)+'</b></div><div class="rmrow"><span>발 0.1 m</span><b>'+f(tf)+'</b></div><div class="rmrow"><span>머리 − 발 차이</span><b>'+(th==null||tf==null?'-':Math.abs(th-tf).toFixed(1)+' ℃')+'</b></div><div class="mute" style="font-size:17px;margin-top:4px">그 높이에 있는 공기 입자 온도의 평균</div>'}
   function loop(ts){var last=loop.l||ts,dt=Math.min(.05,(ts-last)/1000);loop.l=ts;if(!run)return;
-    if(mode){t+=dt;step(dt);tr.forEach(function(q){var v=vel(q[0],q[1]);q[2]+=dt*3;q[0]+=dt*v[0]+.0008*Math.sin(q[2]*3.1);q[1]+=dt*v[1]+.0008*Math.cos(q[2]*2.7);q[0]=Math.max(.02,Math.min(.98,q[0]));q[1]=Math.max(.02,Math.min(.98,q[1]))});readout()}
-    draw();rf=requestAnimationFrame(loop)}
-  $$('#sc-room [data-rm]').forEach(function(b){b.addEventListener('click',function(){reset(b.dataset.rm);readout()})});
-  $('#rmRe').addEventListener('click',function(){if(mode){reset(mode);readout()}});
+    if(mode){t+=dt;var sub=2;for(var i=0;i<sub;i++)step(dt/sub)}
+    draw();if(mode)readout();rf=requestAnimationFrame(loop)}
+  $$('#sc-room [data-rm]').forEach(function(b){b.addEventListener('click',function(){hist={};reset(b.dataset.rm);readout()})});
+  $('#rmRe').addEventListener('click',function(){if(mode){hist={};reset(mode);readout()}});
   draw();
   reg('sc-room',{enter:function(){if(!run){run=true;loop.l=0;rf=requestAnimationFrame(loop)}},leave:function(){run=false;cancelAnimationFrame(rf)}});
 })();
