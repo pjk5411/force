@@ -389,12 +389,12 @@ body.stu .stu-only{display:block}
 </section>
 
 <!-- ============ 정리 ============ -->
-<section class="scene s-black" id="sc-end" data-title="정리 · 다음 시간 궁금증" data-push="exit">
-  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
-  <div class="abs" style="left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card"><div class="mute mid">지구형 행성</div><div class="big" style="margin-top:10px">수성 · 금성 · 지구 · 화성<br>작고 가벼움 · 암석 표면</div></div><div class="card"><div class="mute mid">목성형 행성</div><div class="big" style="margin-top:10px">목성 · 토성 · 천왕성 · 해왕성<br>크고 무거움 · 기체 표면</div></div><div class="card"><div class="mute mid">고리와 위성</div><div class="big" style="margin-top:10px">지구형 : 고리 없음, 위성 없거나 적음<br>목성형 : 고리 있음, 위성 많음</div></div></div>
-  <div class="abs card st" data-s="1" style="left:120px;top:690px;width:1680px;padding:34px 44px">
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">누를 때마다 하나씩</span></h1></div>
+  <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card st" data-s="1" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">지구형 행성</div><div class="big" style="margin-top:6px;font-size:38px">수성 · 금성 · 지구 · 화성<br>작고 가벼움 · 암석 표면</div></div><div class="card st" data-s="2" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">목성형 행성</div><div class="big" style="margin-top:6px;font-size:38px">목성 · 토성 · 천왕성 · 해왕성<br>크고 무거움 · 기체 표면</div></div><div class="card st" data-s="3" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">고리와 위성</div><div class="big" style="margin-top:6px;font-size:38px">지구형 : 고리 없음, 위성 없거나 적음<br>목성형 : 고리 있음, 위성 많음</div></div></div>
+  <div class="abs card st" data-s="4" style="left:120px;top:850px;width:1680px;padding:26px 44px">
     <div class="mute mid">다음 시간 궁금증</div>
-    <div class="big" style="margin-top:8px;color:#FFD60A">태양은 늘 매끈하게 빛나는 공일까? 태양 표면에 보이는 검은 점은 무엇일까?</div>
+    <div class="big" style="margin-top:6px;color:#FFD60A">태양은 늘 매끈하게 빛나는 공일까? 태양 표면에 보이는 검은 점은 무엇일까?</div>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
   <div class="script">오늘 배운 것을 정리해요. 여덟 행성은 지구형 행성과 목성형 행성으로 나눌 수 있어요. 지구형 행성은 수성, 금성, 지구, 화성으로 작고 가벼우며 표면이 암석이에요. 고리가 없고 위성은 없거나 적어요. 목성형 행성은 목성, 토성, 천왕성, 해왕성으로 크고 무거우며 주로 기체로 되어 있어요. 모두 고리가 있고 위성이 많아요. 태블릿에 나가기 질문을 보냈어요. (1단계) 다음 시간에는 태양을 자세히 들여다봐요.</div>
@@ -910,6 +910,17 @@ function ctx_ar(c,x1,y1,x2,y2,col,w){var a=Math.atan2(y2-y1,x2-x1),h=(w||4)*3.2;
 function cvXY(cv,e,W,H){var b=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return [(p.clientX-b.left)*W/b.width,(p.clientY-b.top)*H/b.height]}
 
 /* ============================================================
+   정리 장면 모션 카드
+   - 차시 sims 에서 END = [function(c,w,h,t){...}, ...] 를 정하면 카드마다 작은 캔버스(472×300)에 그린다
+   - 카드는 누를 때마다 하나씩 나타남
+   ============================================================ */
+var END=[];
+function endBg(c,w,h,col){c.fillStyle=col||'#03050c';c.beginPath();c.roundRect(0,0,w,h,16);c.fill()}
+function runEnd(){var ec=$$('#sc-end canvas.endc');if(!ec.length||!END.length)return;var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf=0,t1=0;
+  function lp(ts){if(!t1)t1=ts;var t=(ts-t1)/1000;cs.forEach(function(c,i){if(!END[i])return;var w=+ec[i].dataset.w,h=+ec[i].dataset.h;c.save();c.clearRect(0,0,w,h);c.beginPath();c.roundRect(0,0,w,h,16);c.clip();try{END[i](c,w,h,t)}catch(e){}c.restore()});rf=requestAnimationFrame(lp)}
+  reg('sc-end',{enter:function(){t1=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+
+/* ============================================================
    태양계 2차시 · 행성 관측과 행성 분류
    - 망원경: 시야 반지름 = 겉보기 시야 50°/배율 의 절반. 달 지름 0.5°, 목성 지름 약 45″, 토성 공 약 18″(고리 약 42″)
      → 달은 배율이 높으면 일부만 보이고, 목성은 작지만 위성 4개가 일렬로 보임(위성 거리: 목성 반지름의 5.9·9.4·15·26.4배, 주기 1.77·3.55·7.15·16.69일)
@@ -1011,6 +1022,17 @@ try{(function(){var sv=$('#qgSvg');if(!sv)return;var s='<rect width="900" height
   s+='<ellipse cx="660" cy="112" rx="150" ry="70" fill="none" stroke="#FFD60A" stroke-width="3" stroke-dasharray="8 6"/>'+TX(660,215,'(나)','#FFD60A',30,'middle',700);
   sv.innerHTML=s})()}catch(e){console.warn(e)}
 
+/* ---------- 정리 카드 모션 ---------- */
+END=[
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.stars(c,w,h,t,40,211,0);[['me',13,'수성'],['ve',30,'금성'],['ea',32,'지구'],['ma',17,'화성']].forEach(function(p,i){var x=62+i*116,y=140;S.body(c,p[0],x,y,p[1],t,Math.PI);ctx_t(c,p[2],x,215,'#fff',20,'center',700)});ctx_t(c,'작고 단단한 암석 표면',w/2,272,'#FF9F0A',20,'center',700)},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.stars(c,w,h,t,40,212,0);[['ju',62,'목성',70],['sa',52,'토성',190],['ur',30,'천왕성',318],['ne',29,'해왕성',410]].forEach(function(p){S.body(c,p[0],p[3],130,p[1],t,Math.PI);ctx_t(c,p[2],p[3],225,'#fff',20,'center',700)});ctx_t(c,'크고 가벼운 기체 행성',w/2,272,'#64D2FF',20,'center',700)},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.stars(c,w,h,t,40,213,0);
+   S.body(c,'ea',95,130,34,t,Math.PI);var b=t*.9;S.body(c,'mo',95+Math.cos(b)*70,130+Math.sin(b)*24,9,t,Math.PI);ctx_t(c,'지구형 · 고리 없음',95,250,'#FF9F0A',18,'center',700);ctx_t(c,'위성 0~2개',95,276,'#d1d1d6',18,'center',600);
+   var q=window.SA.R(5);for(var i=0;i<22;i++){var r=72+q()*55,a=t*(1.6-r/100)+q()*6.28,x=340+Math.cos(a)*r,y=130+Math.sin(a)*r*.32;if(Math.sin(a)<0)continue;c.fillStyle='#d8d4c8';c.beginPath();c.arc(x,y,2.2,0,6.2832);c.fill()}
+   S.body(c,'sa',340,130,40,t,Math.PI);q=window.SA.R(5);for(i=0;i<22;i++){r=72+q()*55;a=t*(1.6-r/100)+q()*6.28;x=340+Math.cos(a)*r;y=130+Math.sin(a)*r*.32;if(Math.sin(a)>=0)continue;c.fillStyle='#d8d4c8';c.beginPath();c.arc(x,y,2.2,0,6.2832);c.fill()}
+   ctx_t(c,'목성형 · 고리 있음',340,250,'#64D2FF',18,'center',700);ctx_t(c,'위성 많음',340,276,'#d1d1d6',18,'center',600)}];
+
+runEnd();
 }catch(e){console.warn("sim block skipped",e&&e.message)}
 /* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
 window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
@@ -1018,7 +1040,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="solar-games.js?v=20261202b"></script>
-<script type="module" src="../live-tv.js?v=20261202b"></script>
+<script src="solar-games.js?v=20261202c"></script>
+<script type="module" src="../live-tv.js?v=20261202c"></script>
 </body>
 </html>

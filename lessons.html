@@ -61,7 +61,7 @@ a.c .p{color:#a1a1a6;font-size:15px;margin-top:8px}
 </div>
 <script type="module">
 // 차시마다 성취기준 표시 (curriculum.js 와 자동으로 맞춰짐)
-import { LESSONS } from './curriculum.js?v=20261202b';
+import { LESSONS } from './curriculum.js?v=20261202c';
 document.querySelectorAll('a.c').forEach((a) => {
   const m = a.getAttribute('href').match(/^(lesson|gas)(\d+)/) || [], l = m[1] && LESSONS[(m[1] === 'gas' ? 'gas-' : 'force-') + m[2]];
   if (!l) return;

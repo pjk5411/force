@@ -110,3 +110,17 @@ try{(function(){var sv=$('#qmSvg');if(!sv)return;var s='<rect width="1000" heigh
   for(var i=1;i<=10;i++){var x=cx+(3-i)*k*1.3+0*k;if(x<40||x>960)continue;s+=TX(x,205,ZN[i]+'자리','#cfe0ff',20,'middle',700)}
   s+='<circle cx="'+(cx)+'" cy="150" r="26" fill="#FFB340"/>'+TX(cx,105,'오늘의 태양','#FFD60A',20,'middle',700);
   sv.innerHTML=s})()}catch(e){console.warn(e)}
+
+/* ---------- 정리 카드 모션 ---------- */
+END=[
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.stars(c,w,h,t,40,241,0);var cx=w/2,cy=h/2-6,a=t*.6,ex=cx+Math.cos(a)*170,ey=cy-Math.sin(a)*90;
+   c.strokeStyle='rgba(100,210,255,.4)';c.setLineDash([5,6]);c.beginPath();c.ellipse(cx,cy,170,90,0,0,6.2832);c.stroke();c.setLineDash([]);S.sun(c,cx,cy,30,t,{noProm:1});S.body(c,'ea',ex,ey,13,t,Math.atan2(-(cy-ey),cx-ex));
+   ctx_ar(c,cx+Math.cos(a+.15)*170,cy-Math.sin(a+.15)*90,cx+Math.cos(a+.3)*170,cy-Math.sin(a+.3)*90,'#30D158',4);ctx_t(c,'1년에 한 바퀴 · 하루 약 1°',cx,h-12,'#30D158',20,'center',700)},
+ function(c,w,h,t){endBg(c,w,h,'#020617');var d=(t*20)%365,lon=d/365.25*360,k=w/150,sy=120;
+   for(var ww=-1;ww<=1;ww++)for(var i=0;i<12;i++){var L=i*30+15+ww*360,x=w/2-(L-lon)*k;if(x<-60||x>w+60)continue;c.globalAlpha=Math.min(1,Math.max(.15,(Math.abs(L-lon)-10)/20));zDraw(c,i,x,sy,34,'#9ad0ff',2);ctx_t(c,ZN[i],x,sy+62,'#d1d1d6',17,'center',700);c.globalAlpha=1}
+   window.SA.glow(c,w/2,sy,70,'rgba(255,220,150,.5)');c.fillStyle='#FFD27A';c.beginPath();c.arc(w/2,sy,14,0,6.2832);c.fill();ctx_t(c,'동',16,30,'#fff',20,'left',700);ctx_t(c,'서',w-16,30,'#fff',20,'right',700);
+   ctx_ar(c,w/2+60,250,w/2-60,250,'#FF9F0A',4);ctx_t(c,'태양이 별자리 사이를 서 → 동',w/2,h-12,'#FF9F0A',19,'center',700)},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);var cx=150,cy=h/2,M=(t*.5)%12,sa=Math.PI+M*Math.PI/6,ea=sa+Math.PI,ex=cx+Math.cos(ea)*55,ey=cy-Math.sin(ea)*55,ni=(Math.floor(M)+6)%12;
+   for(var i=0;i<12;i++){var a=Math.PI+(i+.5)*Math.PI/6;ctx_t(c,ZN[i],cx+Math.cos(a)*118,cy-Math.sin(a)*118+6,i===ni?'#64D2FF':'rgba(200,200,210,.45)',i===ni?17:14,'center',700)}
+   S.sun(c,cx,cy,16,t,{noProm:1,noCorona:1});c.strokeStyle='rgba(100,210,255,.8)';c.lineWidth=2;c.beginPath();c.moveTo(ex,ey);c.lineTo(cx+Math.cos(ea)*100,cy-Math.sin(ea)*100);c.stroke();S.body(c,'ea',ex,ey,8,t,sa);
+   var g=c.createLinearGradient(0,40,0,250);g.addColorStop(0,'#020617');g.addColorStop(1,'#0c1d3a');c.fillStyle=g;c.beginPath();c.roundRect(290,40,165,210,12);c.fill();zDraw(c,ni,372,130,55,'#9ad0ff',2);ctx_t(c,ZN[ni]+'자리',372,232,'#fff',20,'center',800);ctx_t(c,'한밤중 남쪽 하늘',372,28,'#64D2FF',16,'center',700);ctx_t(c,mName(M),16,30,'#fff',22,'left',800)}];

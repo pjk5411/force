@@ -99,3 +99,13 @@ try{(function(){var sv=$('#qgSvg');if(!sv)return;var s='<rect width="900" height
   s+='<ellipse cx="185" cy="231" rx="70" ry="34" fill="none" stroke="#FFD60A" stroke-width="3" stroke-dasharray="8 6"/>'+TX(185,180,'(가)','#FFD60A',30,'middle',700);
   s+='<ellipse cx="660" cy="112" rx="150" ry="70" fill="none" stroke="#FFD60A" stroke-width="3" stroke-dasharray="8 6"/>'+TX(660,215,'(나)','#FFD60A',30,'middle',700);
   sv.innerHTML=s})()}catch(e){console.warn(e)}
+
+/* ---------- 정리 카드 모션 ---------- */
+END=[
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.stars(c,w,h,t,40,211,0);[['me',13,'수성'],['ve',30,'금성'],['ea',32,'지구'],['ma',17,'화성']].forEach(function(p,i){var x=62+i*116,y=140;S.body(c,p[0],x,y,p[1],t,Math.PI);ctx_t(c,p[2],x,215,'#fff',20,'center',700)});ctx_t(c,'작고 단단한 암석 표면',w/2,272,'#FF9F0A',20,'center',700)},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.stars(c,w,h,t,40,212,0);[['ju',62,'목성',70],['sa',52,'토성',190],['ur',30,'천왕성',318],['ne',29,'해왕성',410]].forEach(function(p){S.body(c,p[0],p[3],130,p[1],t,Math.PI);ctx_t(c,p[2],p[3],225,'#fff',20,'center',700)});ctx_t(c,'크고 가벼운 기체 행성',w/2,272,'#64D2FF',20,'center',700)},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.stars(c,w,h,t,40,213,0);
+   S.body(c,'ea',95,130,34,t,Math.PI);var b=t*.9;S.body(c,'mo',95+Math.cos(b)*70,130+Math.sin(b)*24,9,t,Math.PI);ctx_t(c,'지구형 · 고리 없음',95,250,'#FF9F0A',18,'center',700);ctx_t(c,'위성 0~2개',95,276,'#d1d1d6',18,'center',600);
+   var q=window.SA.R(5);for(var i=0;i<22;i++){var r=72+q()*55,a=t*(1.6-r/100)+q()*6.28,x=340+Math.cos(a)*r,y=130+Math.sin(a)*r*.32;if(Math.sin(a)<0)continue;c.fillStyle='#d8d4c8';c.beginPath();c.arc(x,y,2.2,0,6.2832);c.fill()}
+   S.body(c,'sa',340,130,40,t,Math.PI);q=window.SA.R(5);for(i=0;i<22;i++){r=72+q()*55;a=t*(1.6-r/100)+q()*6.28;x=340+Math.cos(a)*r;y=130+Math.sin(a)*r*.32;if(Math.sin(a)>=0)continue;c.fillStyle='#d8d4c8';c.beginPath();c.arc(x,y,2.2,0,6.2832);c.fill()}
+   ctx_t(c,'목성형 · 고리 있음',340,250,'#64D2FF',18,'center',700);ctx_t(c,'위성 많음',340,276,'#d1d1d6',18,'center',600)}];

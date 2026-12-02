@@ -162,15 +162,16 @@ def tail_scenes(m):
 </section>
 '''
     out += ox_scene(m, 'post')
-    cards = ''.join(f'<div class="card"><div class="mute mid">{a}</div><div class="big" style="margin-top:10px">{b}</div></div>' for a, b in e['cards'])
+    cards = ''.join(f'<div class="card st" data-s="{i + 1}" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">{a}</div><div class="big" style="margin-top:6px;font-size:38px">{b}</div></div>' for i, (a, b) in enumerate(e['cards']))
+    k = len(e['cards']) + 1
     out += f'''
 <!-- ============ 정리 ============ -->
-<section class="scene s-black" id="sc-end" data-title="정리 · 다음 시간 궁금증" data-push="exit">
-  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
-  <div class="abs" style="left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:28px">{cards}</div>
-  <div class="abs card st" data-s="1" style="left:120px;top:690px;width:1680px;padding:34px 44px">
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">누를 때마다 하나씩</span></h1></div>
+  <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:28px">{cards}</div>
+  <div class="abs card st" data-s="{k}" style="left:120px;top:850px;width:1680px;padding:26px 44px">
     <div class="mute mid">{e.get('nextlabel', '다음 시간 궁금증')}</div>
-    <div class="big" style="margin-top:8px;color:#FFD60A">{e['next']}</div>
+    <div class="big" style="margin-top:6px;color:#FFD60A">{e['next']}</div>
   </div>
   {COPY}
   <div class="script">{e['script']}</div>

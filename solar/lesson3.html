@@ -392,12 +392,12 @@ body.stu .stu-only{display:block}
 </section>
 
 <!-- ============ 정리 ============ -->
-<section class="scene s-black" id="sc-end" data-title="정리 · 다음 시간 궁금증" data-push="exit">
-  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것</h1></div>
-  <div class="abs" style="left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card"><div class="mute mid">태양의 표면 (광구)</div><div class="big" style="margin-top:10px">쌀알 무늬 : 광구 아래 대류<br>흑점 : 주변보다 온도가 낮아 어둡게 보임</div></div><div class="card"><div class="mute mid">태양의 대기</div><div class="big" style="margin-top:10px">채층 : 광구 바로 위 붉은 층<br>코로나 : 멀리 뻗은 흰 층</div></div><div class="card"><div class="mute mid">대기의 현상</div><div class="big" style="margin-top:10px">홍염 : 불꽃처럼 솟는 물질<br>플레어 : 흑점 부근의 폭발</div></div></div>
-  <div class="abs card st" data-s="1" style="left:120px;top:690px;width:1680px;padding:34px 44px">
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">누를 때마다 하나씩</span></h1></div>
+  <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card st" data-s="1" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">태양의 표면 (광구)</div><div class="big" style="margin-top:6px;font-size:38px">쌀알 무늬 : 광구 아래 대류<br>흑점 : 주변보다 온도가 낮아 어둡게 보임</div></div><div class="card st" data-s="2" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">태양의 대기</div><div class="big" style="margin-top:6px;font-size:38px">채층 : 광구 바로 위 붉은 층<br>코로나 : 멀리 뻗은 흰 층</div></div><div class="card st" data-s="3" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">대기의 현상</div><div class="big" style="margin-top:6px;font-size:38px">홍염 : 불꽃처럼 솟는 물질<br>플레어 : 흑점 부근의 폭발</div></div></div>
+  <div class="abs card st" data-s="4" style="left:120px;top:850px;width:1680px;padding:26px 44px">
     <div class="mute mid">다음 시간 궁금증</div>
-    <div class="big" style="margin-top:8px;color:#FFD60A">태양에서 폭발이 일어나면 지구에는 어떤 일이 생길까?</div>
+    <div class="big" style="margin-top:6px;color:#FFD60A">태양에서 폭발이 일어나면 지구에는 어떤 일이 생길까?</div>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
   <div class="script">오늘 배운 것을 정리해요. 우리 눈에 보이는 태양의 둥근 표면이 광구예요. 광구에는 대류 때문에 생기는 쌀알 무늬와, 주변보다 온도가 낮아 어둡게 보이는 흑점이 있어요. 흑점이 이동하는 것은 태양이 자전하기 때문이에요. 광구 위로는 붉은 채층과 멀리 뻗은 흰 코로나가 있고, 홍염과 플레어 같은 현상이 일어나요. 태블릿에 나가기 질문을 보냈어요. (1단계) 다음 시간에는 태양의 활동이 지구에 주는 영향을 알아봐요.</div>
@@ -913,6 +913,17 @@ function ctx_ar(c,x1,y1,x2,y2,col,w){var a=Math.atan2(y2-y1,x2-x1),h=(w||4)*3.2;
 function cvXY(cv,e,W,H){var b=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return [(p.clientX-b.left)*W/b.width,(p.clientY-b.top)*H/b.height]}
 
 /* ============================================================
+   정리 장면 모션 카드
+   - 차시 sims 에서 END = [function(c,w,h,t){...}, ...] 를 정하면 카드마다 작은 캔버스(472×300)에 그린다
+   - 카드는 누를 때마다 하나씩 나타남
+   ============================================================ */
+var END=[];
+function endBg(c,w,h,col){c.fillStyle=col||'#03050c';c.beginPath();c.roundRect(0,0,w,h,16);c.fill()}
+function runEnd(){var ec=$$('#sc-end canvas.endc');if(!ec.length||!END.length)return;var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf=0,t1=0;
+  function lp(ts){if(!t1)t1=ts;var t=(ts-t1)/1000;cs.forEach(function(c,i){if(!END[i])return;var w=+ec[i].dataset.w,h=+ec[i].dataset.h;c.save();c.clearRect(0,0,w,h);c.beginPath();c.roundRect(0,0,w,h,16);c.clip();try{END[i](c,w,h,t)}catch(e){}c.restore()});rf=requestAnimationFrame(lp)}
+  reg('sc-end',{enter:function(){t1=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+
+/* ============================================================
    태양계 3차시 · 태양의 표면과 대기
    - 흑점 이동: 태양 자전(지구에서 본 주기, 적도 약 26.2일 · 위도가 높을수록 느림: 13.7 − 2.4 sin²φ °/일)
      화면 x = R sin(경도) cos(위도) → 가장자리에서는 조금씩만 움직이고 납작하게 보임
@@ -1021,6 +1032,22 @@ try{(function(){var sv=$('#qlSvg');if(!sv)return;var cx=450,cy=160,R=80,s='<rect
   s+='<line x1="'+(cx-R-4)+'" y1="'+(cy+20)+'" x2="250" y2="250" stroke="#FFD60A" stroke-width="3"/>'+TX(226,272,'B','#FFD60A',36,'middle',700);
   sv.innerHTML=s})()}catch(e){console.warn(e)}
 
+/* ---------- 정리 카드 모션 ---------- */
+END=[
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h,'#200800');S.sun(c,w/2,h*1.55,h*1.45,t,{noProm:1,noCorona:1});
+   var q=S.R(31);for(var i=0;i<60;i++){var x=q()*w,y=q()*h*.8,r=10+q()*14,f=.5+.5*Math.sin(t*2+i);c.strokeStyle='rgba(120,40,0,'+(.25+.2*f)+')';c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,6.2832);c.stroke()}
+   c.fillStyle='rgba(110,45,10,.75)';c.beginPath();c.ellipse(300,130,48,34,0,0,6.2832);c.fill();c.fillStyle='#1d0a03';c.beginPath();c.ellipse(300,130,24,17,0,0,6.2832);c.fill();
+   ctx_t(c,'흑점 : 온도가 낮아 어두움',300,200,'#fff',18,'center',700);ctx_t(c,'쌀알 무늬',100,60,'#FFD60A',20,'center',700)},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);var cx=w/2,cy=h/2-6,r=82;
+   for(var i=0;i<14;i++){var a=i*.449+.2,L=r*(1.6+.5*Math.sin(i*1.7+t*.4));var g=c.createRadialGradient(cx,cy,r,cx,cy,L);g.addColorStop(0,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.beginPath();c.moveTo(cx+Math.cos(a-.1)*r,cy+Math.sin(a-.1)*r);c.lineTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);c.lineTo(cx+Math.cos(a+.1)*r,cy+Math.sin(a+.1)*r);c.fill()}
+   c.strokeStyle='rgba(255,70,90,'+(.75+.2*Math.sin(t*3))+')';c.lineWidth=5;c.beginPath();c.arc(cx,cy,r+2,0,6.2832);c.stroke();c.fillStyle='#000';c.beginPath();c.arc(cx,cy,r,0,6.2832);c.fill();
+   ctx_t(c,'채층 (붉은 층)',cx-r-14,cy+r+18,'#FF6A7A',18,'right',700);ctx_t(c,'코로나',cx+r+40,cy-r+10,'#fff',20,'left',700);ctx_t(c,'개기 일식 때 잘 보여요',cx,h-10,'#a1a1a6',16,'center',600)},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);S.sun(c,w/2,h+150,260,t,{noProm:1,noCorona:1});var u=(t%4)/4,cx=150,by=h-110+0;
+   c.strokeStyle='rgba(255,90,40,.9)';c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(cx-50,by+40);c.bezierCurveTo(cx-60,by-60-50*u,cx+60,by-60-50*u,cx+50,by+40);c.stroke();
+   var f=(t%3)<.4;if(f)S.glow(c,330,by+20,90,'rgba(255,255,255,.9)');S.glow(c,330,by+20,24,'rgba(255,240,200,.8)');
+   ctx_t(c,'홍염',cx,40,'#FF6A3D',22,'center',700);ctx_t(c,'플레어 (폭발)',330,40,'#FFD60A',22,'center',700)}];
+
+runEnd();
 }catch(e){console.warn("sim block skipped",e&&e.message)}
 /* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
 window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
@@ -1028,7 +1055,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="solar-games.js?v=20261202b"></script>
-<script type="module" src="../live-tv.js?v=20261202b"></script>
+<script src="solar-games.js?v=20261202c"></script>
+<script type="module" src="../live-tv.js?v=20261202c"></script>
 </body>
 </html>

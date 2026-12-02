@@ -78,3 +78,18 @@ try{(function(){var sv=$('#qpSvg');if(!sv)return;var cx=560,cy=150,R=110,s='<rec
   'ABCDEFGH'.split('').forEach(function(L,j){var a=Math.PI+j*Math.PI/4,x=cx+Math.cos(a)*R,y=cy-Math.sin(a)*R;s+='<circle cx="'+x+'" cy="'+y+'" r="13" fill="#3a3a3c"/><path d="M'+x+' '+(y-13)+' A13 13 0 0 0 '+x+' '+(y+13)+'Z" fill="#ece9e0"/>';var lx=cx+Math.cos(a)*(R+34),ly=cy-Math.sin(a)*(R+34);s+=TX(lx,ly+8,L,'#fff',22,'middle',800)});
   s+='<path d="M'+(cx+150)+' '+(cy-20)+' A150 150 0 0 0 '+(cx+130)+' '+(cy-76)+'" fill="none" stroke="#30D158" stroke-width="3" marker-end="url(#qpG)"/><defs><marker id="qpG" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#30D158"/></marker></defs>'+TX(cx+200,cy-50,'공전 방향','#30D158',18,'start',700);
   sv.innerHTML=s})()}catch(e){console.warn(e)}
+
+/* ---------- 정리 카드 모션 ---------- */
+END=[
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);var ex=150,ey=h/2,R=95,D=(t*2.5)%SYN,e=D/SYN*6.2832,a=Math.PI+e,mx=ex+Math.cos(a)*R,my=ey-Math.sin(a)*R;
+   for(var k=-2;k<=2;k++)ctx_ar(c,4,ey+k*50,34,ey+k*50,'rgba(255,214,10,.5)',2);c.strokeStyle='rgba(200,200,210,.3)';c.setLineDash([4,6]);c.beginPath();c.arc(ex,ey,R,0,6.2832);c.stroke();c.setLineDash([]);
+   c.fillStyle='#3b78c4';c.beginPath();c.arc(ex,ey,20,0,6.2832);c.fill();c.fillStyle='#2c2c30';c.beginPath();c.arc(mx,my,13,0,6.2832);c.fill();c.fillStyle='#ece9e0';c.beginPath();c.arc(mx,my,13,Math.PI/2,Math.PI*1.5);c.fill();
+   S.moon(c,370,h/2-10,72,e);ctx_t(c,'지구에서 본 모양',370,h-14,'#64D2FF',18,'center',700)},
+ function(c,w,h,t){var S=window.SA;endBg(c,w,h);var L=[['삭',1],['초승달',3],['상현달',8],['망',15],['하현달',23],['그믐달',27]],k=Math.floor(t/1.1)%6;
+   L.forEach(function(p,i){var x=42+i*78,y=130,on=i===k;if(on)S.glow(c,x,y,46,'rgba(255,255,230,.35)');S.moon(c,x,y,on?30:24,mph(p[1]));if(p[1]===1){c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.beginPath();c.arc(x,y,on?30:24,0,6.2832);c.stroke()}ctx_t(c,p[0],x,y+58,on?'#FFD60A':'#a1a1a6',on?18:15,'center',700)});
+   ctx_t(c,'약 한 달마다 되풀이',w/2,h-18,'#fff',20,'center',700)},
+ function(c,w,h,t){var S=window.SA;var P=[['초승달',3,1,'저녁 서쪽'],['상현달',8,1,'저녁 남쪽'],['보름달',15,1,'저녁 동쪽'],['하현달',23,0,'새벽 남쪽'],['그믐달',27,0,'새벽 동쪽']],k=Math.floor(t/1.8)%5,p=P[k],eve=p[2],hy=220,cx=w/2;
+   var g=c.createLinearGradient(0,0,0,hy);g.addColorStop(0,'#0b1838');g.addColorStop(1,eve?'#a0563a':'#d08a4a');c.fillStyle=g;c.fillRect(0,0,w,hy);var sx=eve?w-30:30;S.glow(c,sx,hy,70,'rgba(255,190,110,.6)');
+   var e=(p[1]-1)/SYN*360,x,y;if(eve){x=cx+190*Math.cos(e*Math.PI/180);y=hy-160*Math.sin(e*Math.PI/180)}else{var ww=360-e;x=cx-190*Math.cos(ww*Math.PI/180);y=hy-160*Math.sin(ww*Math.PI/180)}
+   S.moon(c,x,y,22,mph(p[1]));c.fillStyle='#0a0f0c';c.fillRect(0,hy,w,h-hy);ctx_t(c,'동',30,hy+28,'#fff',18,'center',700);ctx_t(c,'남',cx,hy+28,'#fff',18,'center',700);ctx_t(c,'서',w-30,hy+28,'#fff',18,'center',700);
+   ctx_t(c,p[0]+' · '+p[3]+' 하늘',cx,h-14,'#FFD60A',20,'center',800)}];
