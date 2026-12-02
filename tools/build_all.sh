@@ -3,7 +3,7 @@
 # 사용: tools/build_all.sh 새버전 [활동지_출력_폴더]   (저장소 어디서 실행해도 됨)
 # 원본: 저장소의 index.html(힘의 작용 원본 화면), 활동지 틀: tools/worksheet_template.docx
 set -e
-V=${1:?버전 예: 20261201h}; R=$(cd "$(dirname "$0")/.." && pwd); T=$R/tools; OUT=${2:-$R/../worksheets_out}
+V=${1:?버전 예: 20261202a}; R=$(cd "$(dirname "$0")/.." && pwd); T=$R/tools; OUT=${2:-$R/../worksheets_out}
 mkdir -p "$OUT"; cd "$R"
 python3 $T/build_force1.py $R/index.html lesson1.html $V
 python3 $T/build_lessons.py $R/index.html . $V >/dev/null

@@ -90,6 +90,7 @@ export const UNITS = [
       { id: 'solar-5', n: 5, title: '자전과 일주 운동', std: ['9과07-03'] },
       { id: 'solar-6', n: 6, title: '공전과 별자리 변화', std: ['9과07-03'] },
       { id: 'solar-7', n: 7, title: '달의 위상', std: ['9과07-04'] },
+      { id: 'solar-8', n: 8, title: '일식과 월식', std: ['9과07-04'] },
     ],
   },
 ];
