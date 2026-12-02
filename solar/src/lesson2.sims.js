@@ -20,26 +20,32 @@ try{
   var JM=[[5.9,1.77,'io',.5],[9.4,3.55,'eu',2.1],[15,7.15,'ga',3.9],[26.4,16.69,'ca',.9]];
   var NOTE={moon:'반달일 때 밝은 곳과 어두운 곳의 <b>경계</b>에서 운석 구덩이가 그림자 때문에 입체적으로 보여요. 배율을 높이면 달의 일부만 보여요.',
     ju:'<b>가로 줄무늬</b>가 보이고, 옆에 작은 점들이 일렬로 보여요(배율 50배면 4개 모두). 「다음 날 밤 관측」을 눌러 점들이 어떻게 움직이는지 보세요.',sa:'공 모양 몸체를 둘러싼 <b>고리</b>가 뚜렷하게 보여요. 줄무늬도 희미하게 보여요.'};
-  var OC=document.createElement('canvas'),ck='';
-  function build(t){var d=cv.width/900;OC.width=cv.width;OC.height=cv.height;var c=OC.getContext('2d');c.setTransform(d,0,0,d,0,0);var cx=450,cy=330,m=MAG[zi],blur=Math.abs(F-70)/7,jit=0;
-    c.fillStyle='#04060b';c.fillRect(0,0,900,660);c.filter=blur>.6?'blur('+blur.toFixed(1)+'px)':'none';
-    if(tg==='moon'){S.stars(c,900,660,t,40,31,0);S.moon(c,cx+jit,cy,3*m,Math.PI/2)}
-    else{S.stars(c,900,660,t,60,32,0);var k=3,s=m/100;
-      if(tg==='ju'){var r=7.5*s*k;JM.forEach(function(q){var th=6.2832*day/q[1]+q[3],x=cx+q[0]*r*Math.sin(th),z=Math.cos(th);if(z<0&&Math.abs(x-cx)<r)return;S.body(c,q[2],x+jit,cy,Math.max(2.2,r*.035*k),t,Math.PI*.9)});
-        S.body(c,'ju',cx+jit,cy,r,t,Math.PI*.92,{per:6})}
-      else S.body(c,'sa',cx+jit,cy,3*s*k*.9,t,Math.PI*.92,{tilt:-.12,per:6})}
-    c.filter='none'}
-  var A=anim('sc-scope',cv,900,660,function(c,t){var cx=450,cy=330,R=300,m=MAG[zi];var key=tg+'|'+zi+'|'+F+'|'+day+'|'+cv.width;if(key===ck)return;ck=key;build(t);   /* 바뀔 때만 다시 그림(매 순간 그리지 않아 버벅이지 않음) */
-    c.clearRect(0,0,900,660);c.fillStyle='#000';c.fillRect(0,0,900,660);
-    c.save();c.beginPath();c.arc(cx,cy,R,0,6.2832);c.clip();
-    c.drawImage(OC,0,0,900,660);
-    var g=c.createRadialGradient(cx,cy,R*.82,cx,cy,R);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.9)');c.fillStyle=g;c.fillRect(0,0,900,660);c.restore();
-    c.strokeStyle='#2c2c2e';c.lineWidth=22;c.beginPath();c.arc(cx,cy,R+11,0,6.2832);c.stroke();
-    ctx_t(c,'배율 '+m+'배',20,36,'#a1a1a6',22);if(tg!=='moon')ctx_t(c,'행성은 보기 쉽게 약 3배 크게 그렸어요',880,644,'#8e8e93',18,'right')});
-  function set(){$('#scopeZo').textContent=MAG[zi]+'배';var b=Math.abs(F-70);$('#scopeFo').textContent=b<6?'또렷':b<20?'조금 흐림':'흐림';$('#scopeDay').style.display=tg==='ju'?'block':'none';$('#scopeNote').innerHTML=NOTE[tg];$('#scopeD').textContent=day+'일째';A.draw()}
+  /* 부드러운 배율·초점: 물체 그림은 대상(·날짜)이 바뀔 때만 한 번 그려 두고, 매 순간은 그 그림을 확대·축소만 함
+     초점 흐림은 작은 캔버스에 줄여 그렸다가 다시 키워서 만듦(가볍고 부드러움) */
+  var mt=100,mc=100,Ft=25,Fc=25,BASE={},STAR=document.createElement('canvas'),TMP=document.createElement('canvas'),MASK=document.createElement('canvas'),lastKey='',moving=true;
+  function m2v(m){return Math.log(m/50)/Math.log(6)*1000}function v2m(v){return 50*Math.pow(6,v/1000)}
+  function base(t){var d=cv.width/900,key=tg+'|'+d;if(BASE.key===key)return BASE;var B=document.createElement('canvas'),bm,r,c;
+    if(tg==='moon'){bm=150;r=3*bm;B.width=B.height=Math.ceil((2*r+20)*d);c=B.getContext('2d');c.setTransform(d,0,0,d,0,0);S.moon(c,r+10,r+10,r,Math.PI/2)}
+    else{bm=300;var k=3,s=bm/100,R0=tg==='ju'?7.5*s*k:3*s*k*.9,half=tg==='ju'?R0*1.15:R0*2.6;B.width=B.height=Math.ceil(2*half*d);c=B.getContext('2d');c.setTransform(d,0,0,d,0,0);
+      if(tg==='ju')S.body(c,'ju',half,half,R0,t,Math.PI*.92,{per:6});else S.body(c,'sa',half,half,R0,t,Math.PI*.92,{tilt:-.12,per:6});r=half}
+    BASE={key:key,cv:B,bm:bm,half:B.width/d/2};return BASE}
+  function stars(t){var d=cv.width/900;if(STAR.dataset.k===tg+d)return;STAR.width=cv.width;STAR.height=cv.height;STAR.dataset.k=tg+d;var c=STAR.getContext('2d');c.setTransform(d,0,0,d,0,0);c.fillStyle='#04060b';c.fillRect(0,0,900,660);S.stars(c,900,660,t,tg==='moon'?40:60,tg==='moon'?31:32,0)}
+  var A=anim('sc-scope',cv,900,660,function(c,t,dt){var cx=450,cy=330,R=300;dt=dt||.016;
+    var e=Math.min(1,dt*9);mc+=(mt-mc)*e;Fc+=(Ft-Fc)*e;var settled=Math.abs(mt-mc)<.3&&Math.abs(Ft-Fc)<.05;if(settled){mc=mt;Fc=Ft}
+    var key=tg+'|'+mc.toFixed(2)+'|'+Fc.toFixed(2)+'|'+day+'|'+cv.width;if(key===lastKey)return;lastKey=key;
+    var d=cv.width/900,B=base(t);stars(t);var blur=Math.abs(Fc-70)/7,q=1/(1+blur*.55);
+    if(TMP.width!==cv.width){TMP.width=cv.width;TMP.height=cv.height}var x2=TMP.getContext('2d'),tw=cv.width*q,th=cv.height*q;x2.setTransform(d*q,0,0,d*q,0,0);x2.imageSmoothingEnabled=true;
+    x2.drawImage(STAR,0,0,900,660);var sc=mc/B.bm,hw=B.half*sc;x2.drawImage(B.cv,cx-hw,cy-hw,2*hw,2*hw);
+    if(tg==='ju'){var r=7.5*(mc/100)*3;JM.forEach(function(q2){var th2=6.2832*day/q2[1]+q2[3],x=cx+q2[0]*r*Math.sin(th2),z=Math.cos(th2);if(z<0&&Math.abs(x-cx)<r)return;if(x<cx-R-10||x>cx+R+10)return;S.body(x2,q2[2],x,cy,Math.max(2.2,r*.035*3),t,Math.PI*.9)})}
+    c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;c.drawImage(TMP,0,0,tw,th,0,0,cv.width,cv.height);c.setTransform(d,0,0,d,0,0);
+    if(MASK.width!==cv.width){MASK.width=cv.width;MASK.height=cv.height;var mk=MASK.getContext('2d');mk.setTransform(d,0,0,d,0,0);mk.fillStyle='#000';mk.fillRect(0,0,900,660);mk.globalCompositeOperation='destination-out';mk.beginPath();mk.arc(cx,cy,R,0,6.2832);mk.fill();mk.globalCompositeOperation='source-over';
+      var g=mk.createRadialGradient(cx,cy,R*.82,cx,cy,R);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.9)');mk.fillStyle=g;mk.beginPath();mk.arc(cx,cy,R,0,6.2832);mk.fill();mk.strokeStyle='#2c2c2e';mk.lineWidth=22;mk.beginPath();mk.arc(cx,cy,R+11,0,6.2832);mk.stroke()}
+    c.setTransform(1,0,0,1,0,0);c.drawImage(MASK,0,0);c.setTransform(d,0,0,d,0,0);
+    ctx_t(c,'배율 '+Math.round(mc/10)*10+'배',20,36,'#a1a1a6',22);if(tg!=='moon')ctx_t(c,'행성은 보기 쉽게 약 3배 크게 그렸어요',880,644,'#8e8e93',18,'right')});
+  function set(){$('#scopeZo').textContent=Math.round(mt/10)*10+'배';var b=Math.abs(Ft-70);$('#scopeFo').textContent=b<6?'또렷':b<20?'조금 흐림':'흐림';$('#scopeDay').style.display=tg==='ju'?'block':'none';$('#scopeNote').innerHTML=NOTE[tg];$('#scopeD').textContent=day+'일째';lastKey=''}
   $$('#scopeT .btn').forEach(function(b){b.addEventListener('click',function(){tg=b.dataset.tg;$$('#scopeT .btn').forEach(function(x){x.classList.toggle('sel',x===b)});pop();set()})});
-  $('#scopeZ').addEventListener('input',function(){zi=+this.value;set()});$('#scopeF').addEventListener('input',function(){F=+this.value;set()});
-  $('#scopeNext').addEventListener('click',function(){day++;pop();set()});set();
+  $('#scopeZ').addEventListener('input',function(){mt=v2m(+this.value);set()});$('#scopeF').addEventListener('input',function(){Ft=+this.value;set()});
+  $('#scopeNext').addEventListener('click',function(){day++;pop();set()});$('#scopeZ').value=Math.round(m2v(100));set();
 })();
 }catch(e){console.warn(e)}
 
