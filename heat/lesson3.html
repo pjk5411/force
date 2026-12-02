@@ -193,6 +193,9 @@ body.stu .stu-only{display:block}
 #mnPick .pick{font-size:24px;padding:14px 16px}
 .ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
 #feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 1.6s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.55)}50%{box-shadow:0 0 0 14px rgba(255,214,10,0)}}
 
 </style>
 </head>
@@ -268,10 +271,11 @@ body.stu .stu-only{display:block}
 <section class="scene s-dark" id="sc-fire" data-title="3 · 모닥불에서 열이 가는 길" data-sec="3">
   <div class="head"><div class="tag">3 열의 이동 · 들어가기</div><h1>모닥불 하나, 열이 가는 길은 셋</h1></div>
   <canvas id="fireCv" class="abs pbx nonav" style="left:120px;top:210px"></canvas>
+  <div class="mid mute pickhint" style="position:absolute;left:1260px;top:174px;width:540px;text-align:center">오른쪽 세 가지를 하나씩 눌러 보세요 ↓</div>
   <div class="abs nonav" style="left:1260px;top:230px;width:540px;display:flex;flex-direction:column;gap:18px">
-    <button class="pick" data-f3="rod" style="text-align:left"><b style="color:#FF9F0A">① 쇠막대 손잡이</b><div class="sub">고체 속으로 · 오늘 배울 전도</div></button>
-    <button class="pick" data-f3="pot" style="text-align:left"><b style="color:#30D158">② 주전자의 물</b><div class="sub">물이 직접 움직이며 · 다음 시간 대류</div></button>
-    <button class="pick" data-f3="ray" style="text-align:left"><b style="color:#FFD60A">③ 불 옆의 사람</b><div class="sub">물질 없이 직접 · 다음 시간 복사</div></button>
+    <button class="pick f3glow" data-f3="rod" style="text-align:left"><b style="color:#FF9F0A">① 쇠막대 손잡이</b><div class="sub">고체 속으로 · 오늘 배울 전도</div></button>
+    <button class="pick f3glow" data-f3="pot" style="text-align:left"><b style="color:#30D158">② 주전자의 물</b><div class="sub">물이 직접 움직이며 · 다음 시간 대류</div></button>
+    <button class="pick f3glow" data-f3="ray" style="text-align:left"><b style="color:#FFD60A">③ 불 옆의 사람</b><div class="sub">물질 없이 직접 · 다음 시간 복사</div></button>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
   <div class="script">모닥불 하나에서 열이 세 가지 길로 퍼져요. 오른쪽 단추를 하나씩 눌러 보세요. ① 쇠막대를 누르면 막대 속을 확대해요. 불에 닿은 쪽 입자가 활발하게 흔들리고, 그 흔들림이 옆 입자로 차례로 전해져 손잡이 쪽까지 가요. 오늘 배울 전도예요. ② 주전자를 누르면 주전자 속 물을 확대해요. 바닥에서 데워진 물이 올라가고 위의 찬물이 내려오며 물 전체가 돌아요. 대류예요. ③ 사람을 누르면 불에서 나온 복사가 공기를 지나 사람에게 곧게 가는 모습이 보여요. 대류와 복사는 다음 시간에 자세히 배워요.</div>
@@ -333,7 +337,7 @@ body.stu .stu-only{display:block}
     <div class="mid" style="line-height:1.7">온도가 같아도 열을 잘<span class="blank" data-s="1" style="min-width:110px"><i class="no">4</i><b class="ans">전도</b></span>하는 물체는 손의 열을 빨리 가져가서 더 차갑게 느껴진다.</div>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
-  <div class="script">위의 물체를 하나씩 눌러 손을 대 보세요. 물체는 모두 15 ℃이고 손은 33 ℃예요. 손바닥이 느끼는 온도는 손과 물체가 맞닿은 면의 온도예요. 이 값은 피부와 각 물질의 실제 열 성질(열을 잘 전도하는 정도, 밀도, 비열)로 계산했어요. 누른 물체는 오른쪽 표에 쌓이니 한번에 비교해 보세요. 스티로폼과 나무는 맞닿은 면이 30 ℃ 가까이라 별로 안 차갑고, 철과 구리는 16 ℃ 가까이라 아주 차가워요. 노란 점은 손에서 물체로 빠져나가는 열이에요. 차가운 기운이 손으로 오는 게 아니라 손의 열이 빠져나가는 거예요. (1단계) 온도가 같아도 열을 잘 전도하는 물체가 손의 열을 빨리 가져가서 더 차갑게 느껴져요.</div>
+  <div class="script">위의 물체를 하나씩 눌러 손을 대 보세요. 물체는 모두 15 ℃이고 손은 33 ℃예요. 손바닥이 느끼는 온도는 손과 물체가 맞닿은 면의 온도예요. 이 값은 피부와 각 물질의 실제 열 성질(열을 잘 전도하는 정도, 밀도, 비열)로 계산했어요. 누른 물체는 오른쪽 표에 쌓이니 한번에 비교해 보세요. 스티로폼과 나무는 맞닿은 면이 30 ℃ 가까이라 별로 안 차갑고, 철과 구리는 16 ℃ 가까이라 아주 차가워요. 손가락 아래 흔들리는 색 입자는 접촉면에서 물체 속으로 전도되는 모습이에요. 금속처럼 전도가 빠른 물체일수록 식는 효과가 더 깊고 빠르게 퍼져서 손의 열을 더 빨리 가져가요. 차가운 기운이 손으로 오는 게 아니라 손의 열이 빠져나가는 거예요. (1단계) 온도가 같아도 열을 잘 전도하는 물체가 손의 열을 빨리 가져가서 더 차갑게 느껴져요.</div>
 </section>
 
 <!-- ============ 3. 생활 속 전도 ============ -->
@@ -983,7 +987,7 @@ try{
     c.fillStyle='#2c2c2e';c.beginPath();c.roundRect(x0-50,y0-50,NC*sp+40,NR*sp+40,24);c.fill();
     P.forEach(function(p,i){var Tj=T[p[0]],A=amp(Tj),x=x0+p[0]*sp+A*Math.sin(p[4]*t+p[2]),y=y0+p[1]*sp+A*Math.cos(p[5]*t+p[3]);
       var isT=tr&&p[0]===12&&p[1]===1;if(isT){trail.push([x,y]);if(trail.length>90)trail.shift()}
-      c.fillStyle=isT?'#FFD60A':'#c4c9cf';c.beginPath();c.arc(x,y,22,0,6.2832);c.fill();c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(x-7,y-7,7,0,6.2832);c.fill()});
+      c.fillStyle=isT?'#FFD60A':tCol2(Tj,20,300);c.beginPath();c.arc(x,y,22,0,6.2832);c.fill();c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(x-7,y-7,7,0,6.2832);c.fill()});
     if(tr&&trail.length>1){c.strokeStyle='#FFD60A';c.lineWidth=2;c.beginPath();trail.forEach(function(q,i){i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.stroke()}
     /* 온도 띠 */
     for(var j=0;j<NC;j++){c.fillStyle=irColor((T[j]-20)/280);c.fillRect(x0-sp/2+j*sp,y0+NR*sp+10,sp,40)}
@@ -1077,7 +1081,7 @@ try{
     if(mode==='rod')for(var k=0;k<6;k++){var h=dt/6,N=rodT.slice();for(var i=0;i<NR;i++){var L=i?rodT[i-1]:300,R2=i<NR-1?rodT[i+1]:rodT[i];N[i]=rodT[i]+h*(3*(L-2*rodT[i]+R2)-.03*(rodT[i]-20))}rodT=N}
     if(mode==='pot')Fl.step(.35);
     scene();rf=requestAnimationFrame(loop)}
-  $$('#sc-fire [data-f3]').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.f3;$$('#sc-fire [data-f3]').forEach(function(x){x.classList.toggle('sel',x===b)});if(mode==='rod')rodReset()})});
+  $$('#sc-fire [data-f3]').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.f3;b.classList.add('seen');$$('#sc-fire [data-f3]').forEach(function(x){x.classList.toggle('sel',x===b)});var h=$('#sc-fire .pickhint');if(h)h.style.display='none';if(mode==='rod')rodReset()})});
   reg('sc-fire',{enter:function(){run=true;loop.l=0;rf=requestAnimationFrame(loop)},leave:function(){run=false;cancelAnimationFrame(rf)}});
   scene();
 })();
@@ -1100,10 +1104,15 @@ function finger(c,x,tip){var g=c.createLinearGradient(x-40,0,x+40,0);g.addColorS
   function draw(){c.clearRect(0,0,W,H);if(!sel){label(c,'위에서 물체를 하나 눌러 보세요',W/2,H/2,'#a1a1a6',30);return}
     var e=EFF[sel],Tc=(ES*TS+e*TO)/(ES+e),q=ES*e/(ES+e);shown+=(Tc-shown)*.06;
     /* 물체 */rr(c,80,420,560,170,20,MATC[sel]);label(c,sel,360,525,'rgba(0,0,0,.55)',46);
-    /* 손가락 하나를 위에서 물체에 대고 있는 모습 (손등 쪽은 화면 위로 이어짐) */
+    /* 손가락 하나를 위에서 물체에 대고 있는 모습 */
     finger(c,360,418);
-    /* 손가락 끝에서 물체로 빠져나가는 열 (노란 점, 많을수록 빨리 빠져나감) */
-    var n=Math.round(3+30*Math.min(1,q/1000));for(var k=0;k<n;k++){var ph=((t*1.1+k/n)%1),ang=(k/n-.5)*2.2,x=360+Math.sin(ang)*ph*120,y=418+Math.cos(ang)*ph*110;c.globalAlpha=1-ph;dot(c,x,y,5,'#FFD60A')}c.globalAlpha=1;
+    /* 접촉면의 전도 사슬: 손가락 쪽(33℃)에서 접촉면 온도(Tc)로, 물체 속 깊이 들어갈수록 물체 온도(15℃)로 바뀜.
+       금속처럼 전도가 빠른(e가 큰) 물체일수록 식는 효과가 더 깊고 빠르게 퍼짐 · 노란 "꾸러미"가 아니라
+       16쪽(열의 이동)과 같은 흔들리는 색 입자 사슬로 표현 */
+    var pen=18+120*Math.min(1,e/24000),N=7;
+    for(var k=0;k<N;k++){var d=k/(N-1)*140,Tk=TO+(Tc-TO)*Math.exp(-d/pen),A=1.5+7*Math.min(1,q/900)*Math.exp(-d/pen),
+      px=360+A*Math.sin(t*(9+6*q/1000)+k*1.6),py=418+10+d*1.05+A*Math.cos(t*(8+5*q/1000)+k*1.3+1);
+      dot(c,px,py,10-k*.4,tCol2(Tk,TO,TS))}
     /* 온도계 */thermoC(c,740,140,380,(shown-10)/25,'#FF453A');for(var T=10;T<=35;T+=5){var y=140+380-(380-8)*(T-10)/25;c.fillStyle='#8e8e93';c.fillRect(752,y,14,2);label(c,T+'',790,y+8,'#a1a1a6',20,'left')}
     label(c,'손이 느끼는 온도',740,100,'#a1a1a6',24);label(c,shown.toFixed(1)+' ℃',740,70,Tc<22?'#64D2FF':'#FFB36B',40);
     label(c,'손가락 33 ℃',190,330,'#e0a66b',26);label(c,'물체 15 ℃',360,640,'#a1a1a6',24)}
@@ -1185,7 +1194,11 @@ COVER=function(c,W,H,t){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'
 END=[
  function(c,w,h,t){var n=12,f=(t%5)/5;for(var r=0;r<3;r++)for(var i=0;i<n;i++){var T=Math.max(0,1-(i/n)/Math.max(.05,f*1.4)),a=1+7*T;dot(c,40+i*36+a*Math.sin(t*14+i+r),90+r*55+a*Math.cos(t*12+i*2+r),12,tCol2(T,0,1))}flame(c,20,280,.3,t)},
  function(c,w,h,t){var f=(t%7)/7;[['구리',1],['철',.45],['유리',.05]].forEach(function(r,i){var y=60+i*80;for(var x=0;x<320;x+=8){var T=Math.max(0,1-x/320/Math.max(.02,f*r[1]*1.6));c.fillStyle=irColor(.05+.9*T);c.fillRect(110+x,y,8,34)}label(c,r[0],95,y+27,'#f5f5f7',24,'right')});c.fillStyle='#FF453A';c.fillRect(104,50,6,210)},
- function(c,w,h,t){rr(c,40,120,240,70,30,'#6e6e73');rr(c,280,135,160,40,20,'#2c2c2e');flame(c,150,250,.35,t);var n=8;for(var i=0;i<n;i++){var ph=(t*.8+i/n)%1;c.globalAlpha=1-ph;dot(c,120+ph*160,155,6,'#FFD60A')}c.globalAlpha=1;label(c,'플라스틱 손잡이: 열이 잘 안 와요',w/2,60,'#d1d1d6',22)}];
+ function(c,w,h,t){var f=(t%6)/6,NM=10,NP=8,rM=Math.min(1,f*3),rP=Math.max(0,Math.min(1,(f-.3)*.5));
+   flame(c,36,250,.32,t);rr(c,52,150,220,42,10,'#8a8f96');rr(c,268,160,150,22,10,'#3a3a3c');
+   for(var i=0;i<NM;i++){var T=Math.max(0,1-(i/NM)/Math.max(.05,rM)),A=1+6*T,x=66+i*20+A*Math.sin(t*14+i),y=171+A*Math.cos(t*12+i*2);dot(c,x,y,10,tCol2(T,0,1))}
+   for(var j=0;j<NP;j++){var T2=rP>0?Math.max(0,.18*(1-j/NP/Math.max(.05,rP))):0,A2=1+2*T2,x2=276+j*18+A2*Math.sin(t*10+j),y2=171+A2*Math.cos(t*9+j);dot(c,x2,y2,8,tCol2(T2,0,1))}
+   label(c,'금속: 잘 전달',108,108,'#FF9F0A',19,'left');label(c,'손잡이: 거의 안 옴',w-6,108,'#a1a1a6',19,'right')}];
 
 runScenes();
 }catch(e){console.warn("sim block skipped",e&&e.message)}
@@ -1195,7 +1208,7 @@ var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
 if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
 })();
 </script>
-<script src="heat-games.js?v=20261202a"></script>
-<script type="module" src="../live-tv.js?v=20261202a"></script>
+<script src="heat-games.js?v=20261202b"></script>
+<script type="module" src="../live-tv.js?v=20261202b"></script>
 </body>
 </html>
