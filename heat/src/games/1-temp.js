@@ -9,16 +9,18 @@ const H1 = { gate: true, id: 'temp', n: 1, title: '온도 탐정', link: '1차�
   note: '기록 기준: 5단계를 모두 맞히는 데 걸린 시간이에요. 틀리면 5초가 더해져요. 입자의 빠르기는 실제 비율 그대로예요.',
   better: 'low', fmt: (v) => v.toFixed(1) + '초',
   rounds: [[-170, 30, 400], [-100, 50, 300], [-50, 60, 220], [-20, 70, 200], [0, 80, 180]],
-  ui() { return '<button class="gb gh" data-r="trail">자취 보기</button><button class="gb gh" data-r="undo">다시 고르기</button>'; },
+  ui() { return '<button class="gb gh" data-r="trail">자취 보기</button><button class="gb gh" data-r="undo">다시 고르기</button><button class="gb" data-r="next" style="display:none">다음 단계 → <span data-r=nexttxt></span></button>'; },
   bind() {
     CTL.querySelector('[data-r=trail]').onclick = (e) => { this.trail = !this.trail; e.target.style.background = this.trail ? '#0A84FF' : ''; e.target.style.color = this.trail ? '#fff' : ''; this.B.forEach((b) => (b.tr = [])); };
     CTL.querySelector('[data-r=undo]').onclick = () => { if (!this.lock) { this.pick = []; this.draw(); } };
+    CTL.querySelector('[data-r=next]').onclick = () => this.advance();
   },
   init() { this.r = 0; this.t = 0; this.pen = 0; this.trail = this.trail || false; this.lock = false; this.newRound(); this.timer(); },
   geo(i) { const w = (W - 80) / 3; return { x: 20 + i * (w + 20), y: 70, w: w, h: H - 160 }; },
   newRound() {
     const T = this.rounds[this.r].slice(); for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [T[i], T[j]] = [T[j], T[i]]; }
     this.pick = []; this.reveal = false; this.lock = false;
+    const nb = CTL.querySelector('[data-r=next]'); if (nb) nb.style.display = 'none';
     this.B = T.map((Tc, i) => { const g = this.geo(i), n = 22, r = 8, p = [], s = 95 * vMean(Tc) / vMean(20) / Math.sqrt(Math.PI / 2);
       for (let k = 0; k < n; k++) p.push({ x: r + (k % 5 + .5) * (g.w - 2 * r) / 5, y: r + (Math.floor(k / 5) + .5) * (g.h - 2 * r) / 5, vx: randn() * s, vy: randn() * s });
       return { T: Tc, g: g, p: p, r: r, tr: [] }; });
@@ -38,8 +40,12 @@ const H1 = { gate: true, id: 'temp', n: 1, title: '온도 탐정', link: '1차�
   check() {
     const ok = this.pick.every((i, k) => k === 0 || this.B[this.pick[k - 1]].T > this.B[i].T);
     if (!ok) { this.pen += 5; msg('틀렸어요! 5초가 더해져요. 다시 골라 보세요.', 'no'); this.lock = true; setTimeout(() => { this.pick = []; this.lock = false; }, 900); return; }
-    this.reveal = true; this.lock = true; msg((this.r + 1) + '단계 정답! 실제 온도를 확인해요.', 'ok');
-    setTimeout(() => { this.r++; if (this.r >= this.rounds.length) { this.done = true; this.draw(); const v = Math.round((this.t + this.pen) * 10) / 10; finish(v, '걸린 시간 ' + this.t.toFixed(1) + '초 + 틀려서 더한 시간 ' + this.pen + '초'); return; } this.newRound(); msg(''); }, 1800);
+    this.reveal = true; this.lock = true; msg((this.r + 1) + '단계 정답! 실제 온도를 확인하고 「다음 단계」를 눌러요.', 'ok');
+    const nb = CTL.querySelector('[data-r=next]'); if (nb) { nb.style.display = ''; nb.querySelector('[data-r=nexttxt]').textContent = (this.r + 1 >= this.rounds.length) ? '결과 보기' : (this.r + 2) + '단계'; }
+  },
+  advance() {
+    const nb = CTL.querySelector('[data-r=next]'); if (nb) nb.style.display = 'none';
+    this.r++; if (this.r >= this.rounds.length) { this.done = true; this.draw(); const v = Math.round((this.t + this.pen) * 10) / 10; finish(v, '걸린 시간 ' + this.t.toFixed(1) + '초 + 틀려서 더한 시간 ' + this.pen + '초'); return; } this.newRound(); msg('');
   },
   draw() {
     cx.clearRect(0, 0, W, H);

@@ -27,34 +27,49 @@ try{
     else{c.fillStyle='#a1a1a6';c.textAlign='center';c.font='600 26px Pretendard Variable, system-ui';c.fillText('「넣기」를 누르면 두 물의 온도가 그려져요',GW/2,GH/2)}}
   /* 열량계 단면 */
   var K=$('#eqCal'),KW=520,KH=800,k=hiDPI(K,KW,KH),OUT=[48,250,472,760],CUP=[150,300,370,690],INW=[160,350,360,680],parts=[],kt=0,krf=0,arrows=0;
+  var OUTY0=OUT[1],ABOVE=-(OUTY0+260),cupY=ABOVE,dropping=false,dropT=0,splash=0;
   function inR(x,y,R){return x>R[0]&&x<R[2]&&y>R[1]&&y<R[3]}
   function seed(){parts=[];for(var i=0;i<110;i++){var x,y;do{x=OUT[0]+8+Math.random()*(OUT[2]-OUT[0]-16);y=OUT[1]+8+Math.random()*(OUT[3]-OUT[1]-16)}while(inR(x,y,[CUP[0]-8,CUP[1]-8,CUP[2]+8,CUP[3]+8]));var a=Math.random()*6.283;parts.push({x:x,y:y,dx:Math.cos(a),dy:Math.sin(a),w:0})}
     for(var j=0;j<55;j++){var a2=Math.random()*6.283;parts.push({x:INW[0]+8+Math.random()*(INW[2]-INW[0]-16),y:INW[1]+8+Math.random()*(INW[3]-INW[1]-16),dx:Math.cos(a2),dy:Math.sin(a2),w:1})}}
   function vis(T){var r=vMean(T)/vMean(25);return 70*(1+(ex?5:1)*(r-1))}
+  /* 물의 양(질량) 표시 막대: 각 물 종류 g값에 비례해 채워짐 */
+  function gauge(x,y,h,m,col,lab){var lv=h*Math.max(0,Math.min(1,(m-100)/300));k.strokeStyle='#5a5a5e';k.lineWidth=2;k.strokeRect(x,y,22,h);k.fillStyle=col;k.fillRect(x+2,y+h-lv+2,18,lv-4);label(k,m+' g',x+11,y+h+22,'#d1d1d6',17,'center')}
   function kdraw(dt){k.clearRect(0,0,KW,KH);
-    /* 뚜껑 · 몸통 */
-    rr(k,28,214,464,566,26,'#e8e3d6');rr(k,40,226,440,544,20,'#cfc8b6');rr(k,18,190,484,40,12,'#bdb6a2');
+    var cy=cupY; /* 컵이 넣어지기 전/애니메이션 중인 세로 오프셋 */
+    if(dropping){dropT=Math.min(1,dropT+dt/0.85);var e=1-Math.pow(1-dropT,3);cupY=ABOVE*(1-e);
+      if(dropT>=1){dropping=false;cupY=0;splash=1;run=true;loop.l=0;rf=requestAnimationFrame(loop)}
+      cy=cupY}
+    if(splash>0)splash=Math.max(0,splash-dt*1.6);
+    /* 뚜껑 · 몸통 (컵을 넣기 전엔 뚜껑이 열려 있는 느낌으로 입구만 표시) */
+    rr(k,28,214,464,566,26,'#e8e3d6');rr(k,40,226,440,544,20,'#cfc8b6');
     k.fillStyle='#2a2a2e';k.fillRect(OUT[0],OUT[1],OUT[2]-OUT[0],OUT[3]-OUT[1]);
     var vh=vis(Tn[0]),vc=vis(Tn[1]);
-    parts.forEach(function(q){var v=q.w?vc:vh,nx=q.x+q.dx*v*dt,ny=q.y+q.dy*v*dt;
-      if(q.w){if(nx<INW[0]+7||nx>INW[2]-7)q.dx*=-1;else q.x=nx;if(ny<INW[1]+7||ny>INW[3]-7)q.dy*=-1;else q.y=ny}
-      else{if(nx<OUT[0]+7||nx>OUT[2]-7){q.dx*=-1}else if(inR(nx,q.y,[CUP[0]-7,CUP[1]-7,CUP[2]+7,CUP[3]+7])){q.dx*=-1}else q.x=nx;
-        if(ny<OUT[1]+7||ny>OUT[3]-7){q.dy*=-1}else if(inR(q.x,ny,[CUP[0]-7,CUP[1]-7,CUP[2]+7,CUP[3]+7])){q.dy*=-1}else q.y=ny}
-      dot(k,q.x,q.y,7,tCol2(q.w?Tn[1]:Tn[0],5,90))});
-    /* 알루미늄 컵 */
-    k.fillStyle='#b9bec5';k.fillRect(CUP[0],CUP[1],10,CUP[3]-CUP[1]);k.fillRect(CUP[2]-10,CUP[1],10,CUP[3]-CUP[1]);k.fillRect(CUP[0],CUP[3]-10,CUP[2]-CUP[0],10);
-    /* 열 이동 화살표 (컵 벽을 지나) */
-    var d=Tn[0]-Tn[1],w=Math.min(9,Math.abs(d)/9);if(Math.abs(d)>.4){var sg=d>0?1:-1;[[CUP[0]-34,480,CUP[0]+30,480],[CUP[2]+34,560,CUP[2]-30,560],[260,CUP[3]+40,260,CUP[3]-26]].forEach(function(a){if(sg>0)arrow(k,a[0],a[1],a[2],a[3],'#FFD60A',2+w);else arrow(k,a[2],a[3],a[0],a[1],'#FFD60A',2+w)})}
+    /* 바깥 물(뜨거운 물, w=0): 컵이 들어와 있을 때만 그 자리를 피해 움직임 */
+    parts.forEach(function(q){if(q.w)return;var v=vh,blocked=cy>-4,nx=q.x+q.dx*v*dt,ny=q.y+q.dy*v*dt;
+      if(nx<OUT[0]+7||nx>OUT[2]-7){q.dx*=-1}else if(blocked&&inR(nx,q.y,[CUP[0]-7,CUP[1]-7,CUP[2]+7,CUP[3]+7])){q.dx*=-1}else q.x=nx;
+      if(ny<OUT[1]+7||ny>OUT[3]-7){q.dy*=-1}else if(blocked&&inR(q.x,ny,[CUP[0]-7,CUP[1]-7,CUP[2]+7,CUP[3]+7])){q.dy*=-1}else q.y=ny;
+      dot(k,q.x,q.y,7,tCol2(Tn[0],5,90))});
+    /* 알루미늄 컵과 안의 찬물(w=1): cy만큼 올려서 그려 바깥에서 내려오는 것처럼 보이게 */
+    if(!dropping)parts.forEach(function(q){if(!q.w)return;var v=vc,nx=q.x+q.dx*v*dt,ny=q.y+q.dy*v*dt;
+      if(nx<INW[0]+7||nx>INW[2]-7)q.dx*=-1;else q.x=nx;if(ny<INW[1]+7||ny>INW[3]-7)q.dy*=-1;else q.y=ny});
+    parts.forEach(function(q){if(!q.w)return;dot(k,q.x,q.y+cy,7,tCol2(Tn[1],5,90))});
+    k.fillStyle='#b9bec5';k.fillRect(CUP[0],CUP[1]+cy,10,CUP[3]-CUP[1]);k.fillRect(CUP[2]-10,CUP[1]+cy,10,CUP[3]-CUP[1]);k.fillRect(CUP[0],CUP[3]-10+cy,CUP[2]-CUP[0],10);
+    if(cy<-4){label(k,'↓ 넣는 중',(CUP[0]+CUP[2])/2,CUP[1]+cy-16,'#FFD60A',20,'center')}
+    /* 착수 물보라 */
+    if(splash>0){k.strokeStyle='rgba(255,255,255,'+(splash*.8)+')';k.lineWidth=3;for(var si=0;si<3;si++){var rad=(1-splash)*70+si*18;k.beginPath();k.ellipse((CUP[0]+CUP[2])/2,CUP[1]-4,rad,rad*.22,0,0,6.2832);k.stroke()}}
+    /* 열 이동 화살표 (컵 벽을 지나, 컵이 자리 잡은 뒤에만) */
+    if(cy>=-4&&!dropping){var d=Tn[0]-Tn[1],w=Math.min(9,Math.abs(d)/9);if(Math.abs(d)>.4){var sg=d>0?1:-1;[[CUP[0]-34,480,CUP[0]+30,480],[CUP[2]+34,560,CUP[2]-30,560],[260,CUP[3]+40,260,CUP[3]-26]].forEach(function(a){if(sg>0)arrow(k,a[0],a[1],a[2],a[3],'#FFD60A',2+w);else arrow(k,a[2],a[3],a[0],a[1],'#FFD60A',2+w)})}}
     /* 온도 센서 */
     k.fillStyle='#d1d1d6';k.fillRect(90,120,8,220);k.fillRect(250,120,8,300);
-    label(k,'뜨거운 물 '+Tn[0].toFixed(1)+' ℃',20,48,'#FF8A65',26,'left');label(k,'찬물 '+Tn[1].toFixed(1)+' ℃',20,90,'#7cc4ff',26,'left');
-    label(k,'열량계',KW/2,KH-4,'#a1a1a6',20);label(k,'알루미늄 컵',260,CUP[1]-12,'#d1d1d6',18)}
+    label(k,'뜨거운 물 '+Tn[0].toFixed(1)+' ℃',20,48,'#FF8A65',26,'left');label(k,'찬물(컵 속) '+Tn[1].toFixed(1)+' ℃',20,90,'#7cc4ff',26,'left');
+    gauge(392,36,130,+s.M1.value,'#FF8A65','');gauge(450,36,130,+s.M2.value,'#7cc4ff','');
+    label(k,'열량계',KW/2,KH-4,'#a1a1a6',20);if(cy>=-4)label(k,'알루미늄 컵',260,CUP[1]+cy-12,'#d1d1d6',18)}
   function kloop(ts){var last=kloop.l||ts,dt=Math.min(.05,(ts-last)/1000);kloop.l=ts;kdraw(dt);krf=requestAnimationFrame(kloop)}
   function cur(){var p=P();return twoBody(p.T1,p.T2,p.C1,p.C2,HA,t)}
   function loop(tt){var last=loop.l||tt,dt=Math.min(.05,(tt-last)/1000);loop.l=tt;if(!run)return;t=Math.min(TMAX,t+dt*SPEED);var r=cur();Tn=[r[0],r[1]];hist.push([t,r[0],r[1]]);draw();if(t<TMAX)rf=requestAnimationFrame(loop);else run=false}
-  function reset(){run=false;cancelAnimationFrame(rf);t=0;hist=[];var p=P();Tn=[p.T1,p.T2];draw()}
+  function reset(){run=false;dropping=false;cupY=ABOVE;cancelAnimationFrame(rf);t=0;hist=[];var p=P();Tn=[p.T1,p.T2];draw()}
   Object.keys(s).forEach(function(kk){s[kk].addEventListener('input',function(){o[kk].textContent=this.value+(kk[0]==='T'?' ℃':' g');reset()})});
-  $('#eqGo').addEventListener('click',function(){reset();run=true;loop.l=0;rf=requestAnimationFrame(loop)});
+  $('#eqGo').addEventListener('click',function(){reset();seed();dropping=true;dropT=0});
   $('#eqRe').addEventListener('click',reset);
   $('#eqEx').addEventListener('click',function(){ex=!ex;this.classList.toggle('on',ex);$$('#sc-exp .exS').forEach(function(e){e.classList.toggle('on',ex)})});
   seed();reset();kdraw(0);
@@ -63,24 +78,47 @@ try{
 }catch(e){console.warn(e)}
 
 try{
-/* 2. 열평형에서도 열은 오간다 (모형) */
+/* 2. 열평형에서도 열은 오간다 (모형) · 자바실험실(javalab.org/ko/conduction) 방식 참고:
+   "에너지 꾸러미"라는 가상의 알갱이가 날아다니는 대신, 두 물체가 맞닿은 경계에서
+   입자끼리 실제로 부딪치며 운동을 주고받아 색(=온도)이 점점 퍼져 나가는 것으로 표현.
+   열평형 뒤에도 경계에서는 계속 양방향으로 부딪침이 일어난다는 것을 불꽃으로 보여 줌. */
 (function(){var cv=$('#balCv');if(!cv)return;
-  var W=1100,H=760,c=hiDPI(cv,W,H),TA0=80,TB0=20,TA=80,TB=20,t=0,run=false,rf=0,pk=[],acc=[0,0],cnt=[[],[]],touch=false,EX=30;
-  var sites=[];for(var a=0;a<8;a++)for(var b=0;b<14;b++){var x=110+b*64+(b>=7?20:0),y=170+a*64;sites.push([x,y,b<7?0:1,Math.random()*6.3,Math.random()*6.3,8+Math.random()*5,9+Math.random()*5])}
-  function rate(T){return 6+0.25*(T-20)} /* 1초에 경계를 넘는 꾸러미 수(모형): 온도가 높을수록 많이 내보냄 */
-  function amp(T){return 3*(1+EX*(Math.sqrt((T+273.15)/293.15)-1))}
-  function draw(){c.clearRect(0,0,W,H);var gap=touch?0:60;
-    [[0,TA,'#3a1d16','#ff9e80','A'],[1,TB,'#0f2a44','#7cc4ff','B']].forEach(function(q){var x0=q[0]?560+gap/2:80-gap/2;c.fillStyle=q[2];c.beginPath();c.roundRect(x0,130,460,540,18);c.fill();
-      c.fillStyle='#f5f5f7';c.font='700 34px Pretendard Variable, system-ui';c.textAlign='center';c.fillText(q[4]+'  '+q[1].toFixed(1)+' ℃',x0+230,110)});
-    sites.forEach(function(p){var T=p[2]?TB:TA,A=amp(T),sx=p[2]?gap/2:-gap/2;c.fillStyle=p[2]?'#7cc4ff':'#ff9e80';c.beginPath();c.arc(p[0]+sx+A*Math.sin(p[5]*t+p[3]),p[1]+A*Math.cos(p[6]*t+p[4]),20,0,6.2832);c.fill()});
-    pk.forEach(function(k){var f=k.a/0.7,x=k.d>0?540+f*180:580-f*180;c.fillStyle=k.d>0?'#FFD60A':'#d9f2ff';c.globalAlpha=1-f*.6;c.beginPath();c.arc(x,k.y,9,0,6.2832);c.fill();c.globalAlpha=1});
-    if(touch){c.strokeStyle='rgba(255,214,10,.5)';c.setLineDash([8,8]);c.lineWidth=3;c.beginPath();c.moveTo(560,130);c.lineTo(560,670);c.stroke();c.setLineDash([])}}
+  var W=1100,H=760,c=hiDPI(cv,W,H),ROWS=8,COLS=14,TA0=80,TB0=20,t=0,run=false,rf=0,touch=false,slide=0,EX=16,ALPHA=1.5;
+  var T=[],sites=[];
+  for(var a=0;a<ROWS;a++){T[a]=[];for(var b=0;b<COLS;b++){T[a][b]=b<COLS/2?TA0:TB0;
+    var x=110+b*64+(b>=7?20:0),y=170+a*64;sites.push({a:a,b:b,x:x,y:y,p1:Math.random()*6.3,p2:Math.random()*6.3,f1:8+Math.random()*5,f2:9+Math.random()*5})}}
+  var sparks=[],acc=[0,0],cnt=[[],[]];
+  function amp(Tc){return 3*(1+EX*(Math.sqrt((Tc+273.15)/293.15)-1))}
+  function diffuse(dt){var k=ALPHA*dt,N=[];for(var a=0;a<ROWS;a++){N[a]=[];for(var b=0;b<COLS;b++){
+      var up=T[a>0?a-1:a][b],dn=T[a<ROWS-1?a+1:a][b],lf=T[a][b>0?b-1:b],rg=T[a][b<COLS-1?b+1:b];
+      N[a][b]=T[a][b]+k*(up+dn+lf+rg-4*T[a][b])}}
+    T=N}
+  function avgCol(b){var s=0;for(var a=0;a<ROWS;a++)s+=T[a][b];return s/ROWS}
+  function lo(){return Math.min(TA0,TB0)} function hi(){return Math.max(TA0,TB0)}
+  function draw(){c.clearRect(0,0,W,H);var gap=touch?60*(1-slide):60;
+    c.strokeStyle='#3a3a3c';c.lineWidth=2;c.beginPath();c.roundRect(80-gap/2,130,460,540,18);c.stroke();
+    c.beginPath();c.roundRect(560+gap/2,130,460,540,18);c.stroke();
+    c.fillStyle='#f5f5f7';c.font='700 34px Pretendard Variable, system-ui';c.textAlign='center';
+    c.fillText('A  '+avgAll(0).toFixed(1)+' ℃',(80-gap/2)+230,110);c.fillText('B  '+avgAll(1).toFixed(1)+' ℃',(560+gap/2)+230,110);
+    sites.forEach(function(p){var Tc=T[p.a][p.b],A=amp(Tc),sx=p.b>=COLS/2?gap/2:-gap/2,col=tCol2(Tc,lo(),hi());
+      c.fillStyle=col;c.beginPath();c.arc(p.x+sx+A*Math.sin(p.f1*t+p.p1),p.y+A*Math.cos(p.f2*t+p.p2),19,0,6.2832);c.fill()});
+    /* 경계에서 입자끼리 부딪치는 순간의 불꽃 (양방향으로 계속 일어남) */
+    sparks.forEach(function(s){var f=s.a/0.4;c.globalAlpha=1-f;c.strokeStyle='#FFD60A';c.lineWidth=3;
+      for(var i=0;i<4;i++){var ang=i*1.571+f*2;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(s.x+Math.cos(ang)*(10+f*16),s.y+Math.sin(ang)*(10+f*16));c.stroke()}
+      c.fillStyle=s.d>0?'#FF8A65':'#7cc4ff';c.globalAlpha=1-f;c.font='700 20px system-ui';c.textAlign='center';c.fillText(s.d>0?'→':'←',s.x,s.y-24);c.globalAlpha=1});}
+  function avgAll(side){var s=0,n=0;for(var a=0;a<ROWS;a++)for(var b=0;b<COLS;b++)if((side===0)===(b<COLS/2)){s+=T[a][b];n++}return s/n}
   function loop(tt){var last=loop.l||tt,dt=Math.min(.05,(tt-last)/1000);loop.l=tt;if(!run)return;t+=dt;
-    if(touch){var r=twoBody(TA0,TB0,1,1,0.12,t-loop.t0);TA=r[0];TB=r[1];
-      [rate(TA),rate(TB)].forEach(function(R,i){acc[i]+=R*dt;while(acc[i]>=1){acc[i]-=1;pk.push({d:i?-1:1,a:0,y:160+Math.random()*480});cnt[i].push(t)}});
-      cnt.forEach(function(q){while(q.length&&t-q[0]>1)q.shift()});$('#balF').textContent=cnt[0].length;$('#balR').textContent=cnt[1].length;var nn=cnt[0].length-cnt[1].length;$('#balN').textContent=(nn>0?'A → B ':nn<0?'B → A ':'')+Math.abs(nn)}
-    pk.forEach(function(k){k.a+=dt});pk=pk.filter(function(k){return k.a<.7});draw();rf=requestAnimationFrame(loop)}
-  function reset(){touch=false;TA=TA0;TB=TB0;pk=[];acc=[0,0];cnt=[[],[]];$('#balF').textContent='0';$('#balR').textContent='0';$('#balN').textContent='0';draw()}
+    if(touch&&slide<1){slide=Math.min(1,slide+dt/0.6)}
+    if(touch&&slide>=1){diffuse(dt);
+      var b6=Math.floor(COLS/2)-1,b7=Math.floor(COLS/2),v6=avgCol(b6),v7=avgCol(b7),flux=(v6-v7)*0.16,base=7;
+      var rAB=Math.max(.5,base+flux),rBA=Math.max(.5,base-flux);
+      [rAB,rBA].forEach(function(R,i){acc[i]+=R*dt;while(acc[i]>=1){acc[i]-=1;var row=Math.floor(Math.random()*ROWS);
+        sparks.push({x:550,y:170+row*64,a:0,d:i?-1:1});
+        cnt[i].push(t)}});
+      cnt.forEach(function(q){while(q.length&&t-q[0]>1)q.shift()});
+      $('#balF').textContent=cnt[0].length;$('#balR').textContent=cnt[1].length;var nn=cnt[0].length-cnt[1].length;$('#balN').textContent=(nn>0?'A → B ':nn<0?'B → A ':'')+Math.abs(nn)}
+    sparks.forEach(function(s){s.a+=dt});sparks=sparks.filter(function(s){return s.a<.4});draw();rf=requestAnimationFrame(loop)}
+  function reset(){touch=false;slide=0;for(var a=0;a<ROWS;a++)for(var b=0;b<COLS;b++)T[a][b]=b<COLS/2?TA0:TB0;sparks=[];acc=[0,0];cnt=[[],[]];$('#balF').textContent='0';$('#balR').textContent='0';$('#balN').textContent='0';draw()}
   $('#balGo').addEventListener('click',function(){reset();touch=true;loop.t0=t});
   $('#balRe').addEventListener('click',reset);
   reg('sc-bal',{enter:function(){if(!run){run=true;loop.l=0;rf=requestAnimationFrame(loop)}},leave:function(){run=false;cancelAnimationFrame(rf)}});
