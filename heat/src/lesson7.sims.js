@@ -73,6 +73,11 @@ try{
 /* 7. 바이메탈 (놋쇠 위, 철 아래 · 길이 6 cm · 두께 1 mm) */
 (function(){var cv=$('#bmCv');if(!cv)return;
   var W=1100,H=780,c=hiDPI(cv,W,H),T=20,mode='iron',EX=6,X0=200,Y0=330,L=600,LM=.06,SET={iron:170,fire:70};
+  /* 화재경보기가 실제로 울릴 때 나는 경보음(합성음), 꺼지면 멈춤 */
+  var aCtx=null,aTimer=null;
+  function beep(){try{var a=aCtx||(aCtx=new (window.AudioContext||window.webkitAudioContext)());var o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=1800;
+    g.gain.setValueAtTime(.0001,a.currentTime);g.gain.linearRampToValueAtTime(.16,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.22);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.25)}catch(e){}}
+  function alarmSet(on){if(on&&!aTimer){beep();aTimer=setInterval(beep,480)}else if(!on&&aTimer){clearInterval(aTimer);aTimer=null}}
   function kap(Tc){return 1.5*(19e-6-12e-6)*(Tc-20)/0.001}
   function defl(Tc){return EX*kap(Tc)*LM*LM/2*1000*10} /* 화면 px (1 mm = 10 px, 과장 EX배) */
   function draw(){c.clearRect(0,0,W,H);var d=defl(T),dS=defl(SET[mode]),show,on;
@@ -87,10 +92,11 @@ try{
     c.fillStyle='#3a3a3c';c.fillRect(X0+180,595,90,50);c.fillStyle='#fff';c.font='600 20px Pretendard Variable, system-ui';c.textAlign='center';c.fillText('전원',X0+225,627);
     if(mode==='iron'){c.fillStyle=on?'#FF453A':'#48484a';c.fillRect(X0+380,600,140,40);c.fillStyle='#fff';c.fillText('열선 '+(on?'켜짐':'꺼짐'),X0+450,627)}
     else{c.fillStyle=on?'#FF453A':'#48484a';c.beginPath();c.arc(X0+450,620,34,0,6.2832);c.fill();c.fillStyle='#fff';c.fillText(on?'따르릉!':'벨',X0+450,627)}
-    $('#bmMsg').innerHTML=mode==='iron'?(on?'전기가 흘러 다리미가 데워져요.':'<b style="color:#FF9F0A">'+SET.iron+' ℃를 넘어 접점이 떨어졌어요.</b> 전기가 끊겨 더 뜨거워지지 않아요.'):(on?'<b style="color:#FF453A">'+SET.fire+' ℃가 넘어 접점에 닿았어요!</b> 경보가 울려요.':'평소에는 접점에 닿지 않아요.')}
+    $('#bmMsg').innerHTML=mode==='iron'?(on?'전기가 흘러 다리미가 데워져요.':'<b style="color:#FF9F0A">'+SET.iron+' ℃를 넘어 접점이 떨어졌어요.</b> 전기가 끊겨 더 뜨거워지지 않아요.'):(on?'<b style="color:#FF453A">'+SET.fire+' ℃가 넘어 접점에 닿았어요!</b> 경보가 울려요.':'평소에는 접점에 닿지 않아요.')
+    alarmSet(mode==='fire'&&on)}
   $('#bmT').addEventListener('input',function(){T=+this.value;$('#bmTo').textContent=T+' ℃';draw()});
   $$('#sc-bim [data-bm]').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.bm;$$('#sc-bim [data-bm]').forEach(function(x){x.className='btn'+(x===b?'':' ghost')});draw()})});
-  draw();
+  draw();reg('sc-bim',{leave:function(){alarmSet(false)}});
 })();
 }catch(e){console.warn(e)}
 
@@ -155,7 +161,12 @@ try{(function(){var p=$('#u7Pick');if(!p)return;
       label(c,'굽은 부분이 휘며 늘어난 길이를 받아 줘요',540,210-ex*.3,'#FFD60A',24)}},
     {btn:'철근 콘크리트',how:['열팽창'],lines:['철근과 콘크리트는 열팽창 정도가 비슷해서 함께 늘어나요.','그래서 온도가 바뀌어도 서로 떨어지지 않아요.'],draw:function(c,W,H,t){var f=season(t),ex=f*40;sky(c,f);
       rr(c,80-ex/2,220,440+ex,200,10,'#9a9a9e');c.fillStyle='#7a4a2c';c.fillRect(100-ex/2,300,400+ex,14);c.fillRect(100-ex/2,340,400+ex,14);label(c,'철근 + 콘크리트',300,460,'#d1d1d6',24);
-      rr(c,580-ex/2,220,440+ex,200,10,'#9a9a9e');c.fillStyle='#c9a227';c.fillRect(600-ex*1.6,300,400+ex*3.2,14);label(c,'많이 늘어나는 재료였다면',800,460,'#d1d1d6',24);if(f>.3)label(c,'틈·금이 생겨요',800,270,'#FF453A',26)}},
+      rr(c,580-ex/2,220,440+ex,200,10,'#9a9a9e');c.fillStyle='#c9a227';c.fillRect(600-ex*1.6,300,400+ex*3.2,14);label(c,'많이 늘어나는 재료였다면',800,460,'#d1d1d6',24);
+      if(f>.3){var cg=Math.min(1,(f-.3)/.7),bx1=580-ex/2,bx2=580-ex/2+440+ex;
+        [[bx1,-1],[bx2,1]].forEach(function(q){for(var b=0;b<3;b++){var x0=q[0],y0=258+b*56,dir=q[1],cx=x0,cy=y0;
+          c.strokeStyle='#1c1c1e';c.lineWidth=2+2*cg;c.beginPath();c.moveTo(cx,cy);
+          for(var i=0;i<4;i++){cx+=dir*(4+9*cg);cy+=(i%2?1:-1)*(5+6*cg);c.lineTo(cx,cy)}c.stroke()}});
+        label(c,'틈·금이 생겨요',800,270,'#FF453A',26)}}},
     {btn:'안 열리는 병뚜껑',how:['열팽창'],lines:['금속 뚜껑은 유리병보다 많이 팽창해요.','뚜껑에 뜨거운 물을 부으면 뚜껑이 커져 틈이 생기고, 돌리면 쉽게 열려요.'],draw:function(c,W,H,t){var L=11,tt=t%L,ph=tt<2?0:tt<5?1:tt<8.5?2:3,heat=Math.max(0,Math.min(1,(tt-2)/2.5)),gw=heat*10,rot=ph>=2?(tt-5)*1.8:0,lift=ph===3?(tt-8.5)*60:0,cx=520;
       /* 유리병 */var g=c.createLinearGradient(cx-150,0,cx+150,0);g.addColorStop(0,'rgba(150,200,215,.55)');g.addColorStop(.3,'rgba(230,250,255,.7)');g.addColorStop(1,'rgba(120,170,190,.5)');c.fillStyle=g;c.beginPath();c.roundRect(cx-150,330,300,290,50);c.fill();
       c.fillStyle='rgba(240,180,60,.85)';c.beginPath();c.roundRect(cx-135,380,270,225,40);c.fill();label(c,'잼',cx,500,'#5a3000',30);
