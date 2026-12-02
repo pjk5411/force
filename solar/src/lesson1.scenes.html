@@ -37,14 +37,14 @@
 
 <!-- ============ 1. 여덟 행성 ============ -->
 <section class="scene s-black" id="sc-planets" data-title="1 · 여덟 행성의 특징" data-sec="1">
-  <div class="head"><div class="tag">1 태양계 구성 천체 · 행성</div><h1>태양에서 가까운 순서로, 여덟 행성</h1></div>
-  <svg id="plSvg" class="abs nonav" style="left:120px;top:200px" width="1680" height="440" viewBox="0 0 1680 440"></svg>
-  <div class="abs nonav" style="left:1440px;top:150px"><label class="tog" id="plReal"><i></i>실제 크기 비율</label></div>
+  <div class="head"><div class="tag">1 태양계 구성 천체 · 행성</div><h1>여덟 행성, 저마다의 하루</h1></div>
+  <canvas id="plCv" class="abs pbx nonav" style="left:120px;top:200px"></canvas>
+  <div class="abs nonav" style="left:980px;top:140px;display:flex;gap:18px;align-items:center"><button class="btn ghost plsp sel" id="plSp1" style="font-size:24px;padding:10px 20px">1초 = 8시간</button><button class="btn ghost plsp" id="plSp2" style="font-size:24px;padding:10px 20px">1초 = 5일</button><label class="tog" id="plReal"><i></i>실제 크기 비율</label></div>
   <div class="abs card" id="plCard" style="left:120px;top:660px;width:1680px;height:320px;padding:30px 44px">
     <div class="mid mute">행성을 눌러 보세요</div>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
-  <div class="script">태양에서 가까운 순서대로 수성, 금성, 지구, 화성, 목성, 토성, 천왕성, 해왕성이에요. 행성을 하나씩 눌러 특징을 확인해요. 오른쪽 위 「실제 크기 비율」을 켜면 실제 지름 비율대로 바뀌어요. 지구가 얼마나 작은지, 목성과 토성이 얼마나 큰지 비교해 보세요. 왼쪽 끝의 커다란 곡선은 태양의 가장자리예요. 태양 지름은 지구의 약 109배예요.</div>
+  <div class="script">태양에서 가까운 순서대로 수성, 금성, 지구, 화성, 목성, 토성, 천왕성, 해왕성이에요. 모든 행성이 실제 자전 주기 비율대로 돌고 있어요. 지구가 한 바퀴 돌 동안 목성은 두 바퀴 넘게 돌고, 수성과 금성은 거의 멈춘 것처럼 보이죠? 「1초 = 5일」로 바꾸면 수성과 금성이 도는 게 보여요. 금성은 다른 행성과 반대 방향으로 돌고, 천왕성은 누운 채로 굴러가듯 돌아요. 점선은 자전축이에요. 행성을 하나씩 눌러 특징을 확인해요. 오른쪽 위 「실제 크기 비율」을 켜면 실제 지름 비율대로 바뀌어요. 지구가 얼마나 작은지, 목성과 토성이 얼마나 큰지 비교해 보세요. 왼쪽 끝의 커다란 곡선은 태양의 가장자리예요. 태양 지름은 지구의 약 109배예요.</div>
 </section>
 
 <!-- ============ 1. 얼마나 넓을까 ============ -->
@@ -52,10 +52,10 @@
   <div class="head"><div class="tag">1 태양계 구성 천체 · 해 보기</div><h1>실제 비율로 태양에서 출발해 보자</h1></div>
   <div class="abs nonav" id="scPick" style="left:120px;top:205px;display:flex;gap:12px;align-items:center"><span class="mid mute" style="margin-right:6px">태양 =</span></div>
   <canvas id="scCv" class="abs pbx nonav" style="left:120px;top:290px"></canvas>
-  <div class="abs nonav" style="left:120px;top:870px;display:flex;gap:14px"><button class="btn" id="scGo">다음 행성으로 출발</button><button class="btn ghost" id="scRe">태양으로</button></div>
-  <div class="abs card" id="scInfo" style="left:640px;top:850px;width:1160px;padding:18px 30px;font-size:30px;line-height:1.5;min-height:120px"></div>
-  <div class="abs card st" data-s="1" style="left:1160px;top:300px;width:620px;padding:18px 28px;z-index:3">
-    <div class="mid" style="line-height:1.6;font-size:30px">천체의 크기에 비해 천체 사이의 거리는 매우<span class="blank" data-s="1" style="min-width:110px"><i class="no">4</i><b class="ans">멀다</b></span></div>
+  <div class="abs nonav" style="left:120px;top:795px;display:flex;flex-direction:column;gap:12px"><button class="btn" id="scGo" style="width:420px">다음 행성으로 출발</button><button class="btn ghost" id="scRe" style="width:420px">태양으로</button></div>
+  <div class="abs card" id="scInfo" style="left:580px;top:790px;width:1220px;padding:16px 30px;font-size:30px;line-height:1.5;min-height:106px"></div>
+  <div class="abs card st" data-s="1" style="left:580px;top:916px;width:1220px;padding:12px 30px">
+    <div class="mid" style="font-size:30px">천체의 크기에 비해 천체 사이의 거리는 매우<span class="blank" data-s="1" style="min-width:110px"><i class="no">4</i><b class="ans">멀다</b></span></div>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
   <div class="script">이번에는 크기와 거리를 실제 비율 그대로 지켜서 태양에서 출발해 볼게요. 화면 왼쪽의 커다란 공이 태양이에요. 「다음 행성으로 출발」을 누르면 실제 비율대로 날아가요. 한참을 날아가도 텅 빈 우주뿐이고, 도착한 지구는 점 하나만 해요. 위에서 태양을 어떤 공으로 바꿀지 고르면 아래에 모형 크기와 거리가 나와요. 태양을 아파트 높이(30 m)만 한 공으로 만들면, 지구는 축구공만 한데 3 km 넘게 떨어져 있어요. 해왕성은 거의 100 km, 다른 도시까지 가야 해요. 숫자를 외울 필요는 없어요. (1단계) 핵심은 이거예요. 천체의 크기에 비해 천체 사이의 거리는 매우 멀어요. 그래서 교과서 그림은 크기와 거리를 실제와 다르게 그린 거예요.</div>

@@ -6,7 +6,7 @@
 사용: python3 tools/build_gas.py <버전>   (저장소 루트에서)"""
 import json, re, sys, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = sys.argv[1] if len(sys.argv) > 1 else '20261201a'
+V = sys.argv[1] if len(sys.argv) > 1 else '20261202a'
 sys.path.insert(0, os.path.join(R, 'tools', 'gas'))
 from gas_spec import UNIT, LESSONS, GAMES
 

@@ -29,6 +29,13 @@ a.c .p{color:#a1a1a6;font-size:15px;margin-top:8px}
   <h1>차시 목록</h1>
   <div class="grid">
     <a class="c" href="lesson1.html"><div class="n">1차시</div><div class="t">태양계 구성 천체</div><div class="p">태양계 내려다보기, 태양계 가족, 여덟 행성, 축소 모형, 분류 흐름도 · 게임 천체 분류 레이스</div></a>
+    <a class="c" href="lesson2.html"><div class="n">2차시</div><div class="t">행성 관측과 행성 분류</div><div class="p">가상 망원경(달·목성 위성·토성 고리), 그래프로 두 무리 나누기, 탐사선 단면 모션 · 게임 탐사선 관제소</div></a>
+    <a class="c" href="lesson3.html"><div class="n">3차시</div><div class="t">태양의 표면과 대기</div><div class="p">투영판으로 흑점 이동 관측, 광구·쌀알 무늬(대류)·흑점 확대, 개기 일식으로 보는 채층·코로나·홍염·플레어 · 게임 흑점 추적</div></a>
+    <a class="c" href="lesson4.html"><div class="n">4차시</div><div class="t">태양 활동과 지구</div><div class="p">흑점 수 주기, 태양풍과 도달 시간, 오로라·통신·위성·정전 등 지구에 미치는 영향</div></a>
+    <a class="c" href="lesson5.html"><div class="n">5차시</div><div class="t">자전과 일주 운동</div><div class="p">지구의 자전 방향·속도, 방향별 별의 일주 운동, 회전의자 해 보기</div></a>
+    <a class="c" href="lesson6.html"><div class="n">6차시</div><div class="t">공전과 별자리 변화</div><div class="p">지구의 공전, 황도 12궁, 태양의 연주 운동, 같은 시각 별자리의 이동</div></a>
+    <a class="c" href="lesson7.html"><div class="n">7차시</div><div class="t">달의 위상</div><div class="p">달의 공전과 위상 변화, 음력 날짜에 따른 달의 모양과 위치, 달 모양 달력</div></a>
+    <a class="c" href="lesson8.html"><div class="n">8차시</div><div class="t">일식과 월식</div><div class="p">일식과 월식이 일어나는 배열과 위상, 볼 수 있는 지역, 붉은 달, 단원 마무리 게임</div></a>
   </div>
   <div class="row">
     <a href="../student.html">학생 입장 화면</a>
@@ -41,7 +48,7 @@ a.c .p{color:#a1a1a6;font-size:15px;margin-top:8px}
 </div>
 <script type="module">
 // 차시마다 성취기준 표시 (curriculum.js 와 자동으로 맞춰짐)
-import { LESSONS } from '../curriculum.js?v=20261201a';
+import { LESSONS } from '../curriculum.js?v=20261202a';
 document.querySelectorAll('a.c[href^="lesson"]').forEach((a) => {
   const n = (a.getAttribute('href').match(/lesson(\d+)/) || [])[1], l = LESSONS['solar-' + n];
   if (!l) return;

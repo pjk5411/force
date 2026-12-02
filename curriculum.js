@@ -84,6 +84,13 @@ export const UNITS = [
     // 차시를 만들 때마다 여기에 더해요 (2~8차시 예정)
     lessons: [
       { id: 'solar-1', n: 1, title: '태양계 구성 천체', std: ['9과07-01'] },
+      { id: 'solar-2', n: 2, title: '행성 관측과 행성 분류', std: ['9과07-01'] },
+      { id: 'solar-3', n: 3, title: '태양의 표면과 대기', std: ['9과07-02'] },
+      { id: 'solar-4', n: 4, title: '태양 활동과 지구', std: ['9과07-02'] },
+      { id: 'solar-5', n: 5, title: '자전과 일주 운동', std: ['9과07-03'] },
+      { id: 'solar-6', n: 6, title: '공전과 별자리 변화', std: ['9과07-03'] },
+      { id: 'solar-7', n: 7, title: '달의 위상', std: ['9과07-04'] },
+      { id: 'solar-8', n: 8, title: '일식과 월식', std: ['9과07-04'] },
     ],
   },
 ];
