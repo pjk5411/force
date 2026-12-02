@@ -4,9 +4,19 @@
 
 
 try{(function(){var sv=$('#mapSvg');if(!sv)return;
-  var C=[760,370],N=[[150,80,'#FF6A3D'],[150,300,'#FF6A3D'],[620,70,'#30D158'],[930,70,'#30D158'],[1240,130,'#30D158'],[1300,350,'#BF5AF2'],[420,600,'#64D2FF'],[1040,600,'#64D2FF']],s='';
-  N.forEach(function(n){s+='<line x1="'+C[0]+'" y1="'+C[1]+'" x2="'+(n[0]+120)+'" y2="'+(n[1]+40)+'" stroke="'+n[2]+'" stroke-width="6" stroke-linecap="round" opacity=".7"/>'});
-  sv.innerHTML=s})()}catch(e){console.warn(e)}
+  /* 가운데 「열」 상자 가장자리에서 각 개념 카드 가장자리까지 선을 잇고(카드 안으로 들어가지 않게), 카드가 나타날 때 선도 함께 나타남 */
+  var OX=120,OY=210,cen=$('#mapC');
+  function box(el){return {x:el.offsetLeft+el.offsetWidth/2,y:el.offsetTop+el.offsetHeight/2,hw:el.offsetWidth/2,hh:el.offsetHeight/2}}
+  function edge(b,dx,dy,gap){var t=Math.min(b.hw/Math.max(1e-6,Math.abs(dx)),b.hh/Math.max(1e-6,Math.abs(dy)));var L=Math.hypot(dx,dy);return [b.x+dx*t+dx/L*gap,b.y+dy*t+dy/L*gap]}
+  function build(){if(!cen.offsetWidth)return;var C=box(cen),s='';
+    $$('#sc-map .st').forEach(function(g,gi){s+='<g data-g="'+gi+'" style="transition:opacity .6s;opacity:'+(g.classList.contains('on')?1:0)+'">';
+      g.querySelectorAll('.mapk').forEach(function(k){var K=box(k),dx=K.x-C.x,dy=K.y-C.y,a=edge(C,dx,dy,6),b=edge(K,-dx,-dy,6);
+        s+='<line x1="'+(a[0]-OX)+'" y1="'+(a[1]-OY)+'" x2="'+(b[0]-OX)+'" y2="'+(b[1]-OY)+'" stroke="'+k.dataset.c+'" stroke-width="6" stroke-linecap="round" opacity=".75"/>'});s+='</g>'});
+    sv.innerHTML=s}
+  function sync(){$$('#sc-map .st').forEach(function(g,gi){var l=sv.querySelector('[data-g="'+gi+'"]');if(l)l.style.opacity=g.classList.contains('on')?1:0})}
+  var mo=new MutationObserver(sync);$$('#sc-map .st').forEach(function(g){mo.observe(g,{attributes:true,attributeFilter:['class']})});
+  reg('sc-map',{enter:function(){setTimeout(function(){build();sync()},30)}});setTimeout(build,300);
+})()}catch(e){console.warn(e)}
 
 try{(function(){var sv=$('#odSvg');if(!sv)return;
   var s='<style>.mv{animation:mv 1.2s linear infinite}@keyframes mv{to{stroke-dashoffset:-48}}</style>';
@@ -20,31 +30,38 @@ try{(function(){var sv=$('#odSvg');if(!sv)return;
   /* 아궁이와 굴뚝 */s+='<rect x="20" y="560" width="140" height="130" rx="10" fill="#48484a"/><path d="M90 670 q-30 -40 0 -90 q30 50 0 90" fill="#FF6A3D"/><path d="M90 670 q-14 -22 0 -50 q14 28 0 50" fill="#FFD60A"/>';
   s+='<rect x="1000" y="220" width="60" height="420" fill="#48484a"/>'+TX(1030,200,'굴뚝','#a1a1a6',22)+TX(90,720,'아궁이','#a1a1a6',22);
   /* 앉은 사람 (약 7.5등신) */s+='<circle cx="820" cy="350" r="24" fill="#e0a66b"/><rect x="796" y="378" width="48" height="90" rx="18" fill="#5e5ce6"/><rect x="796" y="460" width="110" height="34" rx="14" fill="#3a3aa0"/>';
-  s+=TX(560,770,'뜨거운 연기가 지나는 길(고래)','#FFB36B',22);
+  s+=TX(560,700,'뜨거운 연기가 지나는 길(고래)','#FFB36B',22);
   sv.innerHTML=s})()}catch(e){console.warn(e)}
 
 try{
 /* 8. 온돌 전도·대류·복사 효과: 점선 장식 대신, 눌렀을 때만 실제로 움직이는 효과를 켬(앞서 고친 주전자 장면과 같은 방식) */
 (function(){var cv=$('#odFx');if(!cv)return;
-  var W=1100,H=780,c=hiDPI(cv,W,H),on={cond:false,conv:false,rad:false},chainT=[0,0,0,0,0,0,0,0],air=[];
-  for(var i=0;i<16;i++)air.push({x:200+Math.random()*600,y:120+Math.random()*380,ph:Math.random()});
+  var W=1100,H=780,c=hiDPI(cv,W,H),on={cond:false,conv:false,rad:false},NC=26,NR=4,G=[],ph=[],seed=[];
+  /* 전도: 방바닥(2줄)과 구들장(2줄) 속 규칙적인 입자. 아래 고래를 지나는 뜨거운 연기(아궁이 쪽일수록 뜨거움)에서 위로 차례로 데워짐 */
+  function resetG(){G=[];for(var r=0;r<NR;r++){G.push([]);for(var k=0;k<NC;k++)G[r].push(0)}}resetG();
+  for(var r=0;r<NR;r++){ph.push([]);for(var k=0;k<NC;k++)ph[r].push([Math.random()*6.3,Math.random()*6.3,7+Math.random()*3])}
+  var RY=[580,558,529,510];/* 아래(구들장)부터 위(방바닥) */
+  function stepG(dt){var sub=Math.ceil(dt*40),h=dt/sub;for(var s2=0;s2<sub;s2++){var N=[];for(var r=0;r<NR;r++){N.push([]);for(var k=0;k<NC;k++){var T=G[r][k],src=1-.55*k/(NC-1),dn=r===0?src:G[r-1][k],up=r<NR-1?G[r+1][k]:T,l=k?G[r][k-1]:T,rt=k<NC-1?G[r][k+1]:T;
+      N[r].push(T+h*(1.1*(dn-T)+(r<NR-1?1.1*(up-T):0)+.6*(l+rt-2*T))-h*.05*T)}}G=N}}
+  /* 대류: 바닥 가운데에서 데워진 공기가 올라가 천장을 따라 벽 쪽으로 가고, 벽에서 식어 내려와 바닥을 따라 돌아오는 두 개의 순환 */
+  for(var q=0;q<56;q++)seed.push([Math.sqrt(.08+.92*hr(q,5)),hr(q,9)*6.2832]);
+  function convDot(cx,cy,rx,ry,sp,q,t){var s3=seed[q],th=s3[1]+sp*t/(.35+s3[0]),x=cx+rx*s3[0]*Math.cos(th),y=cy+ry*s3[0]*Math.sin(th),T=Math.max(0,Math.min(1,(y-80)/420));
+    dot(c,x+1.5*Math.sin(t*6+q),y+1.5*Math.cos(t*5+q),6,tCol2(T*.9+.05,0,1))}
   function draw(t,dt){c.clearRect(0,0,W,H);
-    if(on.cond){ /* 전도: 아궁이 불 → 구들장 → 방바닥, 입자 사슬이 점점 데워짐 */
-      var src=1,k=.9;for(var i=0;i<8;i++){var L=i?chainT[i-1]:src,R=i<7?chainT[i+1]:chainT[i];chainT[i]+=dt*2.2*(k*(L-chainT[i])+k*((R-chainT[i])*(i<7?1:0)))}
-      for(var i2=0;i2<8;i2++){var x=220+i2*90,y=520,A=1+5*chainT[i2];dot(c,x+A*Math.sin(t*14+i2*1.7),y+A*Math.cos(t*13+i2),13,tCol2(chainT[i2],0,1))}
-      label(c,'전도: 입자가 옆 입자에게 차례로 운동을 전달',300,500,'#FF9F0A',22)}
-    else chainT=[0,0,0,0,0,0,0,0];
-    if(on.conv){ /* 대류: 바닥 근처에서 데워진 공기가 올라가고, 식은 공기는 내려와 돎 */
-      air.forEach(function(a){a.ph+=dt*.25;var u=a.ph%1,rise=u<.5,yy=rise?500-u*2*380:120+(u-.5)*2*380,xx=a.x+18*Math.sin(t*1.5+a.y*.02);
-        var T=rise?1-u*1.6:((u-.5)*1.6);dot(c,xx,yy,6,tCol2(Math.max(0,Math.min(1,T)),0,1))});
-      label(c,'대류: 데워진 공기는 올라가고, 식은 공기는 내려와요',420,140,'#30D158',22)}
-    if(on.rad){ /* 복사: 따뜻한 바닥에서 사람에게 물질 없이 직접 */
-      for(var w=0;w<3;w++)emWave(c,400+w*110,495,790,380,t+w*.3,'#FFD60A',7,26,.85);
-      label(c,'복사: 바닥의 열이 물질 없이 사람에게 바로 가요',500,440,'#FFD60A',22)}}
+    if(on.cond){stepG(dt);for(var r=0;r<NR;r++)for(var k=0;k<NC;k++){var T=G[r][k],p=ph[r][k],A=1+4*T;dot(c,180+k*30.4+A*Math.sin(t*p[2]+p[0]),RY[r]+A*Math.cos(t*(p[2]+1)+p[1]),7,tCol2(T,0,1))}
+      tag(c,'전도: 구들장 속 입자가 아래부터 차례로 데워져요',560,748,'#FF9F0A',20)}
+    else resetG();
+    if(on.conv){for(var q=0;q<28;q++)convDot(360,285,185,200,-.55,q,t);for(var q2=28;q2<56;q2++)convDot(760,285,185,200,.55,q2,t);
+      [[360,-1],[760,1]].forEach(function(cc){var cx=cc[0],d=cc[1];c.strokeStyle='rgba(48,209,88,.45)';c.lineWidth=5;c.lineCap='round';c.beginPath();c.ellipse(cx,285,170,185,0,0,6.2832);c.stroke();
+        [0,1.5708,3.1416,4.7124].forEach(function(a){var x=cx+170*Math.cos(a),y=285+185*Math.sin(a),dx=-170*Math.sin(a)*d,dy=185*Math.cos(a)*d,an=Math.atan2(dy,dx);c.save();c.translate(x,y);c.rotate(an);c.fillStyle='rgba(48,209,88,.8)';c.beginPath();c.moveTo(12,0);c.lineTo(-8,-10);c.lineTo(-8,10);c.closePath();c.fill();c.restore()})});
+      tag(c,'대류: 데워진 공기는 올라가고, 식은 공기는 내려와요',560,96,'#30D158',20)}
+    if(on.rad){/* 복사: 따뜻한 바닥 여러 곳에서 앉은 사람의 머리·몸통·허리·다리로 */
+      [[560,498,808,348],[620,498,798,400],[680,498,800,450],[740,498,830,478],[950,498,904,472],[900,498,846,384]].forEach(function(r2,i){emWave(c,r2[0],r2[1],r2[2],r2[3],t+i*.25,'#FFD60A',6,24,.85)});
+      tag(c,'복사: 바닥의 열이 몸 전체로 바로 가요',380,440,'#FFD60A',20)}}
   function loop(ts){var last=loop.l||ts,dt=Math.min(.05,(ts-last)/1000);loop.l=ts;draw(ts/1000,dt);rf=requestAnimationFrame(loop)}var rf=0;
   $$('#sc-ondol [data-od]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.od;on[k]=!on[k];b.classList.toggle('sel',on[k]);
     b.querySelector('.mute').textContent=on[k]?'눌러서 끄기':'눌러서 효과 보기 ↓'})});
-  reg('sc-ondol',{enter:function(){loop.l=0;rf=requestAnimationFrame(loop)},leave:function(){cancelAnimationFrame(rf);on={cond:false,conv:false,rad:false}}});
+  reg('sc-ondol',{enter:function(){loop.l=0;rf=requestAnimationFrame(loop)},leave:function(){cancelAnimationFrame(rf);on={cond:false,conv:false,rad:false};resetG();$$('#sc-ondol [data-od]').forEach(function(b){b.classList.remove('sel');b.querySelector('.mute').textContent='눌러서 효과 보기 ↓'})}});
 })();
 }catch(e){console.warn(e)}
 
