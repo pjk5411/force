@@ -852,20 +852,18 @@ try{
     f=f*f*(3-2*f);
     return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
   }
-  /* 머리카락 한 올: 뿌리는 머리 오른쪽 둘레, 끝은 오른쪽 아래로 */
+  /* 머리카락 한 올: 뿌리는 머리카락 덩어리 오른쪽 둘레, 끝은 오른쪽 아래로 */
   function strand(i,n){
-    var u=i/(n-1),ang=-1.42+u*1.86;
-    var bx=HX+HR*Math.cos(ang)*0.99,by=HY+HR*Math.sin(ang)*0.99;
-    var L=105+75*Math.sin(u*Math.PI);
-    return [bx,by,bx+L*(0.72+0.5*u),by+L*(0.55+0.55*u)];
+    var u=i/(n-1),ang=-1.66+u*1.72;
+    var bx=HX+HR*1.02*Math.cos(ang),by=HY-HR*0.10+HR*0.78*Math.sin(ang);
+    var L=110+80*Math.sin(u*Math.PI);
+    return [bx,by,bx+L*(0.62+0.55*u),by+L*(0.62+0.45*u)];
   }
   function draw(){
     c.clearRect(0,0,W,H);
     var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1420');g.addColorStop(1,'#111c2a');c.fillStyle=g;c.fillRect(0,0,W,H);
     /* 목·어깨 */
-    c.fillStyle='#2a3442';c.beginPath();c.moveTo(HX-80,HY+HR-30);c.lineTo(HX+80,HY+HR-30);c.lineTo(HX+160,730);c.lineTo(HX-170,730);c.fill();
-    /* 머리카락 덩어리(뒤) */
-    c.beginPath();c.ellipse(HX,HY-HR*0.30,HR*1.06,HR*0.80,0,Math.PI*0.97,Math.PI*0.36);c.fillStyle='#241a12';c.fill();
+    rr(c,HX-190,HY+HR-46,380,300,80,'#2a3442');
     /* 얼굴 */
     var sk=c.createRadialGradient(HX-60,HY-50,20,HX,HY,HR);
     sk.addColorStop(0,'#f6cfa8');sk.addColorStop(1,'#dfab7c');
@@ -873,6 +871,9 @@ try{
     /* 귀 */
     c.beginPath();c.ellipse(HX+HR-2,HY+16,19,28,0,0,6.2832);c.fillStyle='#e7b98f';c.fill();
     c.strokeStyle='rgba(120,70,40,.35)';c.lineWidth=3;c.stroke();
+    /* 머리카락 덩어리 (얼굴 위, 위쪽을 덮음) */
+    c.beginPath();c.ellipse(HX,HY-HR*0.10,HR*1.04,HR*0.78,0,Math.PI,Math.PI*2);c.closePath();c.fillStyle='#241a12';c.fill();
+    c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=3;c.beginPath();c.ellipse(HX,HY-HR*0.10,HR*1.04,HR*0.78,0,Math.PI*1.02,Math.PI*1.98);c.stroke();
     /* 눈·입 */
     c.fillStyle='#3a2b22';c.beginPath();c.ellipse(HX-84,HY-6,10,7,0,0,6.2832);c.fill();
     c.strokeStyle='#b06a4a';c.lineWidth=4;c.lineCap='round';c.beginPath();c.arc(HX-64,HY+66,24,0.3,1.45);c.stroke();
@@ -1240,20 +1241,19 @@ COVER=function(c,W,H,t){
   var HX=1520,HY=560,HR=205;
   /* 어깨 */
   c.fillStyle='#0e1721';c.beginPath();c.moveTo(HX-110,HY+HR-40);c.lineTo(HX+110,HY+HR-40);c.lineTo(HX+230,980);c.lineTo(HX-240,980);c.fill();
-  /* 머리카락 덩어리 */
-  c.beginPath();c.ellipse(HX,HY-HR*0.30,HR*1.05,HR*0.84,0,Math.PI*0.9,Math.PI*0.42);c.fillStyle='#1d150f';c.fill();
-  var sk=c.createRadialGradient(HX-70,HY-70,20,HX,HY,HR);
-  sk.addColorStop(0,'#33465c');sk.addColorStop(1,'#141d28');
+  var sk=c.createRadialGradient(HX-80,HY-80,20,HX,HY,HR);
+  sk.addColorStop(0,'#3d5270');sk.addColorStop(1,'#1b2736');
   c.beginPath();c.arc(HX,HY,HR,0,6.2832);c.fillStyle=sk;c.fill();
-  c.strokeStyle='rgba(150,200,255,.30)';c.lineWidth=6;c.beginPath();c.arc(HX,HY,HR,Math.PI*0.86,Math.PI*1.52);c.stroke();
+  c.beginPath();c.ellipse(HX,HY-HR*0.10,HR*1.05,HR*0.80,0,Math.PI,Math.PI*2);c.closePath();c.fillStyle='#2a1e14';c.fill();
+  c.strokeStyle='rgba(150,200,255,.45)';c.lineWidth=6;c.beginPath();c.arc(HX,HY,HR,Math.PI*0.80,Math.PI*1.45);c.stroke();
   /* 빗 (왼쪽 위) */
   var cbx=1120,cby=300+18*Math.sin(t*1.1);
   comb(c,cbx,cby,360,-0.52);
   /* 머리카락 올 → 빗 쪽으로 휘어 붙음 */
   var bb=0.5+0.5*Math.sin(t*.8);
   for(var i=0;i<22;i++){
-    var u=i/21,ang=-1.5+u*1.5;
-    var bx=HX+HR*Math.cos(ang)*1.0,by=HY+HR*Math.sin(ang)*1.0;
+    var u=i/21,ang=-1.72+u*1.66;
+    var bx=HX+HR*1.02*Math.cos(ang),by=HY-HR*0.10+HR*0.80*Math.sin(ang);
     var L=180+90*Math.sin(u*Math.PI),tx=bx+L*(0.1-0.5*u),ty=by-L*0.55-L*0.3*u;
     var dx=cbx-tx,dy=cby-ty,dl=Math.hypot(dx,dy)||1;
     tx+=dx/dl*bb*130;ty+=dy/dl*bb*130;
@@ -1271,7 +1271,6 @@ COVER=function(c,W,H,t){
     if(Math.sin(t*1.6+s)>0.86){var sx=1010+30*s,sy=330+20*s;
       c.strokeStyle='rgba(255,214,10,.9)';c.lineWidth=4;c.beginPath();c.moveTo(sx-16,sy);c.lineTo(sx+10,sy+16);c.stroke()}
   }
-  c.fillStyle='#120c06';c.fillRect(1000,900,920,26);
 };
 
 /* ---------- 정리: 마찰 → 전자 이동 → 인력·척력 이 한 화면에서 순환 ---------- */
