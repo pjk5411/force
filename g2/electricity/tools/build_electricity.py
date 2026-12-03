@@ -1,0 +1,109 @@
+"""전기 단원 차시 화면 만들기
+사용: python3 g2/electricity/tools/build_electricity.py 1 20261203a   (저장소 어디서나)
+
+틀(장면 넘기기 · 판서 · 타이머 · 정답 보기 · 화면 밖 UI)은 열 단원 g1/heat/lesson1.html 에서
+그대로 가져오고(디자인·CSS·JS 100% 동일), 장면은 g2/electricity/src/lessonN.scenes.html,
+시뮬레이션은 g2/electricity/src/lessonN.sims.js 에서 읽어 g2/electricity/lessonN.html 을 만든다.
+"""
+import sys, re, json, pathlib
+
+R = pathlib.Path(__file__).resolve().parents[3]
+n, V = sys.argv[1], sys.argv[2]
+if n == 'all':
+    import subprocess
+    for f in sorted((R / 'g2' / 'electricity' / 'src').glob('lesson*.meta.json')):
+        subprocess.run([sys.executable, __file__, f.name[6:-10], V], check=True)
+    sys.exit(0)
+
+SRC = R / 'g2' / 'electricity' / 'src'
+BASE = (R / 'g1' / 'heat' / 'lesson1.html').read_text(encoding='utf-8')
+meta = json.loads((SRC / f'lesson{n}.meta.json').read_text(encoding='utf-8'))
+
+# ---------- 틀에서 가져오는 부분이 그대로인지 확인 ----------
+for must in ('<div id="stage">', '<div id="kw"></div>', 'function reg(id,o)',
+             '/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */'):
+    assert must in BASE, f'g1/heat/lesson1.html 의 틀이 바뀌었어요: {must}'
+
+# ---------- 머리(스타일·CSS) ----------
+i_stage = BASE.index('<!-- ============ 표지 ============ -->')
+i_kw = BASE.index('<div id="kw"></div>')
+head = BASE[:i_stage]
+head = re.sub(r'<title>.*?</title>', f"<title>{meta['title']}</title>", head)
+head = head.replace('<meta name="lesson" content="heat-1">', f'<meta name="lesson" content="{meta["id"]}">')
+head = re.sub(r'<!--\n 열 단원.*?-->',
+              '<!--\n 전기 단원 ' + n + '차시 · g2/electricity/tools/build_electricity.py 가 만든 파일이에요. 고칠 때는 g2/electricity/src 의 원본을 고치고 다시 만드세요.\n 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1\n-->',
+              head, flags=re.S)
+assert '<meta name="lesson" content="%s">' % meta['id'] in head
+
+# ---------- 장면 + 나머지 틀 ----------
+scenes = (SRC / f'lesson{n}.scenes.html').read_text(encoding='utf-8')
+sys.path.insert(0, str(R / 'g2' / 'electricity' / 'tools'))
+import ee_scenes
+scenes = ee_scenes.build_scenes(meta, scenes)
+(R / 'g2' / 'electricity' / f"{meta['id']}.items.js").write_text(ee_scenes.build_items(meta, V), encoding='utf-8')
+
+tail = BASE[i_kw:]
+# 공통 + 시뮬레이션 블록 바꾸기
+start = tail.index('try{\n/* ============================================================\n   열 단원 공통')
+end_mark = 'runScenes();\n}catch(e){console.warn("sim block skipped",e&&e.message)}'
+end = tail.index(end_mark) + len(end_mark)
+common = (SRC / 'ee-common.js').read_text(encoding='utf-8')
+sims = (SRC / f'lesson{n}.sims.js').read_text(encoding='utf-8')
+block = 'try{\n' + common + '\n' + sims + '\n}catch(e){console.warn("sim block skipped",e&&e.message)}'
+tail = tail[:start] + block + tail[end:]
+# 게임 파일은 이 차시에 없음
+tail = re.sub(r'<script src="heat-games\.js[^"]*"></script>\n', '', tail)
+tail = re.sub(r'(\.\./\.\./live-tv\.js\?v=)\w+', r'\g<1>' + V, tail)
+
+out = head + scenes + tail
+out = out.replace('/g1/heat/', '/g2/electricity/')
+out = out.replace('heat-games.js', 'electricity-games.js')
+(R / 'g2' / 'electricity' / f'lesson{n}.html').write_text(out, encoding='utf-8')
+print('electricity/lesson%s.html (%d KB)' % (n, len(out.encode()) // 1024))
+
+# ---------- 차시 목록 ----------
+idx = f'''<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>전기와 자기 · 차시 목록</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{{box-sizing:border-box;margin:0;padding:0}}
+body{{font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;background:#000;color:#f5f5f7;word-break:keep-all;-webkit-font-smoothing:antialiased}}
+.wrap{{max-width:1080px;margin:0 auto;padding:56px 24px 80px}}
+.tag{{color:#a1a1a6;font-size:17px}}
+h1{{font-size:48px;font-weight:700;letter-spacing:-.02em;margin-top:6px}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:36px}}
+a.c{{display:block;background:#1c1c1e;border-radius:20px;padding:24px;color:inherit;text-decoration:none;transition:background .2s}}
+a.c:hover{{background:#2c2c2e}}
+a.c .n{{color:#2997ff;font-size:15px;font-weight:600}}
+a.c .t{{font-size:26px;font-weight:700;margin-top:6px}}
+a.c .p{{color:#a1a1a6;font-size:15px;margin-top:8px}}
+.row{{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px}}
+.row a{{color:#2997ff;background:#1c1c1e;border-radius:999px;padding:12px 20px;text-decoration:none;font-size:16px}}
+.note{{color:#8e8e93;font-size:14px;margin-top:28px;line-height:1.7}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">과학 2학년 · Ⅶ. 전기와 자기</div>
+  <h1>차시 목록</h1>
+  <div class="grid">
+    <a class="c" href="lesson1.html"><div class="n">1차시</div><div class="t">마찰 전기</div><div class="p">빗과 머리카락, 빨대 실험 시뮬레이션, 원자 모형 · 정리 모션그래픽</div></a>
+  </div>
+  <div class="row">
+    <a href="../../student.html">학생 입장 화면</a>
+    <a href="../../remote.html">선생님 리모컨</a>
+    <a href="../../records.html">수업 기록</a>
+    <a href="../../lessons.html">차시 목록</a>
+  </div>
+  <p class="note">수업 화면에서 「수업 연결」을 누르면 입장 코드가 생겨요. 같은 시간에 다른 차시로 넘어가도 입장 코드는 그대로라 학생들은 다시 들어올 필요가 없어요.</p>
+</div>
+</body>
+</html>
+'''
+(R / 'g2' / 'electricity' / 'index.html').write_text(idx, encoding='utf-8')
+print('electricity/index.html')

@@ -4,23 +4,25 @@
 // - 학생 답을 모아 장면 안의 .lv 칸에 결과를 보여 줌 (선생님이 「결과 보기」를 누를 때만)
 // - 질문은 숫자로만 표시, Q 키로 열기 · 소단원 끝(data-qcheck)에서 한 번 알림
 // - S 또는 / 키 : 단어로 장면 찾아 바로 가기 (연결 없이도 동작)
-import './bigtext.js?v=20261202i';
-import './feedback.js?v=20261202i';
+import './bigtext.js?v=20261203a';
+import './feedback.js?v=20261203a';
 import {
   auth, db, doc, updateDoc, onSnapshot, collection, onAuthStateChanged, signOut,
   teacherLogin, isTeacherUser, findMyActiveSession, createSession, studentUrl, esc, errMsg,
-} from './live-common.js?v=20261202i';
-import { loadNames, who as whoOf, nextMode, getMode, MODE_LABEL } from './names.js?v=20261202i';
+} from './live-common.js?v=20261203a';
+import { loadNames, who as whoOf, nextMode, getMode, MODE_LABEL } from './names.js?v=20261203a';
 // TV에 학생을 띄울 때(순위표 · 게임)는 이걸 씀: 명렬표 이름 / 번호 / 숨김
 const who = (sid) => whoOf(sid, sess && sess.joinMode);
 window.tvWho = who;
 // 이 수업 화면의 차시 (예: <meta name="lesson" content="force-2">) → 그 차시 문항 파일을 불러옴
 const LESSON_META = (document.querySelector('meta[name="lesson"]') || {}).content || 'force-1';
-// 단원 폴더: g1/force · g1/gas · g1/heat · g1/solar (문항 파일과 수업 화면이 같은 폴더에 있어요)
+// 단원 폴더: g1/force · g1/gas · g1/heat · g1/solar · g2/electricity (문항 파일과 수업 화면이 같은 폴더에 있어요)
 const UNIT = LESSON_META.split('-')[0];
-const ITEMS_URL = './g1/' + UNIT + '/' + LESSON_META + '.items.js';
-const LESSON_PATH = 'g1/' + UNIT + '/' + (UNIT === 'gas' ? 'gas' : 'lesson') + LESSON_META.split('-')[1] + '.html';
-const { ITEMS, LESSON_ID, LESSON_TITLE } = await import(ITEMS_URL + '?v=20261202i');
+// 학년별 폴더(g1 · g2 · g3)는 지금 열린 수업 화면의 주소에서 찾아요.
+const GRADE_DIR = (location.pathname.match(/\/(g[123])\/[a-z0-9]+\//) || [])[1] || 'g1';
+const ITEMS_URL = './' + GRADE_DIR + '/' + UNIT + '/' + LESSON_META + '.items.js';
+const LESSON_PATH = GRADE_DIR + '/' + UNIT + '/' + (UNIT === 'gas' ? 'gas' : 'lesson') + LESSON_META.split('-')[1] + '.html';
+const { ITEMS, LESSON_ID, LESSON_TITLE } = await import(ITEMS_URL + '?v=20261203a');
 
 const L = window.LESSON;
 const STU = new URLSearchParams(location.search).get('s') === '1';
@@ -216,7 +218,7 @@ async function connectClick() {
 function baseInfo() {
   const pushes = {};
   L.scenes.forEach((sc, i) => { const id = pushIdOf(i); if (id) pushes[i] = id; });
-  return { page: (location.pathname.match(/g1\/[a-z0-9]+\/(?:lesson|gas)\d+\.html$/) || [LESSON_PATH])[0], tryTitles: Object.fromEntries(L.scenes.map((sc, i) => [i, sc.dataset.try ? L.title(i) : null]).filter((x) => x[1])), joinMode: (sess && sess.joinMode) || 'sid', lesson: LESSON_ID, lessonTitle: LESSON_TITLE, titles: L.scenes.map((_, i) => L.title(i)), pushes, scene: L.cur, step: L.step, sceneTitle: L.title(L.cur) };
+  return { page: (location.pathname.match(/(g[123]\/[a-z0-9]+\/(?:lesson|gas)\d+\.html)$/) || [LESSON_PATH])[0], tryTitles: Object.fromEntries(L.scenes.map((sc, i) => [i, sc.dataset.try ? L.title(i) : null]).filter((x) => x[1])), joinMode: (sess && sess.joinMode) || 'sid', lesson: LESSON_ID, lessonTitle: LESSON_TITLE, titles: L.scenes.map((_, i) => L.title(i)), pushes, scene: L.cur, step: L.step, sceneTitle: L.title(L.cur) };
 }
 
 function attach(code) {

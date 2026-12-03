@@ -17,6 +17,9 @@ export const STANDARDS = {
   '9과07-02': '태양의 표면과 대기에서 일어나는 현상을 알고, 태양의 활동이 지구에 미치는 영향을 추론할 수 있다.',
   '9과07-03': '지구 자전에 의한 천체의 겉보기 운동과 지구 공전에 의한 별자리 변화를 이해하고, 밤하늘 천체에 호기심을 가진다.',
   '9과07-04': '달을 관측하여 달의 위상 변화 원리를 이해하고, 일식과 월식을 설명할 수 있다.',
+  '9과14-01': '마찰 전기, 정전기 유도 현상을 관찰하고, 이를 전기력과 원자 모형을 이용하여 설명할 수 있다.',
+  '9과14-02': '전기 회로에서 전류를 모형으로 설명하고, 실험을 통해 저항, 전류, 전압 사이의 관계를 이끌어낼 수 있다.',
+  '9과14-03': '저항의 직렬연결과 병렬연결의 특징을 비교하고, 일상생활에서 전기 에너지가 다양한 형태의 에너지로 전환됨을 소비 전력과 관련지어 설명할 수 있다.',
 };
 // 세특 문장에 쓰는 짧은 이름
 export const STD_SHORT = {
@@ -34,6 +37,9 @@ export const STD_SHORT = {
   '9과07-02': '태양 활동과 지구에 미치는 영향',
   '9과07-03': '지구의 자전·공전과 천체의 겉보기 운동',
   '9과07-04': '달의 위상 변화와 일식·월식',
+  '9과14-01': '마찰 전기와 정전기 유도의 원자 모형 설명',
+  '9과14-02': '전류의 모형 설명과 전압·저항의 관계',
+  '9과14-03': '저항의 연결과 전기 에너지 전환',
 };
 
 export const UNITS = [
@@ -93,6 +99,14 @@ export const UNITS = [
       { id: 'solar-8', n: 8, title: '일식과 월식', std: ['9과07-04'] },
     ],
   },
+  {
+    id: 'electricity', grade: 2, course: '과학2', no: 7, title: '전기와 자기', area: '운동과 에너지', dir: 'g2/electricity/',
+    standards: ['9과14-01', '9과14-02', '9과14-03'],
+    // 2차시(정전기 유도)부터 차례로 더해요
+    lessons: [
+      { id: 'electricity-1', n: 1, title: '마찰 전기', std: ['9과14-01'], pages: 'p.244~245', page: 'lesson1.html' },
+    ],
+  },
 ];
 
 // 활동마다 따로 정할 때 (없으면 차시의 성취기준을 따라요)
@@ -104,6 +118,12 @@ const ITEM_STD = {
 export const LESSONS = {};
 UNITS.forEach((u) => u.lessons.forEach((l) => { LESSONS[l.id] = { ...l, unit: u }; }));
 export const LESSON_IDS = Object.keys(LESSONS);
+
+// 단원 id → 화면·문항 파일이 있는 폴더 (예: heat → g1/heat/, electricity → g2/electricity/)
+export function dirOf(unitId) {
+  const u = UNITS.find((x) => x.id === unitId);
+  return (u && u.dir) || 'g1/' + unitId + '/';
+}
 
 export function lessonOf(id) { return LESSONS[id] || null; }
 export function topicOf(id) { const l = LESSONS[id]; return l ? l.title : ''; }

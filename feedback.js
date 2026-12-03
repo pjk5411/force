@@ -26,7 +26,7 @@
   const scenes = () => [...document.querySelectorAll('section.scene')];
   const cur = () => { const s = scenes(), a = document.querySelector('section.scene.active'); return { i: s.indexOf(a) + 1, n: s.length, title: a ? (a.dataset.title || a.id) : '' }; };
   const stage = () => document.getElementById('stage');
-  const page = () => { const m = location.pathname.match(/(g1\/.*\.html)$/); return m ? m[1] : (location.pathname.split('/').pop() || location.pathname); };
+  const page = () => { const m = location.pathname.match(/(g[123]\/.*\.html)$/); return m ? m[1] : (location.pathname.split('/').pop() || location.pathname); };
   const lessonName = () => (document.title || page()).trim();
 
   function box(html, onReady) {

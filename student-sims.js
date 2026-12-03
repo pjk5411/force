@@ -1,7 +1,7 @@
 // 학생 기기에서 직접 조작하는 시뮬레이션 모음
 // 각 함수는 (문항, 그릴 곳, 지난번 답)을 받아서 화면을 그리고, 「제출」 때 보낼 값을 돌려주는 함수를 돌려줍니다.
-import { esc } from './live-common.js?v=20261202i';
-import { GAS_SIMS } from './g1/gas/gas-sims.js?v=20261202i';
+import { esc } from './live-common.js?v=20261203a';
+import { GAS_SIMS } from './g1/gas/gas-sims.js?v=20261203a';
 
 const SVGW = 600;
 function mission(it) { return '<div class="mission">미션 : ' + esc(it.target.text) + '</div>'; }
@@ -238,8 +238,73 @@ function simMotion(it, el, prev) {
   return () => ({ dir: st.dir });
 }
 
+/* 1차시 · 마찰 전기 · 빨대를 문질러 가까이 대 보기 (전기 단원) */
+function simStraw(it, el, prev) {
+  const st = { rubbed: !!(prev && prev.rubbed), saw: ((prev && prev.saw) || []).slice(), angle: 0, obj: '' };
+  el.innerHTML = mission(it) +
+    '<div class="sim" style="margin-top:12px"><svg id="sv" viewBox="0 0 600 400"></svg></div>' +
+    '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
+    '<button class="chip" data-a="rub">빨대 문지르기</button>' +
+    '<button class="chip" data-a="fur">털가죽 가까이</button>' +
+    '<button class="chip" data-a="blue">파란 빨대 가까이</button></div>' +
+    '<p class="small mute" id="hint" style="margin-top:8px">빨대를 먼저 문질러 대전시켜요.</p>';
+  const sv = el.querySelector('#sv'), hint = el.querySelector('#hint');
+  const CX = 300, CY = 200, L = 330;
+  function draw() {
+    let g = '<rect x="0" y="320" width="600" height="80" fill="#f5f5f7"/>';
+    g += '<circle cx="' + CX + '" cy="' + CY + '" r="78" fill="#e3f2fd" stroke="#90caf9" stroke-width="4"/>';
+    g += '<circle cx="' + CX + '" cy="' + CY + '" r="66" fill="none" stroke="#bbdefb" stroke-width="2"/>';
+    /* 들고 있는 도구 */
+    if (st.obj === 'fur') {
+      g += '<rect x="40" y="210" width="120" height="90" rx="26" fill="#8b6239"/>';
+      for (let i = 0; i < 10; i++) g += '<circle cx="' + (52 + (i % 5) * 24) + '" cy="' + (222 + Math.floor(i / 5) * 66) + '" r="15" fill="#9c7042"/>';
+      g += text(100, 196, '털가죽', '#8b6239', 18);
+      if (st.rubbed) for (let k = 0; k < 3; k++) g += '<text x="' + (86 + k * 26) + '" y="' + 262 + '" fill="#c4391b" font-size="26" font-weight="700">+</text>';
+    } else if (st.obj === 'blue') {
+      g += '<rect x="44" y="130" width="24" height="180" rx="12" fill="#2e6be6"/>';
+      g += text(56, 122, '파란 빨대', '#2e6be6', 17);
+      if (st.rubbed) for (let k = 0; k < 3; k++) g += '<text x="78" y="' + (186 + k * 44) + '" fill="#1a73e8" font-size="26" font-weight="700">−</text>';
+    }
+    /* 빨간색 빨대 (가운데를 축으로 회전) */
+    g += '<g transform="rotate(' + st.angle + ',' + CX + ',' + CY + ')">' +
+      '<rect x="' + (CX - L / 2) + '" y="' + (CY - 11) + '" width="' + L + '" height="22" rx="11" fill="#e5484a"/>' +
+      '<rect x="' + (CX - L / 2 + 12) + '" y="' + (CY - 7) + '" width="' + (L - 30) + '" height="5" rx="2.5" fill="rgba(255,255,255,.45)"/>';
+    if (st.rubbed) for (let k = 1; k <= 5; k++) {
+      g += '<text x="' + (CX - L / 2 + k * (L / 6)) + '" y="' + (CY + 10) + '" fill="#1a73e8" font-size="26" font-weight="700" text-anchor="middle">−</text>';
+    }
+    g += '</g>';
+    g += '<circle cx="' + CX + '" cy="' + CY + '" r="6" fill="#8e8e93"/>';
+    /* 전기력 화살표 */
+    const LE = [CX + (L / 2) * Math.cos(Math.PI + st.angle * Math.PI / 180), CY + (L / 2) * Math.sin(Math.PI + st.angle * Math.PI / 180)];
+    if (st.obj === 'fur' && st.saw.includes('털가죽')) g += arrow(LE[0] - 8, LE[1], LE[0] - 78, LE[1], '#c4391b', 6) + text(LE[0] - 44, LE[1] - 12, '인력', '#c4391b', 18);
+    if (st.obj === 'blue' && st.saw.includes('파란 빨대')) g += arrow(LE[0] - 10, LE[1], LE[0] + 66, LE[1], '#1a73e8', 6) + text(LE[0] + 34, LE[1] + 26, '척력', '#1a73e8', 18);
+    sv.innerHTML = g;
+  }
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'rub') {
+      st.rubbed = true; st.angle = 0; st.obj = '';
+      hint.textContent = '빨대가 (−)전기로 대전됐어요. 이제 털가죽과 파란 빨대를 가까이 대 보세요.';
+    } else if (!st.rubbed) {
+      hint.textContent = '먼저 빨대를 털가죽으로 문질러 대전시켜요.'; return;
+    } else if (a === 'fur') {
+      st.obj = 'fur'; st.angle = -14;
+      if (!st.saw.includes('털가죽')) st.saw.push('털가죽');
+      hint.textContent = '빨대가 털가죽 쪽으로 끌려와요. 다른 종류의 전기 → 인력';
+    } else if (a === 'blue') {
+      st.obj = 'blue'; st.angle = 14;
+      if (!st.saw.includes('파란 빨대')) st.saw.push('파란 빨대');
+      hint.textContent = '빨대가 파란색 빨대에서 밀려나요. 같은 종류의 전기 → 척력';
+    }
+    draw();
+  });
+  draw();
+  return () => ({ rubbed: st.rubbed, saw: st.saw });
+}
+
 export const SIMS = {
   'sim-arrow': simArrow, 'sim-net': simNet, 'sim-moon': simMoon, 'sim-spring': simSpring,
-  'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion,
+  'sim-friction': simFriction, 'sim-buoy': simBuoy, 'sim-motion': simMotion, 'sim-straw': simStraw,
   ...GAS_SIMS,
 };

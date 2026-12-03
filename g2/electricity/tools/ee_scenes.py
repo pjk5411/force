@@ -1,0 +1,215 @@
+"""전기 단원 차시마다 되풀이되는 장면과 학생 문항(items.js)을 meta.json 한 곳에서 만든다.
+(열 단원 g1/heat/tools/std_scenes.py 를 2학년 Ⅶ. 전기와 자기 에 맞게 옮긴 것)
+장면 원본(lessonN.scenes.html)에는 차시 고유 장면만 쓰고, 예상하기·확인 문제 자리에 표시를 둔다.
+   <!--PREDICT-->       예상하기 장면
+   <!--Q:q-아이디-->     확인 문제 장면
+"""
+import json
+
+COPY = '<div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
+GRADE = '과학 2학년 · Ⅶ. 전기와 자기'
+
+
+def card_row(k, text, ans, lv):
+    a = f'<span class="qa acc" style="font-size:{40 if len(ans) < 3 else 34}px">{ans}</span>' if ans is not None else ''
+    return (f'<div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline">'
+            f'<b style="color:var(--acc)">{k}</b><span style="flex:1">{text}</span>{a}</div><div class="lv" {lv}></div></div>')
+
+
+def head_scenes(m):
+    n, c = m['n'], m['cover']
+    out = f'''
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · {n}차시 {m['short']}">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">{GRADE} · {n}차시</div>
+    <div style="font-size:{c.get('size', 130)}px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">{c['title']}</div>
+  </div>
+  <div class="abs card" style="left:120px;top:770px;width:1680px;padding:34px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">{c['hook']}</div>
+  </div>
+  {COPY}
+  <div class="script">{c['script']}</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  {COPY}
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+'''
+    out += ox_scene(m, 'pre')
+    g = m['goal']
+    out += f'''
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">{g['q']}</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">{g['g'][0]}</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">{g['g'][1]}</div></div>
+  {COPY}
+  <div class="script">오늘의 질문은 이거예요. {g['q']} (1단계) 첫째, {g['g'][0]} (2단계) 둘째, {g['g'][1]}</div>
+</section>
+'''
+    return out
+
+
+def ox_scene(m, when):
+    pre = when == 'pre'
+    rows = ''.join(card_row(i + 1, s[0], None if pre else ('O' if s[1] else 'X'), f'data-i="{i}"') for i, s in enumerate(m['ox']))
+    ans = ', '.join(f"{i + 1}번 {'O' if s[1] else 'X'}" for i, s in enumerate(m['ox']))
+    return f'''
+<!-- ============ 내 생각 점검 (수업 {'전' if pre else '후'}) ============ -->
+<section class="scene s-light" id="sc-ox-{when}" data-title="내 생각 점검 · 수업 {'전' if pre else '후'}" data-push="ox-{when}">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 {'전' if pre else '후'}</div><h1>{'O일까, X일까?' if pre else '이제 다시 풀어 볼까요?'}</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px">{rows}</div>
+  {'' if pre else '<div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>'}
+  {COPY}
+  <div class="script">{'오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.' if pre else '수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 ' + ans + '.'}</div>
+</section>
+'''
+
+
+def predict_scene(m):
+    n, p = m['n'], m['predict']
+    rows = ''.join(card_row(c[0], c[1], c[3], f'data-k="{c[0]}"') for c in p['cards'])
+    return f'''
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="{n} · 예상하기 · {p['h1'].rstrip('?')}" data-sec="{n}" data-push="predict-straw">
+  <div class="head"><div class="tag">{n} {m['short']} · 예상하기</div><h1>{p['h1']}</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px">{rows}</div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {COPY}
+  <div class="script">{p['script']}</div>
+</section>
+'''
+
+
+def q_scene(m, qid, last):
+    n, q = m['n'], m['q'][qid]
+    sv = q.get('svg')
+    top = 236 + (60 if len(q['q']) > 44 else 0)
+    qsize = q.get('qsize', 42 if len(q['q']) <= 32 else 34)
+    if sv:
+        w, h = sv
+        sy = top + (120 if len(q['q']) > 44 else 80)
+        body = f'<svg id="{q.get("svgid", "sv-" + qid)}" class="abs" style="left:{120 + (1680 - w) // 2}px;top:{sy}px" width="{w}" height="{h}" viewBox="0 0 {w} {h}"></svg>'
+        otop = sy + h + 20
+    else:
+        body, otop = '', top + 150
+    grid = q.get('grid', bool(sv))
+    opts = ''
+    for i, o in enumerate(q['opts']):
+        ok = i == q['a']
+        mark = '<span class="hl qa"></span><span class="mark qa">정답</span>' if ok else ''
+        opts += f'<div class="opt{" sm" if grid else ""}">{o}{mark}<span class="lv" style="position:absolute;right:{150 if ok else 40}px;top:0;font-size:28px;color:var(--mute)" data-i="{i}"></span></div>'
+    lay = 'display:grid;grid-template-columns:1fr 1fr;gap:16px' if grid else 'display:flex;flex-direction:column;gap:18px'
+    return f'''
+<!-- ============ 확인 문제 · {qid} ============ -->
+<section class="scene s-dark" id="sc-{qid}" data-title="{n} · 문제로 확인하기 · {q['name']}" data-sec="{n}" data-push="{qid}"{' data-qcheck' if last else ''}>
+  <div class="head"><div class="tag">확인 문제</div><h1>{q.get('h1', '문제로 확인하기')}</h1></div>
+  <div class="abs" style="left:120px;top:{top - 10}px;width:1560px;font-size:{qsize}px;line-height:1.45">{q['q']}</div>
+  {body}
+  <div class="abs" style="left:120px;top:{otop}px;width:1680px;{lay}">{opts}</div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:915px;width:1680px;padding:18px 44px">
+    <div style="font-size:29px;line-height:1.5">{q['exp']}</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  {COPY}
+  <div class="script">{q['script']}</div>
+</section>
+'''
+
+
+def tail_scenes(m):
+    n, w, e = m['n'], m['write'], m['end']
+    out = f'''
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="{n} · 서술 · 도전" data-sec="{n}">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>활동지에 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:270px;width:820px;height:660px">
+    <div class="mute mid">서술</div><div class="mid" style="margin-top:10px">{w['s'][0]}</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">{w['s'][1]}</div>
+  </div>
+  <div class="abs card" style="left:980px;top:270px;width:820px;height:660px">
+    <div class="mute mid">도전</div><div class="mid" style="margin-top:10px">{w['c'][0]}</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">{w['c'][1]}</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  {COPY}
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+'''
+    out += ox_scene(m, 'post')
+    cards = ''.join(f'<div class="card st" data-s="{i + 1}" style="padding:20px 26px"><div class="mute mid">{a}</div><div class="big" style="margin-top:6px;font-size:34px">{b}</div></div>' for i, (a, b) in enumerate(e['cards']))
+    k = len(e['cards']) + 1
+    out += f'''
+<!-- ============ 정리 · 한 화면 모션그래픽 ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">한 화면에서 계속 움직여요</span></h1></div>
+  <canvas id="endCv" class="abs" style="left:120px;top:214px;width:1680px;height:512px"></canvas>
+  <div class="abs" style="left:120px;top:748px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:24px">{cards}</div>
+  <div class="abs st" data-s="{k}" style="left:120px;top:936px;width:1680px">
+    <span class="mtag">{e.get('nextlabel', '다음 시간')}</span><span class="big" style="color:#FFD60A;font-size:38px">{e['next']}</span>
+  </div>
+  {COPY}
+  <div class="script">{e['script']}</div>
+</section>
+'''
+    return out
+
+
+def build_scenes(m, body):
+    qs = list(m.get('q', {}).keys())
+    body = body.replace('<!--PREDICT-->', predict_scene(m))
+    for i, qid in enumerate(qs):
+        body = body.replace(f'<!--Q:{qid}-->', q_scene(m, qid, i == len(qs) - 1))
+    return head_scenes(m) + body + tail_scenes(m)
+
+
+def build_items(m, V):
+    J = lambda o: json.dumps(o, ensure_ascii=False)
+    ox = [{'t': s[0], 'a': s[1]} for s in m['ox']]
+    p = m['predict']
+    cards = [{'k': c[0], 't': c[1], 'options': c[2], 'a': [c[3]]} for c in p['cards']]
+    s = m.get('sim')
+    items = [
+        "  'ox-pre': { type: 'ox', title: '내 생각 점검 (수업 전)', guide: '맞으면 O, 틀리면 X를 누르세요. 지금 생각 그대로 하면 돼요.', statements: OX },",
+        f"  'predict-straw': {J({'type': 'predict', 'title': '예상하기 · ' + p['h1'], 'guide': '카드마다 하나씩 골라 보세요.', 'cards': cards})},",
+    ]
+    if s:
+        items.append('  ' + J(s['id']) + ': {"type": ' + J(s['type']) + ', "title": ' + J(s['title']) +
+                     ', "guide": ' + J(s['guide']) + ', "target": {"text": ' + J(s['target']) + '}, "ok": ' + s['ok'] + '},')
+    for qid, q in m.get('q', {}).items():
+        items.append(f"  {J(qid)}: {J({'type': 'choice', 'title': '확인 문제 · ' + q['name'], 'guide': q.get('guide', q['q']), 'choices': q['opts'], 'a': q['a']})},")
+    ph = m.get('exit_ph', ['', '', ''])
+    items.append("  'ox-post': { type: 'ox', title: '내 생각 점검 (수업 후)', guide: '수업을 듣고 난 지금, 다시 O 또는 X를 골라 보세요.', statements: OX },")
+    items.append("  'exit': " + J({'type': 'exit', 'title': '나가기 질문', 'guide': '오늘 수업을 정리해요. 한두 문장이면 충분해요. 다 쓰지 않아도 돼요.', 'fields': [
+        {'k': 'learn', 'label': '오늘 새로 알게 된 것', 'ph': '예) ' + ph[0]},
+        {'k': 'change', 'label': '생각이 바뀐 점', 'ph': '예) ' + ph[1]},
+        {'k': 'wonder', 'label': '아직 궁금한 것', 'ph': '예) ' + ph[2]}]}) + ',')
+    return f"""// 전기 {m['n']}차시 「{m['short']}」에서 학생 기기로 보내는 활동과 정답 (g2/electricity/tools/build_electricity.py 가 g2/electricity/src/lesson{m['n']}.meta.json 으로 만듦)
+import {{ makeGrade, makeScore }} from '../../items-core.js?v={V}';
+
+export const LESSON_ID = '{m['id']}';
+export const LESSON_TITLE = '{m['title']}';
+
+const OX = {J(ox)};
+export const ITEMS = {{
+""" + '\n'.join(items) + """
+};
+export const grade = makeGrade(ITEMS);
+export const score = makeScore(ITEMS);
+"""
