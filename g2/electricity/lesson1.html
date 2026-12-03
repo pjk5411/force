@@ -433,9 +433,9 @@ body.stu .stu-only{display:block}
 <!-- ============ 정리 · 한 화면 모션그래픽 ============ -->
 <section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
   <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">한 화면에서 계속 움직여요</span></h1></div>
-  <canvas id="endCv" class="abs" style="left:120px;top:212px;width:1680px;height:430px"></canvas>
-  <div class="abs" style="left:120px;top:656px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px"><div class="card st" data-s="1" style="padding:20px 26px"><div class="mute mid">① 마찰</div><div class="big" style="margin-top:6px;font-size:34px">두 물체를 문지르면 전기가 생긴다</div></div><div class="card st" data-s="2" style="padding:20px 26px"><div class="mute mid">② 전자 이동</div><div class="big" style="margin-top:6px;font-size:34px">(−)전자만 이동 · 잃으면 (+), 얻으면 (−)</div></div><div class="card st" data-s="3" style="padding:20px 26px"><div class="mute mid">③ 전기력</div><div class="big" style="margin-top:6px;font-size:34px">다른 전기 = 인력 · 같은 전기 = 척력</div></div></div>
-  <div class="abs st" data-s="4" style="left:120px;top:816px;width:1680px">
+  <canvas id="endCv" class="abs" style="left:120px;top:206px;width:1680px;height:560px"></canvas>
+  <div class="abs" style="left:120px;top:786px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px"><div class="card st" data-s="1" style="padding:20px 26px"><div class="mute mid">① 마찰</div><div class="big" style="margin-top:6px;font-size:34px">두 물체를 문지르면 전기가 생긴다</div></div><div class="card st" data-s="2" style="padding:20px 26px"><div class="mute mid">② 전자 이동</div><div class="big" style="margin-top:6px;font-size:34px">(−)전자만 이동 · 잃으면 (+), 얻으면 (−)</div></div><div class="card st" data-s="3" style="padding:20px 26px"><div class="mute mid">③ 전기력</div><div class="big" style="margin-top:6px;font-size:34px">다른 전기 = 인력 · 같은 전기 = 척력</div></div></div>
+  <div class="abs st" data-s="4" style="left:120px;top:946px;width:1680px">
     <span class="mtag">다음 시간 궁금증</span><span class="big" style="color:#FFD60A;font-size:38px">문지르지 않아도 전기를 띠게 할 수 있을까? → 정전기 유도</span>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
@@ -792,12 +792,12 @@ function furPatch(c,cx,cy,w,h,t){
   for(var i=0;i<n;i++){var a=i/n*6.2832;
     c.fillStyle=i%2?'#9a6d3f':'#87603a';
     c.beginPath();c.arc(Math.cos(a)*w*.40,Math.sin(a)*h*.40,Math.min(w,h)*.21,0,6.2832);c.fill()}
-  var g=c.createRadialGradient(-w*.12,-h*.14,4,0,0,w*.44);
-  g.addColorStop(0,'#b0834f');g.addColorStop(1,'#7f5a34');
-  c.beginPath();c.ellipse(0,0,w*.41,h*.41,0,0,6.2832);c.fillStyle=g;c.fill();
-  c.strokeStyle='rgba(60,40,20,.30)';c.lineWidth=2;
-  for(var k=0;k<9;k++){var aa=k/9*6.2832+0.3;
-    c.beginPath();c.moveTo(Math.cos(aa)*w*.06,Math.sin(aa)*h*.06);c.lineTo(Math.cos(aa)*w*.30,Math.sin(aa)*h*.30);c.stroke()}
+  var g=c.createRadialGradient(-w*.10,-h*.12,6,0,0,w*.46);
+  g.addColorStop(0,'#c39a63');g.addColorStop(1,'#8a6339');
+  c.beginPath();c.ellipse(0,0,w*.42,h*.42,0,0,6.2832);c.fillStyle=g;c.fill();
+  c.strokeStyle='rgba(90,62,32,.35)';c.lineWidth=2;
+  for(var k=0;k<14;k++){var aa=k/14*6.2832+0.2;
+    c.beginPath();c.moveTo(Math.cos(aa)*w*.10,Math.sin(aa)*h*.10);c.lineTo(Math.cos(aa)*w*.34,Math.sin(aa)*h*.34);c.stroke()}
   c.restore();
 }
 /* 빗 (머리 빗) · 가운데 cx,cy 에서 ang 만큼 기울어짐 · teeth 아래쪽 */
@@ -927,7 +927,7 @@ try{
       c.strokeStyle='rgba(210,210,215,.35)';c.lineWidth=3;c.setLineDash([8,8]);
       c.beginPath();c.moveTo(cp[0]+60,cp[1]+40);c.lineTo(IX-IR+8,IY);c.stroke();c.setLineDash([]);
     }
-    tag(c,'머리카락',HX-130,HY+HR+42,'#FFB08A',24);
+    tag(c,'머리카락',HX+250,HY+150,'#FFB08A',24);
     tag(c,'빗',cp[0],cp[1]-58,'#BFD8F2',24);
   }
   function loop(ts){
@@ -969,7 +969,7 @@ try{
   var theta=0,om=0;
   var redChg=0,blueChg=0,furChg=0;
   var mode='',redOn=false,blueOn=false;
-  var fur={x:930,y:665,tx:930,ty:665},blue={x:1052,y:290,tx:1052,ty:290};
+  var fur={x:930,y:596,tx:930,ty:596},blue={x:1046,y:250,tx:1046,ty:250};
   var rubbing=0,rubWho='';
   var msg=$('#strawMsg');
   function leftEnd(){return [CX+HL*Math.cos(theta+Math.PI),CY+HL*Math.sin(theta+Math.PI)]}
@@ -977,8 +977,8 @@ try{
     if(!run)return;
     var dt=Math.min(.05,(ts-(lt||ts))/1000);lt=ts;t+=dt;
     var target=0;
-    if(mode==='fur'&&redOn&&furChg>0)target=-0.46;
-    if(mode==='blue'&&redOn&&blueOn)target=0.46;
+    if(mode==='fur'&&redOn&&furChg>0)target=-0.40;
+    if(mode==='blue'&&redOn&&blueOn)target=0.36;
     om+=(target-theta)*9*dt-3.1*om*dt;theta+=om*dt;
     if(theta>1.1){theta=1.1;om=0}
     if(theta<-1.1){theta=-1.1;om=0}
@@ -987,7 +987,7 @@ try{
     if(rubbing>0){
       var prev=rubbing;rubbing=Math.max(0,rubbing-dt/1.4);
       if(prev>0&&rubbing===0){
-        fur.tx=930;fur.ty=665;blue.tx=1052;blue.ty=290;
+        fur.tx=930;fur.ty=596;blue.tx=1046;blue.ty=250;
       }
       var u=1-prev,sw=Math.sin(u*Math.PI*7);
       if(rubWho==='red'){fur.x=CX+Math.cos(theta)*HL*0.45+sw*34;fur.y=CY+Math.sin(theta)*HL*0.45-58}
@@ -1048,21 +1048,21 @@ try{
   $('#nearFur').addEventListener('click',function(){
     go();
     if(!redOn){msg.textContent='먼저 빨간색 빨대를 털가죽으로 문질러 대전시켜요.';return}
-    mode='fur';blue.tx=1052;blue.ty=290;
-    var L=leftEnd();fur.tx=L[0]-120;fur.ty=L[1]+150;
+    mode='fur';blue.tx=1046;blue.ty=250;
+    var L=leftEnd();fur.tx=L[0]-110;fur.ty=L[1]+135;
     msg.textContent='털가죽을 빨대의 왼쪽 끝에 가까이 가져가요.';
   });
   $('#nearBlue').addEventListener('click',function(){
     go();
     if(!redOn){msg.textContent='먼저 빨간색 빨대를 털가죽으로 문질러 대전시켜요.';return}
     if(!blueOn){msg.textContent='파란색 빨대도 먼저 털가죽으로 문질러 대전시켜요.';return}
-    mode='blue';fur.tx=930;fur.ty=665;
-    var L=leftEnd();blue.tx=L[0]-150;blue.ty=L[1]+110;
+    mode='blue';fur.tx=930;fur.ty=596;
+    var L=leftEnd();blue.tx=L[0]-118;blue.ty=L[1]+96;
     msg.textContent='문지른 파란색 빨대를 왼쪽 끝에 가까이 가져가요.';
   });
   $('#strawRe').addEventListener('click',function(){
     redOn=blueOn=false;redChg=blueChg=furChg=0;mode='';rubbing=0;rubWho='';
-    theta=om=0;fur.x=fur.tx=930;fur.y=fur.ty=665;blue.x=blue.tx=1052;blue.y=blue.ty=290;
+    theta=om=0;fur.x=fur.tx=930;fur.y=fur.ty=596;blue.x=blue.tx=1046;blue.y=blue.ty=250;
     msg.textContent='빨대를 먼저 털가죽으로 여러 번 문질러요.';go();
   });
   reg('sc-sim',{enter:function(){go()},leave:function(){run=false;cancelAnimationFrame(rf)}});
@@ -1276,38 +1276,38 @@ COVER=function(c,W,H,t){
 /* ---------- 정리: 마찰 → 전자 이동 → 인력·척력 이 한 화면에서 순환 ---------- */
 (function(){
   var cv=$('#endCv');if(!cv)return;
-  var W=1680,H=430,c=hiDPI(cv,W,H),rf=0,run=false,t0=0;
+  var W=1680,H=560,c=hiDPI(cv,W,H),rf=0,run=false,t0=0;
   var CYCLE=15;
   function caption(txt,sub){
     c.fillStyle='rgba(255,255,255,.05)';c.beginPath();c.roundRect(40,16,1600,78,18);c.fill();
     label(c,txt,70,68,'#FFD60A',34,'left');
-    if(sub)label(c,sub,70,124,'#a1a1a6',23,'left');
+    if(sub)label(c,sub,70,128,'#a1a1a6',23,'left');
   }
   function stageA(c,t){          /* ① 마찰 */
     var rub=Math.sin(t*2.2),sh=40*rub;
     var furX=520+sh,strawX=960+sh*0.35;
-    strawBar(c,strawX,290,500,28,0,'#E5483C',0);
-    furPatch(c,furX,290,180,130,t);
+    strawBar(c,strawX,340,520,30,0,'#E5483C',0);
+    furPatch(c,furX,340,190,140,t);
     var cx=(furX+140+strawX-240)/2;
     for(var i=0;i<4;i++){var a=0.3+0.5*Math.abs(Math.sin(t*6+i));
       c.strokeStyle='rgba(255,214,10,'+a+')';c.lineWidth=5;
-      c.beginPath();c.moveTo(cx-40+i*28,215);c.lineTo(cx-22+i*28,315);c.stroke()}
-    label(c,'털가죽',furX,400,'#EDD3B4',28);label(c,'빨대',strawX,400,'#FFB0A6',28);
-    for(var k=0;k<3;k++)chg(c,furX-34+k*34,236,12,1,'#FF6A3D');
-    for(var k2=0;k2<3;k2++)chg(c,strawX-40+k2*40,246,12,-1,'#3FA9FF');
+      c.beginPath();c.moveTo(cx-40+i*28,260);c.lineTo(cx-22+i*28,370);c.stroke()}
+    label(c,'털가죽',furX,452,'#EDD3B4',28);label(c,'빨대',strawX,452,'#FFB0A6',28);
+    for(var k=0;k<3;k++)chg(c,furX-34+k*34,286,12,1,'#FF6A3D');
+    for(var k2=0;k2<3;k2++)chg(c,strawX-40+k2*40,296,12,-1,'#3FA9FF');
   }
   function stageB(c,t){          /* ② 전자 이동 */
-    var furX=400,strawX=1080,cy=280;
-    rr(c,furX-140,150,280,220,24,'rgba(139,98,57,.18)');
-    c.strokeStyle='rgba(196,150,104,.7)';c.lineWidth=3;c.beginPath();c.roundRect(furX-140,150,280,220,24);c.stroke();
-    rr(c,strawX-140,150,280,220,24,'rgba(229,72,60,.14)');
-    c.strokeStyle='rgba(255,120,110,.7)';c.lineWidth=3;c.beginPath();c.roundRect(strawX-140,150,280,220,24);c.stroke();
-    label(c,'털가죽',furX,400,'#EDD3B4',28);label(c,'빨대',strawX,400,'#FFB0A6',28);
+    var furX=400,strawX=1080,cy=330;
+    rr(c,furX-140,190,280,240,24,'rgba(139,98,57,.18)');
+    c.strokeStyle='rgba(196,150,104,.7)';c.lineWidth=3;c.beginPath();c.roundRect(furX-140,190,280,240,24);c.stroke();
+    rr(c,strawX-140,190,280,240,24,'rgba(229,72,60,.14)');
+    c.strokeStyle='rgba(255,120,110,.7)';c.lineWidth=3;c.beginPath();c.roundRect(strawX-140,190,280,240,24);c.stroke();
+    label(c,'털가죽',furX,466,'#EDD3B4',28);label(c,'빨대',strawX,466,'#FFB0A6',28);
     [furX,strawX].forEach(function(bx){
-      for(var q=0;q<3;q++)chg(c,bx-46+q*46,cy-58,12,1,'#FF6A3D');
+      for(var q=0;q<3;q++)chg(c,bx-46+q*46,cy-64,12,1,'#FF6A3D');
     });
-    for(var q2=0;q2<3;q2++)chg(c,furX-46+q2*46,cy+46,12,-1,'#3FA9FF');
-    for(var q3=0;q3<3;q3++)chg(c,strawX-46+q3*46,cy+46,12,-1,'#3FA9FF');
+    for(var q2=0;q2<3;q2++)chg(c,furX-46+q2*46,cy+54,12,-1,'#3FA9FF');
+    for(var q3=0;q3<3;q3++)chg(c,strawX-46+q3*46,cy+54,12,-1,'#3FA9FF');
     var ph=(t%3)/3;
     for(var e=0;e<3;e++){
       var u=(ph+e*0.16)%1;
@@ -1315,15 +1315,15 @@ COVER=function(c,W,H,t){
       var x=furX+130+(strawX-130-(furX+130))*u,y=cy+8*e+30*Math.sin(Math.PI*u);
       dot(c,x,y,18,'rgba(63,169,255,.2)');chg(c,x,y,13,-1,'#3FA9FF');
     }
-    arrow(c,furX+170,cy+96,strawX-180,cy+96,'rgba(63,169,255,.45)',4);
-    label(c,'전자(−)만 이동',(furX+strawX)/2,cy+134,'#64D2FF',26);
-    label(c,'(+)전기',furX,168-14,'#FF8A65',24);
-    label(c,'(−)전기',strawX,168-14,'#64D2FF',24);
+    arrow(c,furX+170,cy+104,strawX-180,cy+104,'rgba(63,169,255,.45)',4);
+    label(c,'전자(−)만 이동',(furX+strawX)/2,cy+142,'#64D2FF',26);
+    label(c,'(+)전기',furX,208,'#FF8A65',24);
+    label(c,'(−)전기',strawX,208,'#64D2FF',24);
   }
   function stageC(c,t){          /* ③ 인력 / 척력 */
     var attract=t<2.5;
     var d=attract?(350-60*Math.min(1,t/2.2)):(300+90*Math.min(1,(t-2.5)/2.2));
-    var x1=840-d/2,x2=840+d/2,cy=280;
+    var x1=840-d/2,x2=840+d/2,cy=320;
     var rightSign=attract?1:-1;
     c.beginPath();c.arc(x1,cy,66,0,6.2832);c.fillStyle='rgba(63,169,255,.10)';c.fill();
     chg(c,x1,cy,66,-1,'#3FA9FF');
@@ -1331,7 +1331,7 @@ COVER=function(c,W,H,t){
     chg(c,x2,cy,66,rightSign,attract?'#FF6A3D':'#3FA9FF');
     if(attract){forceArrow(c,x1+84,cy,x1+158,cy,'인력');forceArrow(c,x2-84,cy,x2-158,cy,'인력')}
     else{forceArrow(c,x1-84,cy,x1-158,cy,'척력');forceArrow(c,x2+84,cy,x2+158,cy,'척력')}
-    label(c,attract?'다른 전기 → 끌어당김':'같은 전기 → 밀어냄',840,cy+142,attract?'#FFD60A':'#64D2FF',30);
+    label(c,attract?'다른 전기 → 끌어당김':'같은 전기 → 밀어냄',840,cy+150,attract?'#FFD60A':'#64D2FF',30);
   }
   function frame(ts){
     if(!run)return;
@@ -1341,8 +1341,8 @@ COVER=function(c,W,H,t){
     var bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0a0f16');bg.addColorStop(1,'#0d1420');c.fillStyle=bg;c.fillRect(0,0,W,H);
     for(var i=0;i<3;i++){
       c.fillStyle=(i===st)?'#FFD60A':'rgba(255,255,255,.14)';
-      c.beginPath();c.arc(1541+i*40,56,13,0,6.2832);c.fill();
-      if(i===st)label(c,String(i+1),1541+i*40,63,'#000',17);
+      c.beginPath();c.arc(1541+i*40,58,13,0,6.2832);c.fill();
+      if(i===st)label(c,String(i+1),1541+i*40,65,'#000',17);
     }
     c.save();
     c.globalAlpha=Math.max(0,Math.min(1,Math.min(lt,5-lt)/0.45));

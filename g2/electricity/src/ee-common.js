@@ -56,12 +56,12 @@ function furPatch(c,cx,cy,w,h,t){
   for(var i=0;i<n;i++){var a=i/n*6.2832;
     c.fillStyle=i%2?'#9a6d3f':'#87603a';
     c.beginPath();c.arc(Math.cos(a)*w*.40,Math.sin(a)*h*.40,Math.min(w,h)*.21,0,6.2832);c.fill()}
-  var g=c.createRadialGradient(-w*.12,-h*.14,4,0,0,w*.44);
-  g.addColorStop(0,'#b0834f');g.addColorStop(1,'#7f5a34');
-  c.beginPath();c.ellipse(0,0,w*.41,h*.41,0,0,6.2832);c.fillStyle=g;c.fill();
-  c.strokeStyle='rgba(60,40,20,.30)';c.lineWidth=2;
-  for(var k=0;k<9;k++){var aa=k/9*6.2832+0.3;
-    c.beginPath();c.moveTo(Math.cos(aa)*w*.06,Math.sin(aa)*h*.06);c.lineTo(Math.cos(aa)*w*.30,Math.sin(aa)*h*.30);c.stroke()}
+  var g=c.createRadialGradient(-w*.10,-h*.12,6,0,0,w*.46);
+  g.addColorStop(0,'#c39a63');g.addColorStop(1,'#8a6339');
+  c.beginPath();c.ellipse(0,0,w*.42,h*.42,0,0,6.2832);c.fillStyle=g;c.fill();
+  c.strokeStyle='rgba(90,62,32,.35)';c.lineWidth=2;
+  for(var k=0;k<14;k++){var aa=k/14*6.2832+0.2;
+    c.beginPath();c.moveTo(Math.cos(aa)*w*.10,Math.sin(aa)*h*.10);c.lineTo(Math.cos(aa)*w*.34,Math.sin(aa)*h*.34);c.stroke()}
   c.restore();
 }
 /* 빗 (머리 빗) · 가운데 cx,cy 에서 ang 만큼 기울어짐 · teeth 아래쪽 */

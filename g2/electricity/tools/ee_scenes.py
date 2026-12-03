@@ -159,9 +159,9 @@ def tail_scenes(m):
 <!-- ============ 정리 · 한 화면 모션그래픽 ============ -->
 <section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
   <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">한 화면에서 계속 움직여요</span></h1></div>
-  <canvas id="endCv" class="abs" style="left:120px;top:212px;width:1680px;height:430px"></canvas>
-  <div class="abs" style="left:120px;top:656px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:24px">{cards}</div>
-  <div class="abs st" data-s="{k}" style="left:120px;top:816px;width:1680px">
+  <canvas id="endCv" class="abs" style="left:120px;top:206px;width:1680px;height:560px"></canvas>
+  <div class="abs" style="left:120px;top:786px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:24px">{cards}</div>
+  <div class="abs st" data-s="{k}" style="left:120px;top:946px;width:1680px">
     <span class="mtag">{e.get('nextlabel', '다음 시간')}</span><span class="big" style="color:#FFD60A;font-size:38px">{e['next']}</span>
   </div>
   {COPY}
