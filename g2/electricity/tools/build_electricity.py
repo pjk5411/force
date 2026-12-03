@@ -43,6 +43,9 @@ scenes = ee_scenes.build_scenes(meta, scenes)
 (R / 'g2' / 'electricity' / f"{meta['id']}.items.js").write_text(ee_scenes.build_items(meta, V), encoding='utf-8')
 
 tail = BASE[i_kw:]
+# 오른쪽 위 키워드(단원 이름)를 이 차시 것으로 바꿉니다
+tail = tail.replace('var SECT={"1": "온도와 입자 운동"};', 'var SECT=' + json.dumps(meta['sect'], ensure_ascii=False) + ';')
+assert 'var SECT=' + json.dumps(meta['sect'], ensure_ascii=False) + ';' in tail, 'SECT 를 바꾸지 못했어요'
 # 공통 + 시뮬레이션 블록 바꾸기
 start = tail.index('try{\n/* ============================================================\n   열 단원 공통')
 end_mark = 'runScenes();\n}catch(e){console.warn("sim block skipped",e&&e.message)}'
