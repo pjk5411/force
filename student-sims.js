@@ -251,15 +251,15 @@ function simStraw(it, el, prev) {
   const sv = el.querySelector('#sv'), hint = el.querySelector('#hint');
   const CX = 300, CY = 200, L = 330;
   function draw() {
-    let g = '<rect x="0" y="320" width="600" height="80" fill="#f5f5f7"/>';
-    g += '<circle cx="' + CX + '" cy="' + CY + '" r="78" fill="#e3f2fd" stroke="#90caf9" stroke-width="4"/>';
-    g += '<circle cx="' + CX + '" cy="' + CY + '" r="66" fill="none" stroke="#bbdefb" stroke-width="2"/>';
+    let g = '<rect x="110" y="296" width="380" height="16" rx="8" fill="#eceff1"/>';
+    g += '<ellipse cx="' + CX + '" cy="' + CY + '" rx="96" ry="72" fill="#e3f2fd" stroke="#90caf9" stroke-width="4"/>';
+    g += '<ellipse cx="' + CX + '" cy="' + CY + '" rx="82" ry="60" fill="none" stroke="#bbdefb" stroke-width="2"/>';
     /* 들고 있는 도구 */
     if (st.obj === 'fur') {
       g += '<rect x="40" y="210" width="120" height="90" rx="26" fill="#8b6239"/>';
       for (let i = 0; i < 10; i++) g += '<circle cx="' + (52 + (i % 5) * 24) + '" cy="' + (222 + Math.floor(i / 5) * 66) + '" r="15" fill="#9c7042"/>';
       g += text(100, 196, '털가죽', '#8b6239', 18);
-      if (st.rubbed) for (let k = 0; k < 3; k++) g += '<text x="' + (86 + k * 26) + '" y="' + 262 + '" fill="#c4391b" font-size="26" font-weight="700">+</text>';
+      if (st.rubbed) for (let k = 0; k < 3; k++) g += '<text x="' + (80 + k * 28) + '" y="' + 288 + '" fill="#c4391b" font-size="26" font-weight="700">+</text>';
     } else if (st.obj === 'blue') {
       g += '<rect x="44" y="130" width="24" height="180" rx="12" fill="#2e6be6"/>';
       g += text(56, 122, '파란 빨대', '#2e6be6', 17);
