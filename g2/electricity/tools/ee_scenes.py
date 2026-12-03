@@ -153,8 +153,8 @@ def tail_scenes(m):
 </section>
 '''
     out += ox_scene(m, 'post')
-    cards = ''.join(f'<div class="card st" data-s="{i + 1}" style="padding:20px 26px"><div class="mute mid">{a}</div><div class="big" style="margin-top:6px;font-size:34px">{b}</div></div>' for i, (a, b) in enumerate(e['cards']))
-    k = len(e['cards']) + 1
+    cards = ''.join(f'<div class="card st" data-s="0" style="padding:20px 26px"><div class="mute mid">{a}</div><div class="big" style="margin-top:6px;font-size:34px">{b}</div></div>' for i, (a, b) in enumerate(e['cards']))
+    k = 1
     out += f'''
 <!-- ============ 정리 · 한 화면 모션그래픽 ============ -->
 <section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
