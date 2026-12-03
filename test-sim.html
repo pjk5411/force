@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sim-straw 확인</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#fff;color:#1d1d1f;margin:0;padding:16px;max-width:640px}
+.card{border:1px solid #e5e5ea;border-radius:16px;padding:16px}
+.mission{background:#fff8e1;border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px;margin-bottom:10px}
+.sim{border-radius:14px;overflow:hidden;background:#0d1a26}
+.chip{border:1px solid #c7c7cc;background:#fff;border-radius:999px;padding:8px 14px;font-size:15px}
+.chip.sel{background:#1a73e8;color:#fff}
+.small{font-size:13px}.mute{color:#6e6e73}
+</style></head>
+<body>
+<div class="card"><h1 style="font-size:18px">sim-straw 그리기 확인</h1><div id="box"></div></div>
+<script type="module">
+import { SIMS } from './student-sims.js?v=20261203a';
+const it = { target: { text: '털가죽과 파란 빨대를 가까이 대어 인력과 척력을 모두 관찰해요' }, guide: 'x' };
+const get = SIMS['sim-straw'](it, document.getElementById('box'), null);
+document.getElementById('box').addEventListener('click', () => { setTimeout(() => { window.__val = get(); }, 50); });
+window.__val = get();
+</script>
+</body></html>
