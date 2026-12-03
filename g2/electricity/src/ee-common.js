@@ -50,18 +50,17 @@ function cupTop(c,cx,cy,r){
 }
 /* 털가죽 · 가운데 cx,cy, 폭 w, 높이 h */
 function furPatch(c,cx,cy,w,h,t){
-  var n=14;
-  c.save();c.translate(cx,cy);
-  c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(8,12,w*.5,h*.5,0,0,6.2832);c.fill();
-  for(var i=0;i<n;i++){var a=i/n*6.2832;
+  var n=14,r=Math.min(w,h)*.21;
+  c.save();c.translate(cx,cy);c.rotate(-.10);
+  for(var i=0;i<n;i++){var a=i/n*6.2832,px=Math.cos(a)*w*.40,py=Math.sin(a)*h*.40;
     c.fillStyle=i%2?'#9a6d3f':'#87603a';
-    c.beginPath();c.arc(Math.cos(a)*w*.40,Math.sin(a)*h*.40,Math.min(w,h)*.21,0,6.2832);c.fill()}
-  var g=c.createRadialGradient(-w*.10,-h*.12,6,0,0,w*.46);
-  g.addColorStop(0,'#c39a63');g.addColorStop(1,'#8a6339');
-  c.beginPath();c.ellipse(0,0,w*.42,h*.42,0,0,6.2832);c.fillStyle=g;c.fill();
-  c.strokeStyle='rgba(90,62,32,.35)';c.lineWidth=2;
-  for(var k=0;k<14;k++){var aa=k/14*6.2832+0.2;
-    c.beginPath();c.moveTo(Math.cos(aa)*w*.10,Math.sin(aa)*h*.10);c.lineTo(Math.cos(aa)*w*.34,Math.sin(aa)*h*.34);c.stroke()}
+    c.beginPath();c.arc(px,py,r,0,6.2832);c.fill()}
+  c.fillStyle='#b08a58';
+  c.beginPath();c.ellipse(0,0,w*.40,h*.40,0,0,6.2832);c.fill();
+  c.fillStyle='rgba(255,236,205,.16)';
+  c.beginPath();c.ellipse(-w*.12,-h*.14,w*.19,h*.17,0,0,6.2832);c.fill();
+  c.fillStyle='rgba(255,255,255,.10)';
+  c.beginPath();c.ellipse(w*.10,h*.10,w*.13,h*.11,0,0,6.2832);c.fill();
   c.restore();
 }
 /* 빗 (머리 빗) · 가운데 cx,cy 에서 ang 만큼 기울어짐 · teeth 아래쪽 */
