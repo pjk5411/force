@@ -36,7 +36,7 @@
   }
   .tool-chip:hover{background:#232326;border-color:#3a3a3d}
   .tool-chip:active{background:#2c2c2e}
-  .tool-chip .ico{font-size:.95rem;line-height:1}
+  .tool-chip .ico{width:15px;height:15px;flex:0 0 auto}
 
   /* 학년 칩 */
   .grades{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
@@ -148,10 +148,10 @@
   </header>
 
   <nav class="tools" aria-label="수업 도구">
-    <a class="tool-chip" href="student.html"><span class="ico" aria-hidden="true">📱</span>학생 입장</a>
-    <a class="tool-chip" href="remote.html"><span class="ico" aria-hidden="true">🎛️</span>선생님 리모컨</a>
-    <a class="tool-chip" href="records.html"><span class="ico" aria-hidden="true">📋</span>수업 기록</a>
-    <a class="tool-chip" href="grade.html"><span class="ico" aria-hidden="true">✅</span>수행평가 채점</a>
+    <a class="tool-chip" href="student.html"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="8" height="15" rx="2"/><path d="M9 15h2"/></svg>학생 입장</a>
+    <a class="tool-chip" href="remote.html"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h14M3 13.5h14"/><circle cx="7" cy="6.5" r="1.9"/><circle cx="13" cy="13.5" r="1.9"/></svg>선생님 리모컨</a>
+    <a class="tool-chip" href="records.html"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="11" height="14" rx="2"/><path d="M7.5 8h5M7.5 11.5h5M7.5 15h3"/></svg>수업 기록</a>
+    <a class="tool-chip" href="grade.html"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="13" height="13" rx="3"/><path d="M7 10.2l2 2 4-4.4"/></svg>수행평가 채점</a>
   </nav>
 
   <div class="grades" role="group" aria-label="학년 선택">
