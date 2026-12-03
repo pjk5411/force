@@ -454,17 +454,17 @@ COVER=function(c,W,H,t){
     if(sub)label(c,sub,70,128,'#a1a1a6',23,'left');
   }
   function stageA(c,t){          /* ① 마찰 */
-    var rub=Math.sin(t*2.2),sh=40*rub;
-    var furX=520+sh,strawX=960+sh*0.35;
-    strawBar(c,strawX,340,520,30,0,'#E5483C',0);
+    var rub=Math.sin(t*2.2),sh=46*rub;
+    var furX=700+sh,strawX=1010;
+    strawBar(c,strawX,340,470,30,0,'#E5483C',0);
     furPatch(c,furX,340,190,140,t);
-    var cx=(furX+140+strawX-240)/2;
+    var cx=furX+80;
     for(var i=0;i<4;i++){var a=0.3+0.5*Math.abs(Math.sin(t*6+i));
       c.strokeStyle='rgba(255,214,10,'+a+')';c.lineWidth=5;
-      c.beginPath();c.moveTo(cx-40+i*28,260);c.lineTo(cx-22+i*28,370);c.stroke()}
+      c.beginPath();c.moveTo(cx-30+i*24,268);c.lineTo(cx-14+i*24,362);c.stroke()}
     label(c,'털가죽',furX,452,'#EDD3B4',28);label(c,'빨대',strawX,452,'#FFB0A6',28);
-    for(var k=0;k<3;k++)chg(c,furX-34+k*34,286,12,1,'#FF6A3D');
-    for(var k2=0;k2<3;k2++)chg(c,strawX-40+k2*40,296,12,-1,'#3FA9FF');
+    for(var k=0;k<3;k++)chg(c,furX-30+k*30,320,12,1,'#FF6A3D');
+    for(var k2=0;k2<3;k2++)chg(c,strawX-120+k2*46,340,12,-1,'#3FA9FF');
   }
   function stageB(c,t){          /* ② 전자 이동 */
     var furX=400,strawX=1080,cy=330;
