@@ -243,7 +243,8 @@ try {
     item.querySelector('.acc-head').addEventListener('click', () => {
       const willOpen = !item.classList.contains('open');
       hub.querySelectorAll('.acc-item').forEach((other) => setOpen(other, other === item && willOpen));
-      if (willOpen) history.replaceState(null, '', '#unit-' + item.dataset.unit);
+      // 주소 해시는 펼친 단원을 가리켜요. 모두 접으면 지워요.
+      history.replaceState(null, '', willOpen ? '#unit-' + item.dataset.unit : location.pathname + location.search);
     });
   });
 
