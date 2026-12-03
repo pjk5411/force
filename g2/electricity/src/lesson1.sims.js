@@ -178,7 +178,7 @@ try{
     /* 털가죽 · 파란 빨대 */
     var furA=(mode==='fur'||(rubWho==='red'&&rubbing>0))?1:0.92;
     c.save();c.globalAlpha=furA;furPatch(c,fur.x,fur.y,170,130,t);
-    if(furChg>0){c.globalAlpha=furA*Math.min(1,furChg);for(var k4=0;k4<5;k4++)chg(c,fur.x-44+k4*22,fur.y-56,12,1,'#FF6A3D')}
+    if(furChg>0){c.globalAlpha=furA*Math.min(1,furChg);for(var k4=0;k4<5;k4++)chg(c,fur.x-44+k4*22,fur.y+62,12,1,'#FF6A3D')}
     c.globalAlpha=furA;label(c,'털가죽',fur.x,fur.y+96,'#EDD3B4',26);c.restore();
     var blueA=(mode==='blue'||(rubWho==='blue'&&rubbing>0))?1:0.88;
     c.save();c.globalAlpha=blueA;
