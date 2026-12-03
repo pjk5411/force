@@ -2,88 +2,261 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
-<title>과학 1학년 · 차시 목록</title>
+<title>과학 수업 화면 · 주례중학교</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;background:#000;color:#f5f5f7;word-break:keep-all;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1080px;margin:0 auto;padding:56px 24px 80px}
-.tag{color:#a1a1a6;font-size:17px}
-h1{font-size:48px;font-weight:700;letter-spacing:-.02em;margin-top:6px}
-h2{font-size:32px;font-weight:700;letter-spacing:-.02em}
-h2 .no{color:#2997ff;margin-right:10px}
-.unit{margin-top:52px}
-.uhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.uhead .a{color:#a1a1a6;font-size:15px}
-.uhead .sp{flex:1}
-.uhead a{color:#2997ff;font-size:15px;text-decoration:none;background:#1c1c1e;border-radius:999px;padding:7px 14px}
-.uhead a:hover{background:#2c2c2e}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:18px}
-a.c{display:block;background:#1c1c1e;border-radius:20px;padding:22px 24px;color:inherit;text-decoration:none;transition:background .2s}
-a.c:hover{background:#2c2c2e}
-a.c .n{color:#2997ff;font-size:15px;font-weight:600}
-a.c .t{font-size:24px;font-weight:700;margin-top:6px}
-a.c .p{color:#a1a1a6;font-size:15px;margin-top:8px}
-a.c .s{color:#3f8fdf;font-size:13px;margin-top:6px}
-.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:40px}
-.row a{color:#2997ff;background:#1c1c1e;border-radius:999px;padding:12px 20px;text-decoration:none;font-size:16px}
-.note{color:#8e8e93;font-size:14px;margin-top:28px;line-height:1.7}
-.err{color:#FF453A;font-size:15px;margin-top:24px;line-height:1.7}
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#000;--card:#1c1c1e;--card2:#121214;--line:#2c2c2e;--line2:#27272a;
+    --fg:#f5f5f7;--dim:#a1a1a6;--mute:#8e8e93;--blue:#2997ff;
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,sans-serif;
+    background:var(--bg);color:var(--fg);word-break:keep-all;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:22px 14px calc(36px + env(safe-area-inset-bottom))}
+
+  /* 머리 */
+  .tag{color:var(--dim);font-size:.76rem;font-weight:600;letter-spacing:.01em}
+  h1{font-size:clamp(1.5rem,5.2vw,2rem);font-weight:800;letter-spacing:-.02em;margin-top:4px;line-height:1.2}
+  .lede{color:var(--mute);font-size:.8rem;line-height:1.55;margin-top:6px}
+
+  /* 수업 도구 칩 */
+  .tools{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:14px}
+  .tool-chip{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    color:var(--blue);text-decoration:none;font-size:.8rem;font-weight:700;
+    padding:9px 8px;min-height:40px;transition:background .15s,border-color .15s;
+  }
+  .tool-chip:hover{background:#232326;border-color:#3a3a3d}
+  .tool-chip:active{background:#2c2c2e}
+  .tool-chip .ico{font-size:.95rem;line-height:1}
+
+  /* 학년 칩 */
+  .grades{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+  .grade-pill{
+    font-family:inherit;font-size:.78rem;font-weight:700;
+    padding:6px 13px;border-radius:999px;border:1px solid transparent;
+    background:var(--card);color:var(--mute);cursor:default;
+  }
+  .grade-pill.on{background:var(--fg);color:#000}
+  .grade-pill[disabled]{opacity:.55;cursor:not-allowed}
+  .grade-pill .soon{font-weight:600;font-size:.72rem}
+
+  /* 아코디언 */
+  .acc-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .acc-item{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    transition:border-color .15s;
+  }
+  .acc-item.open{border-color:#3a3a3d}
+  .acc-head{
+    display:flex;align-items:center;gap:11px;width:100%;
+    padding:12px 14px;background:none;border:0;color:inherit;
+    font-family:inherit;text-align:left;cursor:pointer;
+  }
+  .acc-head:hover{background:#222225}
+  .acc-badge{
+    flex:0 0 auto;display:grid;place-items:center;
+    width:34px;height:27px;border-radius:8px;
+    background:var(--ub,#2997ff);color:#fff;
+    font-size:.72rem;font-weight:800;letter-spacing:-.01em;
+  }
+  .acc-text{min-width:0;display:flex;flex-direction:column;gap:1px}
+  .acc-title{font-size:.96rem;font-weight:700;line-height:1.3}
+  .acc-meta{font-size:.7rem;color:var(--mute);line-height:1.35}
+  .acc-chev{
+    flex:0 0 auto;margin-left:auto;color:var(--mute);
+    transition:transform .2s ease;
+  }
+  .acc-item.open .acc-chev{transform:rotate(180deg)}
+
+  .acc-body{display:none}
+  .acc-item.open .acc-body{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    .acc-item.open .acc-body{animation:none}
+    .acc-chev{transition:none}
+  }
+  .acc-inner{padding:0 10px 10px}
+  .acc-grid{display:grid;grid-template-columns:1fr;gap:6px}
+
+  a.acc-row{
+    display:flex;align-items:center;gap:10px;
+    background:var(--card2);border:1px solid transparent;border-radius:10px;
+    padding:10px 12px;text-decoration:none;color:inherit;
+    transition:background .15s,border-color .15s;
+  }
+  a.acc-row:hover{background:#1b1b1e;border-color:#333336}
+  a.acc-row:active{background:#232326}
+  .acc-n{flex:0 0 auto;font-size:.72rem;font-weight:800;color:var(--uc,#2997ff);min-width:2.9em}
+  .acc-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+  .acc-t .t{font-size:.88rem;font-weight:600;line-height:1.35}
+  .acc-t .s{font-size:.68rem;color:var(--mute);line-height:1.35}
+  .acc-arrow{margin-left:auto;color:#636366;font-size:1rem;font-weight:700;line-height:1}
+
+  .acc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:9px}
+  .unit-link{
+    display:inline-flex;align-items:center;gap:4px;
+    background:#26262a;color:#e5e5ea;border:1px solid #38383c;
+    border-radius:999px;padding:6px 12px;text-decoration:none;
+    font-size:.73rem;font-weight:700;
+  }
+  .unit-link:hover{background:#2f2f34}
+  .unit-note{
+    display:flex;align-items:flex-start;gap:6px;
+    color:var(--mute);font-size:.7rem;line-height:1.5;
+  }
+  .unit-note .dot{flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:var(--uc,#2997ff);margin-top:.42em}
+
+  .note{color:var(--mute);font-size:.73rem;line-height:1.65;margin-top:22px}
+  .note b{color:var(--dim);font-weight:700}
+  .err{color:#ff453a;font-size:.85rem;line-height:1.7;margin-top:20px}
+
+  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:10px}
+
+  /* 넓은 화면 */
+  @media (min-width:560px){
+    .wrap{padding:32px 20px 48px}
+    .tools{grid-template-columns:repeat(4,1fr)}
+    .acc-list{gap:9px;margin-top:16px}
+    .acc-head{padding:13px 16px;gap:12px}
+    .acc-title{font-size:1rem}
+    .acc-meta{font-size:.73rem}
+    .acc-inner{padding:0 11px 11px}
+    a.acc-row{padding:11px 13px}
+  }
+  @media (min-width:680px){
+    .acc-grid{grid-template-columns:1fr 1fr}
+    .acc-foot{padding:0 2px}
+    .note{margin-top:26px}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="tag">주례중학교 · 2022 개정 교육과정</div>
-  <h1>과학 1학년 수업 화면</h1>
-  <p class="note" style="margin-top:10px">단원을 고르고 차시를 누르면 수업 화면이 열려요. 화면 오른쪽 절반을 누르거나 → 키로 다음 장면으로 넘어가요.</p>
-  <div id="hub"></div>
-  <div class="row">
-    <a href="student.html">학생 입장 화면</a>
-    <a href="remote.html">선생님 리모컨</a>
-    <a href="records.html">수업 기록</a>
-    <a href="grade.html">수행평가 채점</a>
+  <header>
+    <div class="tag">주례중학교 · 2022 개정 교육과정</div>
+    <h1>과학 수업 화면</h1>
+    <p class="lede">단원을 눌러 차시를 펼쳐요. 수업 화면은 오른쪽 절반을 누르거나 → 키로 넘어가요.</p>
+  </header>
+
+  <nav class="tools" aria-label="수업 도구">
+    <a class="tool-chip" href="student.html"><span class="ico" aria-hidden="true">📱</span>학생 입장</a>
+    <a class="tool-chip" href="remote.html"><span class="ico" aria-hidden="true">🎛️</span>선생님 리모컨</a>
+    <a class="tool-chip" href="records.html"><span class="ico" aria-hidden="true">📋</span>수업 기록</a>
+    <a class="tool-chip" href="grade.html"><span class="ico" aria-hidden="true">✅</span>수행평가 채점</a>
+  </nav>
+
+  <div class="grades" role="group" aria-label="학년 선택">
+    <button type="button" class="grade-pill on" aria-pressed="true">1학년</button>
+    <button type="button" class="grade-pill" disabled title="2학년 자료는 아직 준비 중이에요">2학년 <span class="soon">(예정)</span></button>
+    <button type="button" class="grade-pill" disabled title="3학년 자료는 아직 준비 중이에요">3학년 <span class="soon">(예정)</span></button>
   </div>
-  <p class="note">수업 화면에서 「수업 연결」을 누르면 입장 코드가 생겨요. 같은 시간에 다른 차시로 넘어가도 입장 코드는 그대로라 학생들은 다시 들어올 필요가 없어요.</p>
+
+  <div id="hub" class="acc-list" aria-label="단원별 차시 목록"></div>
+
+  <p class="note"><b>수업 연결</b> · 수업 화면에서 「수업 연결」을 누르면 입장 코드가 생겨요. 같은 시간에 다른 차시로 넘어가도 입장 코드는 그대로라 학생들은 다시 들어올 필요가 없어요.</p>
 </div>
+
 <script type="module">
 // 단원·차시는 curriculum.js 한 곳에서 가져와요. 차시를 더하면 이 목록도 저절로 따라와요.
 import { UNITS } from './curriculum.js?v=20261202i';
 
 const NO = { 1: 'Ⅰ', 2: 'Ⅱ', 3: 'Ⅲ', 4: 'Ⅳ', 5: 'Ⅴ', 6: 'Ⅵ', 7: 'Ⅶ', 8: 'Ⅷ' };
-const ESC = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// 단원별 포인트 컬러 (uc: 글자, ub: 배지 바탕)
+const COLOR = {
+  heat:  { c: '#fb923c', b: '#c2410c' },
+  force: { c: '#60a5fa', b: '#1d4ed8' },
+  gas:   { c: '#34d399', b: '#047857' },
+  solar: { c: '#c084fc', b: '#7e22ce' },
+};
+
 // 단원 폴더에 있는 단원 화면(전체 보기)이 있는 단원만 링크해요
 const UNIT_VIEW = {
-  force: { href: 'g1/force/index.html', label: '단원 전체 (원본)' },
+  force: { href: 'g1/force/index.html', label: '단원 전체 원본' },
   heat: { href: 'g1/heat/index.html', label: '단원 차시 목록' },
   solar: { href: 'g1/solar/index.html', label: '단원 차시 목록' },
 };
-const pageOf = (u, l) => (u.dir || 'g1/' + u.id + '/') + (l.page || 'lesson' + l.n + '.html');
 
-function card(u, l) {
+// 수업 화면이 없는 차시 안내 (기존 차시 목록에 있던 안내를 그대로 옮겨요)
+const UNIT_NOTE = {
+  gas: '5차시(형성평가)와 9차시(대단원 마무리)는 수업 화면 없이 활동지로 해요.',
+};
+
+const ESC = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const pageOf = (u, l) => (u.dir || 'g1/' + u.id + '/') + (l.page || 'lesson' + l.n + '.html');
+const CHEV = '<svg class="acc-chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 6.2 8 10.5l4.5-4.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function row(u, l) {
   const std = (l.std || []).map((c) => '[' + c + ']').join(' ');
-  return '<a class="c" href="' + ESC(pageOf(u, l)) + '"><div class="n">' + l.n + '차시</div>' +
-    '<div class="t">' + ESC(l.title) + '</div>' +
-    (l.pages ? '<div class="p">' + ESC(l.pages) + '</div>' : '') +
-    (std ? '<div class="s">' + ESC(std) + '</div>' : '') + '</a>';
+  const sub = [l.pages, std].filter(Boolean).join(' · ');
+  return '<a class="acc-row" href="' + ESC(pageOf(u, l)) + '">' +
+    '<span class="acc-n">' + l.n + '차시</span>' +
+    '<span class="acc-t"><span class="t">' + ESC(l.title) + '</span>' +
+    (sub ? '<span class="s">' + ESC(sub) + '</span>' : '') + '</span>' +
+    '<span class="acc-arrow" aria-hidden="true">›</span></a>';
 }
 
 function unit(u) {
+  const col = COLOR[u.id] || { c: '#2997ff', b: '#0a58ca' };
   const view = UNIT_VIEW[u.id];
-  const row = u.lessons.filter((l) => l.n != null).map((l) => card(u, l)).join('');
-  return '<section class="unit"><div class="uhead"><h2><span class="no">' + (NO[u.no] || u.no) + '.</span>' + ESC(u.title) + '</h2>' +
-    '<span class="a">' + ESC(u.area || '') + ' · ' + u.lessons.length + '차시</span><span class="sp"></span>' +
-    (view ? '<a href="' + view.href + '">' + view.label + '</a>' : '') + '</div>' +
-    '<div class="grid">' + row + '</div></section>';
+  const note = UNIT_NOTE[u.id];
+  const rows = u.lessons.filter((l) => l.n != null).map((l) => row(u, l)).join('');
+  const foot = (view ? '<a class="unit-link" href="' + view.href + '">' + view.label + ' <span aria-hidden="true">↗</span></a>' : '') +
+    (note ? '<span class="unit-note"><span class="dot" aria-hidden="true"></span>' + ESC(note) + '</span>' : '');
+  return '<section class="acc-item" data-unit="' + u.id + '" style="--uc:' + col.c + ';--ub:' + col.b + '">' +
+    '<button type="button" class="acc-head" id="head-' + u.id + '" aria-expanded="false" aria-controls="body-' + u.id + '"' +
+      ' aria-label="' + ESC((NO[u.no] || u.no) + '. ' + u.title + ' · ' + (u.area || '') + ' · ' + u.lessons.length + '차시') + '">' +
+      '<span class="acc-badge" aria-hidden="true">' + (NO[u.no] || u.no) + '</span>' +
+      '<span class="acc-text" aria-hidden="true"><span class="acc-title">' + ESC(u.title) + '</span>' +
+      '<span class="acc-meta">' + ESC(u.area || '') + ' · ' + u.lessons.length + '차시</span></span>' +
+      CHEV +
+    '</button>' +
+    '<div class="acc-body" id="body-' + u.id + '" role="region" aria-labelledby="head-' + u.id + '">' +
+      '<div class="acc-inner"><div class="acc-grid">' + rows + '</div>' +
+      (foot ? '<div class="acc-foot">' + foot + '</div>' : '') + '</div>' +
+    '</div></section>';
+}
+
+function setOpen(item, open) {
+  const head = item.querySelector('.acc-head');
+  item.classList.toggle('open', open);
+  head.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
 try {
-  document.getElementById('hub').innerHTML = UNITS.map(unit).join('');
+  const list = UNITS.filter((u) => u.grade === 1);
+  const hub = document.getElementById('hub');
+  hub.innerHTML = list.map(unit).join('');
+
+  // 처음에는 모두 접힌 상태 — 폰 한 화면에 4개 단원이 다 들어와요.
+  hub.querySelectorAll('.acc-item').forEach((item) => {
+    setOpen(item, false);
+    item.querySelector('.acc-head').addEventListener('click', () => {
+      const willOpen = !item.classList.contains('open');
+      hub.querySelectorAll('.acc-item').forEach((other) => setOpen(other, other === item && willOpen));
+      if (willOpen) history.replaceState(null, '', '#unit-' + item.dataset.unit);
+    });
+  });
+
+  // 주소에 #unit-heat 처럼 단원이 있으면 그 단원을 펼쳐서 열어요.
+  const m = location.hash.match(/^#unit-([\w-]+)$/);
+  if (m) {
+    const target = hub.querySelector('.acc-item[data-unit="' + m[1] + '"]');
+    if (target) setOpen(target, true);
+  }
 } catch (e) {
   document.getElementById('hub').innerHTML = '<p class="err">차시 목록을 불러오지 못했어요. curriculum.js 를 확인해 주세요.<br>' + ESC(e && e.message) + '</p>';
 }
 </script>
-<noscript><div class="wrap"><p class="note">차시 목록을 보려면 자바스크립트를 켜 주세요.</p></div></noscript>
+<noscript><p class="note">차시 목록을 보려면 자바스크립트를 켜 주세요.</p></noscript>
 </body>
 </html>
