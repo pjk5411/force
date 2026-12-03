@@ -14,7 +14,7 @@ NS = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
       'a': 'http://schemas.openxmlformats.org/drawingml/2006/main'}
 W = '{%s}' % NS['w']
 XS = '{http://www.w3.org/XML/1998/namespace}space'
-SITE = 'https://pjk5411.github.io/force/'
+SITE = 'https://pjk5411.github.io/science/'
 
 def circ(n):
     return chr(0x2460 + n - 1) if n <= 20 else chr(0x3251 + n - 21)
@@ -311,7 +311,7 @@ def build(n):
     qr_rel = re.search(rb'r:embed="([^"]+)"', etree.tostring(g)).group(1).decode()
     qr_target = 'word/' + next(r.get('Target') for r in rels if r.get('Id') == qr_rel)
     qr_png = '/tmp/qr%d.png' % n
-    make_qr(SITE + 'lesson%d.html?s=1' % n, qr_png)
+    make_qr(SITE + 'g1/force/lesson%d.html?s=1' % n, qr_png)
     path = os.path.join(OUT, '%d차시_%s_활동지.docx' % (n, L['name'].replace(' · ', '_')))
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
         for info in src.infolist():

@@ -1,4 +1,4 @@
-"""force/index.html 원본에서 힘의 작용 2~7차시 수업 화면(lessonN.html)과 문항 파일(force-N.items.js)을 만든다.
+"""g1/force/index.html 원본에서 힘의 작용 2~7차시 수업 화면(lessonN.html)과 문항 파일(force-N.items.js)을 만든다.
 
 차시마다: 표지(생각 열기) → 입장 → O/X 수업 전 → 오늘의 질문 → 원본 장면 + 학생 활동 → 서술·도전 → O/X 수업 후 → 정리
 원본의 사진(base64)·시뮬레이션·엔진은 그대로 쓰고, 학생에게 보낼 활동(data-push)과 결과 칸(.lv)을 더한다."""
@@ -647,7 +647,7 @@ L7 = LESSONS[5]
 EXIT = "{ type: 'exit', title: '나가기 질문', guide: '오늘 수업을 정리해요. 한두 문장이면 충분해요. 다 쓰지 않아도 돼요.', fields: [{ k: 'learn', label: '오늘 새로 알게 된 것', ph: '예) 힘은 크기뿐 아니라 방향도 있어야 정확히 나타낼 수 있다.' }, { k: 'change', label: '생각이 바뀐 점', ph: '예) 처음엔 ~라고 생각했는데, 지금은 ~라고 생각해요.' }, { k: 'wonder', label: '아직 궁금한 것', ph: '예) 우주에서도 마찰력이 있을까?' }] }"
 def items_js(L):
     out = ['// %d차시 「%s」에서 학생 기기로 보내는 활동과 정답 (build_lessons.py가 만듦)' % (L['n'], L['name']),
-           "import { makeGrade, makeScore } from './items-core.js?v=%s';" % V, '',
+           "import { makeGrade, makeScore } from '../../items-core.js?v=%s';" % V, '',
            "export const LESSON_ID = 'force-%d';" % L['n'],
            "export const LESSON_TITLE = '힘의 작용 %d차시 · %s';" % (L['n'], L['name']), '']
     ox = [dict(t=t, a=a) for t, a in L['ox']]
@@ -679,7 +679,7 @@ if __name__ == '__main__':
         h = head.replace('<title>힘의 작용 · 여러 가지 힘</title>', '<title>%s</title>\n<meta name="lesson" content="force-%d">' % (title, L['n']))
         assert 'name="lesson"' in h
         html = (h + '</style>\n</head>\n' + pre_stage + '\n\n' + '\n\n'.join(scenes) + '\n\n' + chrome + eng + safe_blocks + L.get('js', '') + start +
-                '\n' + SCRIPT_TAG % V + illust_patch.SCRIPT_TAG % V + '<script type="module" src="live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
+                '\n' + SCRIPT_TAG % V + illust_patch.SCRIPT_TAG % V + '<script type="module" src="../../live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V)
         import solo_patch
         html = html.replace('<div class="mid mute">바람(힘)의 방향</div>', '<div class="mid mute">힘의 방향</div>')
         html = html.replace('홈통 위를 굴러가는 탁구공에 바람을 보낸다고 생각해 봅시다.', '움직이는 공에 힘을 계속 준다고 생각해 봅시다. 초록 화살표는 공의 운동 방향이고 길이는 빠르기예요.')

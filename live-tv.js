@@ -16,7 +16,11 @@ const who = (sid) => whoOf(sid, sess && sess.joinMode);
 window.tvWho = who;
 // 이 수업 화면의 차시 (예: <meta name="lesson" content="force-2">) → 그 차시 문항 파일을 불러옴
 const LESSON_META = (document.querySelector('meta[name="lesson"]') || {}).content || 'force-1';
-const { ITEMS, LESSON_ID, LESSON_TITLE } = await import('./' + LESSON_META + '.items.js?v=20261202i');
+// 단원 폴더: g1/force · g1/gas · g1/heat · g1/solar (문항 파일과 수업 화면이 같은 폴더에 있어요)
+const UNIT = LESSON_META.split('-')[0];
+const ITEMS_URL = './g1/' + UNIT + '/' + LESSON_META + '.items.js';
+const LESSON_PATH = 'g1/' + UNIT + '/' + (UNIT === 'gas' ? 'gas' : 'lesson') + LESSON_META.split('-')[1] + '.html';
+const { ITEMS, LESSON_ID, LESSON_TITLE } = await import(ITEMS_URL + '?v=20261202i');
 
 const L = window.LESSON;
 const STU = new URLSearchParams(location.search).get('s') === '1';
@@ -212,7 +216,7 @@ async function connectClick() {
 function baseInfo() {
   const pushes = {};
   L.scenes.forEach((sc, i) => { const id = pushIdOf(i); if (id) pushes[i] = id; });
-  return { page: (location.pathname.match(/(?:(?:(?:heat|solar)\/)?lesson|gas)\d+\.html$/) || ['lesson1.html'])[0], tryTitles: Object.fromEntries(L.scenes.map((sc, i) => [i, sc.dataset.try ? L.title(i) : null]).filter((x) => x[1])), joinMode: (sess && sess.joinMode) || 'sid', lesson: LESSON_ID, lessonTitle: LESSON_TITLE, titles: L.scenes.map((_, i) => L.title(i)), pushes, scene: L.cur, step: L.step, sceneTitle: L.title(L.cur) };
+  return { page: (location.pathname.match(/g1\/[a-z0-9]+\/(?:lesson|gas)\d+\.html$/) || [LESSON_PATH])[0], tryTitles: Object.fromEntries(L.scenes.map((sc, i) => [i, sc.dataset.try ? L.title(i) : null]).filter((x) => x[1])), joinMode: (sess && sess.joinMode) || 'sid', lesson: LESSON_ID, lessonTitle: LESSON_TITLE, titles: L.scenes.map((_, i) => L.title(i)), pushes, scene: L.cur, step: L.step, sceneTitle: L.title(L.cur) };
 }
 
 function attach(code) {

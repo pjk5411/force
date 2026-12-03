@@ -116,7 +116,7 @@ const V = '20261202i';
 let ITEMS = {}, grade = () => null, score = () => null, loadedLesson = null;
 async function loadLesson(id) {
   if (!id || id === loadedLesson || !/^[a-z0-9-]+$/.test(id)) return;
-  const m = await import('./' + id + '.items.js?v=' + V);
+  const m = await import('./g1/' + id.split('-')[0] + '/' + id + '.items.js?v=' + V);
   ITEMS = m.ITEMS; grade = m.grade; score = m.score; loadedLesson = id;
 }
 

@@ -12,62 +12,78 @@ body{font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;backgroun
 .wrap{max-width:1080px;margin:0 auto;padding:56px 24px 80px}
 .tag{color:#a1a1a6;font-size:17px}
 h1{font-size:48px;font-weight:700;letter-spacing:-.02em;margin-top:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:36px}
-a.c{display:block;background:#1c1c1e;border-radius:20px;padding:24px;color:inherit;text-decoration:none;transition:background .2s}
+h2{font-size:32px;font-weight:700;letter-spacing:-.02em}
+h2 .no{color:#2997ff;margin-right:10px}
+.unit{margin-top:52px}
+.uhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.uhead .a{color:#a1a1a6;font-size:15px}
+.uhead .sp{flex:1}
+.uhead a{color:#2997ff;font-size:15px;text-decoration:none;background:#1c1c1e;border-radius:999px;padding:7px 14px}
+.uhead a:hover{background:#2c2c2e}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:18px}
+a.c{display:block;background:#1c1c1e;border-radius:20px;padding:22px 24px;color:inherit;text-decoration:none;transition:background .2s}
 a.c:hover{background:#2c2c2e}
 a.c .n{color:#2997ff;font-size:15px;font-weight:600}
-a.c .t{font-size:26px;font-weight:700;margin-top:6px}
+a.c .t{font-size:24px;font-weight:700;margin-top:6px}
 a.c .p{color:#a1a1a6;font-size:15px;margin-top:8px}
-.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px}
+a.c .s{color:#3f8fdf;font-size:13px;margin-top:6px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:40px}
 .row a{color:#2997ff;background:#1c1c1e;border-radius:999px;padding:12px 20px;text-decoration:none;font-size:16px}
 .note{color:#8e8e93;font-size:14px;margin-top:28px;line-height:1.7}
+.err{color:#FF453A;font-size:15px;margin-top:24px;line-height:1.7}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="tag">과학 1학년 · V. 힘의 작용</div>
-  <h1>차시 목록</h1>
-  <div class="grid">
-    <a class="c" href="lesson1.html"><div class="n">1차시</div><div class="t">힘의 표현</div><div class="p">p.154~157 · 힘의 뜻, 화살표, 단위</div></a>
-    <a class="c" href="lesson2.html"><div class="n">2차시</div><div class="t">힘의 평형</div><div class="p">p.158~159 · 합력, 평형 조건</div></a>
-    <a class="c" href="lesson3.html"><div class="n">3차시</div><div class="t">중력</div><div class="p">p.160~163 · 중력의 방향, 질량과 무게</div></a>
-    <a class="c" href="lesson4.html"><div class="n">4차시</div><div class="t">탄성력</div><div class="p">p.164~167 · 탄성력의 방향과 크기</div></a>
-    <a class="c" href="lesson5.html"><div class="n">5차시</div><div class="t">마찰력</div><div class="p">p.168~169 · 방향, 크기를 바꾸는 요인</div></a>
-    <a class="c" href="lesson6.html"><div class="n">6차시</div><div class="t">부력</div><div class="p">p.170~173 · 부력 측정, 부력의 크기</div></a>
-    <a class="c" href="lesson7.html"><div class="n">7차시</div><div class="t">힘과 운동 · 단원 정리</div><div class="p">p.178~181 · 힘의 방향과 운동, 총정리</div></a>
-  </div>
-  <div class="tag" style="margin-top:56px">과학 1학년 · Ⅵ. 기체의 성질</div>
-  <h1>차시 목록</h1>
-  <div class="grid">
-    <a class="c" href="gas1.html"><div class="n">1차시</div><div class="t">기체의 압력</div><div class="p">압력의 뜻, 기체의 압력 · 게임 얇은 얼음 건너기</div></a>
-    <a class="c" href="gas2.html"><div class="n">2차시</div><div class="t">기체의 압력과 부피 (탐구)</div><div class="p">압력 센서로 재기, 두 그래프 비교</div></a>
-    <a class="c" href="gas3.html"><div class="n">3차시</div><div class="t">보일 법칙</div><div class="p">반비례, 입자 모형 · 게임 마시멜로 크기 맞추기</div></a>
-    <a class="c" href="gas4.html"><div class="n">4차시</div><div class="t">생활 속 압력과 부피</div><div class="p">과자 봉지, 공기 방울 · 게임 에어 로켓</div></a>
-    <a class="c" href="gas6.html"><div class="n">6차시</div><div class="t">기체의 온도와 부피 (탐구)</div><div class="p">뜨거운 물과 얼음물, 그래프 그리기</div></a>
-    <a class="c" href="gas7.html"><div class="n">7차시</div><div class="t">샤를 법칙</div><div class="p">일정한 비율, 입자 운동 · 게임 열기구 띄우기</div></a>
-    <a class="c" href="gas8.html"><div class="n">8차시</div><div class="t">생활 속 온도와 부피 · 단원 정리</div><div class="p">문제 해결, 짝짓기 · 게임 단원 서바이벌</div></a>
-  </div>
-  <p class="note">5차시(형성평가)와 9차시(대단원 마무리)는 수업 화면 없이 활동지로 해요.</p>
+  <div class="tag">주례중학교 · 2022 개정 교육과정</div>
+  <h1>과학 1학년 수업 화면</h1>
+  <p class="note" style="margin-top:10px">단원을 고르고 차시를 누르면 수업 화면이 열려요. 화면 오른쪽 절반을 누르거나 → 키로 다음 장면으로 넘어가요.</p>
+  <div id="hub"></div>
   <div class="row">
     <a href="student.html">학생 입장 화면</a>
     <a href="remote.html">선생님 리모컨</a>
     <a href="records.html">수업 기록</a>
     <a href="grade.html">수행평가 채점</a>
-    <a href="index.html">단원 전체 (원본)</a>
-    <a href="heat/index.html">열 차시 목록</a>
-    <a href="solar/index.html">태양계 차시 목록</a>
   </div>
   <p class="note">수업 화면에서 「수업 연결」을 누르면 입장 코드가 생겨요. 같은 시간에 다른 차시로 넘어가도 입장 코드는 그대로라 학생들은 다시 들어올 필요가 없어요.</p>
 </div>
 <script type="module">
-// 차시마다 성취기준 표시 (curriculum.js 와 자동으로 맞춰짐)
-import { LESSONS } from './curriculum.js?v=20261202i';
-document.querySelectorAll('a.c').forEach((a) => {
-  const m = a.getAttribute('href').match(/^(lesson|gas)(\d+)/) || [], l = m[1] && LESSONS[(m[1] === 'gas' ? 'gas-' : 'force-') + m[2]];
-  if (!l) return;
-  const d = document.createElement('div'); d.className = 'p'; d.style.marginTop = '6px'; d.style.color = '#1a73e8';
-  d.textContent = l.std.map((c) => '[' + c + ']').join(' '); a.appendChild(d);
-});
+// 단원·차시는 curriculum.js 한 곳에서 가져와요. 차시를 더하면 이 목록도 저절로 따라와요.
+import { UNITS } from './curriculum.js?v=20261202i';
+
+const NO = { 1: 'Ⅰ', 2: 'Ⅱ', 3: 'Ⅲ', 4: 'Ⅳ', 5: 'Ⅴ', 6: 'Ⅵ', 7: 'Ⅶ', 8: 'Ⅷ' };
+const ESC = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// 단원 폴더에 있는 단원 화면(전체 보기)이 있는 단원만 링크해요
+const UNIT_VIEW = {
+  force: { href: 'g1/force/index.html', label: '단원 전체 (원본)' },
+  heat: { href: 'g1/heat/index.html', label: '단원 차시 목록' },
+  solar: { href: 'g1/solar/index.html', label: '단원 차시 목록' },
+};
+const pageOf = (u, l) => (u.dir || 'g1/' + u.id + '/') + (l.page || 'lesson' + l.n + '.html');
+
+function card(u, l) {
+  const std = (l.std || []).map((c) => '[' + c + ']').join(' ');
+  return '<a class="c" href="' + ESC(pageOf(u, l)) + '"><div class="n">' + l.n + '차시</div>' +
+    '<div class="t">' + ESC(l.title) + '</div>' +
+    (l.pages ? '<div class="p">' + ESC(l.pages) + '</div>' : '') +
+    (std ? '<div class="s">' + ESC(std) + '</div>' : '') + '</a>';
+}
+
+function unit(u) {
+  const view = UNIT_VIEW[u.id];
+  const row = u.lessons.filter((l) => l.n != null).map((l) => card(u, l)).join('');
+  return '<section class="unit"><div class="uhead"><h2><span class="no">' + (NO[u.no] || u.no) + '.</span>' + ESC(u.title) + '</h2>' +
+    '<span class="a">' + ESC(u.area || '') + ' · ' + u.lessons.length + '차시</span><span class="sp"></span>' +
+    (view ? '<a href="' + view.href + '">' + view.label + '</a>' : '') + '</div>' +
+    '<div class="grid">' + row + '</div></section>';
+}
+
+try {
+  document.getElementById('hub').innerHTML = UNITS.map(unit).join('');
+} catch (e) {
+  document.getElementById('hub').innerHTML = '<p class="err">차시 목록을 불러오지 못했어요. curriculum.js 를 확인해 주세요.<br>' + ESC(e && e.message) + '</p>';
+}
 </script>
+<noscript><div class="wrap"><p class="note">차시 목록을 보려면 자바스크립트를 켜 주세요.</p></div></noscript>
 </body>
 </html>

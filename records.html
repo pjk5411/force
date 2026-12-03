@@ -147,7 +147,7 @@ async function cached(k, live, fetcher) {
 async function loadAll(force) {
   $('#bReload').disabled = true; FORCE = !!force;
   try {
-    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./' + l + '.items.js?v=20261202i'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
+    await Promise.all(LESSONS.map(async (l) => { if (!LS[l]) { try { LS[l] = await import('./g1/' + l.split('-')[0] + '/' + l + '.items.js?v=20261202i'); } catch (e) { LS[l] = { ITEMS: {} }; } } }));
     await loadTerms(); PLAN = null; Object.keys(SCACHE).forEach((k) => delete SCACHE[k]); Object.keys(NOTES).forEach((k) => delete NOTES[k]);
     const qs = await getDocs(query(collection(db, 'sessions'), where('owner', '==', uid)));
     ALL = qs.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));

@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>열 4차시 · 대류와 복사</title>
+<meta name="lesson" content="heat-4">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+ 열 단원 4차시 · heat/tools/build_heat.py 가 만든 파일이에요. 고칠 때는 heat/src 의 원본을 고치고 다시 만드세요.
+ 장면 = section.scene / 단계 = data-s / 빈칸 = .blank / 대본 = .script (T 키) / 학생 복습판 = ?s=1
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#fff}
+html,body{touch-action:manipulation}
+body.tool{touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
+
+/* ---------- 면 색 & 뜻 색 ---------- */
+.scene{position:absolute;inset:0;display:none;background:var(--bg);color:var(--fg)}
+.scene.active{display:block}
+.s-light{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#f5f5f7;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-gray{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--acc:#0066cc;--card:#fff;--ray:#C4391B;--mir:#0077B6;--ang:#9A7400;--norm:#6e6e73;--f1:#D93025;--f2:#1A66D9;--f3:#1E8E3E}
+.s-dark{--bg:#1d1d1f;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+.s-black{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--acc:#2997ff;--card:rgba(255,255,255,.06);--ray:#FF6A3D;--mir:#64D2FF;--ang:#FFD60A;--norm:#a1a1a6;--f1:#FF5A4E;--f2:#4DA3FF;--f3:#34C759}
+
+/* ---------- 머리말 ---------- */
+.head{position:absolute;left:120px;right:120px;top:78px}
+.tag{font-size:28px;color:var(--mute);line-height:1.3}
+h1{font-size:66px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.scene.active .head{animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 부품 ---------- */
+.abs{position:absolute}
+.card{background:var(--card);border-radius:18px;padding:36px 44px}
+.line{font-size:40px;line-height:1.95}
+.line+.line{margin-top:18px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.mid{font-size:32px;line-height:1.55}
+.mute{color:var(--mute)}
+.acc{color:var(--acc);font-weight:600}
+.copy{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:20px;color:var(--mute);opacity:.75;pointer-events:none}
+svg text{font-family:inherit}
+svg .t{fill:var(--fg)}
+svg.full{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+
+/* 단계 등장 */
+.st{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.st.on{opacity:1;transform:none}
+.sv{opacity:0;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
+.sv.on{opacity:1}
+.sv.out,.st.out{opacity:.16!important}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* 빈칸 */
+.blank{display:inline-block;position:relative;min-width:170px;padding:0 14px;margin:0 10px;text-align:center;border-bottom:4px solid var(--fg);line-height:1.3}
+.blank .no{position:absolute;left:-16px;top:-30px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:600;line-height:38px;font-style:normal;text-align:center}
+.blank .ans{display:inline-block;color:var(--acc);font-weight:600;opacity:0}
+.blank.on .ans{opacity:1;animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+/* 키워드 표시 */
+#kw{position:absolute;right:120px;top:70px;display:none;gap:12px;z-index:3}
+#kw.show{display:flex}
+#kw span{font-size:24px;padding:6px 20px;border-radius:999px;color:#8e8e93;background:rgba(128,128,128,.16);white-space:nowrap}
+#kw span.on{background:#0066cc;color:#fff}
+#kw.dk span.on{background:#2997ff;color:#000}
+
+/* 슬라이더 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;background:rgba(128,128,128,.4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--acc);border:0}
+.readout{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.legend{font-size:26px;line-height:1.7;color:var(--mute)}
+.legend i{display:inline-block;width:44px;height:0;border-top:6px solid;vertical-align:middle;margin-right:12px}
+
+/* 임베드 */
+.embedbox{position:absolute;left:400px;top:200px;width:1120px;height:630px;border-radius:18px;overflow:hidden;background:var(--card)}
+.embedbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+.embedbox .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;color:var(--mute);padding:40px;z-index:1}
+.btn{display:inline-block;font-size:30px;font-weight:600;padding:16px 36px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+.btn:active{transform:scale(.95)}
+.dark-on .btn{color:#000}
+.s-dark .btn:not(.ghost),.s-black .btn:not(.ghost){color:#000}
+.seg{display:flex;flex-wrap:wrap;gap:14px}
+.seg .btn.ghost.sel{background:var(--acc);color:#fff}
+.s-dark .seg .btn.ghost.sel{color:#000}
+
+/* 퀴즈 */
+.opt{position:relative;background:var(--card);border-radius:18px;height:96px;line-height:96px;padding:0 44px;font-size:38px}
+.opt .hl{position:absolute;inset:0;border:4px solid var(--acc);border-radius:18px}
+.opt .mark{position:absolute;right:36px;top:0;font-size:30px;font-weight:600;color:var(--acc)}
+.opt.sm{height:84px;line-height:84px;font-size:34px}
+
+/* 표지 ray 흐름 */
+.flow{stroke-dasharray:30 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.scene.active .head{animation:none}}
+
+/* 선택형 카드 */
+.pick{background:var(--card);border-radius:18px;padding:28px 44px;cursor:pointer;transition:background .3s,color .3s}
+.pick .sub{font-size:28px;color:var(--mute);margin-top:4px}
+.pick.sel{background:var(--acc);color:#fff}
+.pick.sel .sub{color:rgba(255,255,255,.85)}
+.pickhint.gone{display:none}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+.panel.show{opacity:1}
+
+/* 미션 */
+.mtag{display:inline-block;background:#FFD60A;color:#1d1d1f;font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px;margin-right:14px;vertical-align:middle}
+ol.stp{padding-left:1.2em}ol.stp li{margin:6px 0}
+table.tb{border-collapse:collapse;font-size:34px}
+table.tb td,table.tb th{padding:16px 30px;text-align:center;border-bottom:2px solid rgba(128,128,128,.3)}
+table.tb th{color:var(--mute);font-weight:500}
+
+.qa{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.show-ans .qa{opacity:1;transform:none}.ansbtn{font-size:28px!important}
+#cvAsk .q{color:#FFD60A;font-weight:700;background:linear-gradient(transparent 58%,rgba(255,214,10,.38) 58%) no-repeat;background-size:0 100%;transition:background-size .9s cubic-bezier(.2,.8,.2,1);padding:0 4px}#cvAsk .q.hl{background-size:100% 100%}#cvAsk .q.hl .qm{display:inline-block;animation:qwig 1.2s ease-in-out 3}@keyframes qwig{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}.caret{display:inline-block;width:3px;height:1em;background:#FFD60A;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.rvc.open .rv{opacity:1;transform:none}.rvc.open .rvhint{display:none}
+/* 대본 숨김 */
+.script{display:none}
+.stu-only{display:none}
+body.stu .stu-only{display:block}
+
+/* ---------- 화면 밖 UI (스케일 안 됨) ---------- */
+.ui{font-family:inherit}
+.hide{display:none!important}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(30,30,32,.86);border-radius:999px;padding:6px 10px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.show{opacity:1;pointer-events:auto}
+#bar button{padding:8px 16px;border-radius:999px;font-size:16px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#cnt{font-size:16px;min-width:76px;text-align:center;color:#d2d2d7}
+#toolbtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+#toolbtn:hover{background:rgba(60,60,64,.9)}
+.navb{position:fixed;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(60,60,64,.55);font-size:15px;z-index:31;color:#fff}
+.navb:hover{background:rgba(60,60,64,.9)}
+#navp,#navn,#navl{display:none!important}#navp{left:18px}#navn{left:84px}#navl{left:150px;width:64px;border-radius:28px}
+#tools{position:fixed;right:18px;bottom:84px;width:230px;background:rgba(30,30,32,.94);border-radius:18px;padding:12px;z-index:31;display:flex;flex-direction:column;gap:6px}
+#tools button{text-align:left;padding:11px 14px;border-radius:12px;font-size:16px;color:#fff}
+#tools button:hover{background:rgba(255,255,255,.12)}
+#tools button.on{background:#2997ff;color:#000}
+#tools .row{display:flex;gap:4px}
+#tools .row button{flex:1;text-align:center;padding:9px 0;font-size:15px;background:rgba(255,255,255,.08)}
+#tools .lab{font-size:13px;color:#a1a1a6;padding:4px 6px 0}
+#script{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(0,0,0,.9);color:#fff;padding:18px 36px 24px;z-index:25;font-size:20px;line-height:1.65}
+#script .meta{font-size:15px;color:#a1a1a6;margin-bottom:8px}
+#script .meta b{color:#fff}
+#overview{position:fixed;left:0;top:0;bottom:0;width:min(360px,86vw);background:rgba(22,22,24,.97);z-index:40;padding:14px 12px 24px;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.45);animation:ovIn .25s ease-out}@keyframes ovIn{from{transform:translateX(-100%)}to{transform:none}}
+#overview .c{border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.35;border:2px solid transparent;display:flex;gap:10px;align-items:baseline;color:#f5f5f7!important}#overview .c:hover{background:rgba(255,255,255,.08)}#overview .c b{flex:none;width:26px;text-align:right;color:#8e8e93;font-weight:600}#overview .ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:17px;font-weight:700;padding:4px 6px 10px}#overview .ovh button{font-size:22px;width:36px;height:36px;border-radius:50%;color:#fff}#overview .ovs{color:#2997ff;font-size:13px;font-weight:700;padding:12px 10px 4px}
+
+#overview .c.cur{border-color:#2997ff;background:rgba(41,151,255,.18)}
+
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.96);border-radius:20px;padding:28px 36px;z-index:45;font-size:18px;line-height:1.9;max-width:92vw}
+#help b{display:inline-block;min-width:92px;color:#2997ff}
+#veil{position:fixed;inset:0;z-index:50;background:#000}
+#veil.w{background:#fff}
+#timer{position:fixed;right:24px;bottom:90px;width:300px;height:230px;min-width:220px;min-height:190px;resize:both;overflow:hidden;background:rgba(20,20,22,.94);color:#fff;border-radius:18px;z-index:46;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #3a3a3c}
+#timer.done{border-color:#FF453A;animation:tmb .6s ease-in-out 4}@keyframes tmb{50%{background:rgba(120,20,20,.95)}}
+#tmH{padding:8px 12px;font-size:15px;font-weight:600;cursor:move;display:flex;align-items:center;gap:8px;touch-action:none;white-space:nowrap;overflow:hidden}#tmH button{margin-left:auto;font-size:22px;width:32px;height:32px;border-radius:50%;flex:none}
+#tmD{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.tmr{display:flex;gap:6px;padding:0 10px 8px}.tmr button{flex:1;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;white-space:nowrap}.tmr button.pri{background:#2997ff;color:#000;font-weight:700}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:15px;color:#d2d2d7;z-index:29;pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+
+.solo #bar,.solo #toolbtn,.solo #tools,.solo #kw,.solo #help,.solo #overview,.solo #script,.solo #timer,.solo #rot,.solo .copy,.solo .pushbox,.solo #lvConnect{display:none!important}
+.solo .ansbtn{display:none!important}
+/* ---------- 열 단원 추가 ---------- */
+.exb{position:absolute;display:none;background:#FF9F0A;color:#000;font-weight:700;font-size:22px;padding:4px 14px;border-radius:999px;z-index:2;white-space:nowrap}
+.exb.on{display:inline-block}
+.pbx{display:block;border-radius:16px}
+.tog{display:inline-flex;align-items:center;gap:14px;font-size:28px;cursor:pointer;user-select:none}
+.tog i{width:64px;height:36px;border-radius:18px;background:rgba(128,128,128,.45);position:relative;transition:background .25s}
+.tog i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on i{background:#FF9F0A}.tog.on i:after{left:32px}
+.vbar{height:22px;border-radius:11px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:6px}
+.vbar b{display:block;height:100%;border-radius:11px;transition:width .3s}
+.rd2{font-size:30px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rd2 b{font-size:38px}
+.mdl{display:flex;gap:30px}.mdl .mc{flex:1;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.eqrow{display:flex;align-items:center;gap:18px;font-size:30px;margin:6px 0}.eqrow span{min-width:130px}.eqrow input{flex:1}.eqrow b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{font-size:30px;font-weight:600;text-align:left;color:var(--fg)}
+.s-dark .pick.sel,.s-black .pick.sel{color:#000}
+#sc-ondol [data-od].sel{outline:3px solid currentColor;outline-offset:-3px}
+.gbar{display:flex;align-items:flex-end;gap:18px;height:320px}
+.mapn{background:#fff;color:#1d1d1f;border:3px solid #d2d2d7;border-radius:22px;padding:14px 26px;font-size:38px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:nowrap}
+.mapn small{display:block;font-size:22px;font-weight:500;color:#6e6e73;margin-top:4px;line-height:1.4}
+#mnPick .pick{font-size:24px;padding:14px 16px}
+.ftb{width:100%;border-collapse:collapse;font-size:26px}.ftb th{color:#a1a1a6;font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid #48484a;font-size:22px}.ftb td{padding:7px 8px;border-bottom:1px solid #3a3a3c}.ftb td b{font-size:28px}
+#feelPick .btn{padding:12px 22px;font-size:26px}
+.f3glow{position:relative;animation:f3pulse 3.2s ease-in-out infinite}
+.f3glow.sel,.f3glow.seen{animation:none;box-shadow:none}
+.f3glow.sel b{color:#fff!important}
+@keyframes f3pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.35)}50%{box-shadow:0 0 0 3px rgba(255,214,10,.35)}}
+.ftb tr.on td{background:rgba(255,214,10,.14)}
+.rmgrp{border-radius:14px;padding:8px 10px;margin:0 -10px;transition:background .2s}.rmgrp.on{background:rgba(255,255,255,.07)}
+.mapk{width:330px;box-sizing:border-box;text-align:center;white-space:normal}.mapk small{font-size:21px}
+#rmRead .rmrow{display:flex;justify-content:space-between;font-size:22px;line-height:1.42}#rmRead .rmrow b{color:#f5f5f7}
+#sc-room .rmgrp{display:flex;align-items:center;justify-content:space-between;gap:8px}#sc-room .rml{font-size:22px;color:#a1a1a6;white-space:nowrap}#sc-room .rmgrp .btn,#sc-room .rmsm{font-size:22px;padding:8px 16px;min-height:0}#rmRead b{font-size:24px}
+
+</style>
+</head>
+<body>
+
+<!-- 화살촉 (화면에 안 보임) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mk-rd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6A3D"/></marker>
+    <marker id="mk-rl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C4391B"/></marker>
+    <marker id="mk-gy" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>
+    <marker id="mk-r" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E5483C"/></marker>
+    <marker id="mk-b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F7CF6"/></marker>
+    <marker id="mk-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#28A745"/></marker>
+  </defs>
+</svg>
+
+<div id="wrap" style="position:fixed;inset:0;overflow:hidden">
+<div id="stage">
+
+
+<!-- ============ 표지 ============ -->
+<section class="scene s-black" id="sc-cover" data-title="표지 · 4차시 대류와 복사">
+  <canvas id="coverCv" class="abs" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+  <div class="abs" style="left:120px;top:150px;width:900px;text-shadow:0 4px 24px rgba(0,0,0,.8)">
+    <div class="mid mute">과학 1학년 · III. 열 · 4차시</div>
+    <div style="font-size:130px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:30px">대류와<br>복사</div>
+  </div>
+  <div class="abs card" style="left:120px;top:770px;width:1680px;padding:34px 48px;background:rgba(18,18,20,.82);backdrop-filter:blur(6px)">
+    <div class="mid mute">생각 열기</div>
+    <div class="big" style="margin-top:12px;font-size:50px;color:#FFD60A">냄비의 아래쪽만 가열해도 물 전체가 뜨거워지고, 난로 앞에 서면 닿지 않아도 따뜻하다. 열은 어떻게 이동했을까?</div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">냄비 바닥만 가열하는데 물 전체가 뜨거워져요. 난로에 닿지 않았는데도 앞에 서 있으면 따뜻해요. 고체가 아닌 물과 공기, 그리고 아무것도 없는 공간에서 열은 어떻게 이동할까요? 오늘은 대류와 복사를 알아봐요.</div>
+</section>
+
+<!-- ============ 입장 ============ -->
+<section class="scene s-black" id="sc-join" data-title="입장 · 태블릿으로 들어와요">
+  <div class="head"><div class="tag">수업 입장</div><h1>태블릿으로 들어와요</h1></div>
+  <div class="abs" style="left:120px;top:250px;width:520px;height:520px;padding:30px;background:#fff;border-radius:24px"><img id="joinQr" alt="입장 QR 코드" style="width:460px;height:460px;visibility:hidden"></div>
+  <div class="abs" style="left:740px;top:250px;width:1060px">
+    <div class="mid mute">입장 코드</div>
+    <div id="joinCode" style="font-size:220px;font-weight:700;letter-spacing:.08em;line-height:1.05">----</div>
+    <div class="mid" id="joinUrl" style="margin-top:16px;color:var(--acc)"></div>
+    <div class="big" style="margin-top:40px"><span id="joinCount">0</span>명 들어왔어요</div>
+    <div class="mid mute" id="joinHint" style="margin-top:14px"></div>
+  </div>
+  <div class="abs mid mute" style="left:120px;top:820px;width:1680px">질문은 언제든 태블릿의 「질문하기」로 보내요. TV에는 이름 없이 떠요.</div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">태블릿을 켜고 QR을 찍거나 주소로 들어오세요. 입장 코드 4자리와 학번을 넣으면 돼요. 궁금한 게 생기면 「질문하기」로 보내 주세요.</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 전) ============ -->
+<section class="scene s-light" id="sc-ox-pre" data-title="내 생각 점검 · 수업 전" data-push="ox-pre">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 전</div><h1>O일까, X일까?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">냄비 속 물을 아래에서 가열하면 데워진 물은 위로 올라간다.</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">대류는 주로 고체에서 일어난다.</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">복사는 물질이 없는 우주 공간에서도 열을 전달할 수 있다.</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">방 전체를 데우려면 난방기를 방의 위쪽에 다는 것이 좋다.</span></div><div class="lv" data-i="3"></div></div></div>
+  
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배울 내용을 미리 생각해 봐요. 정답을 맞히는 게 목적이 아니에요. 지금 생각 그대로 태블릿에서 O, X를 골라 주세요.</div>
+</section>
+
+<!-- ============ 오늘의 질문 ============ -->
+<section class="scene s-gray" id="sc-goal" data-title="오늘의 질문 · 학습 목표">
+  <div class="head"><div class="tag">오늘의 질문</div><h1>오늘 수업이 끝나면 이것을 알 수 있어요</h1></div>
+  <div class="abs card" style="left:120px;top:290px;width:1680px;padding:40px 48px"><div class="big" style="font-size:52px">액체와 기체, 그리고 빈 공간에서 열은 어떻게 이동할까?</div></div>
+  <div class="abs card st" data-s="1" style="left:120px;top:520px;width:820px"><div class="mute mid">학습 목표 1</div><div class="big" style="margin-top:10px">대류와 복사로 열이 이동하는 과정을 설명할 수 있다.</div></div>
+  <div class="abs card st" data-s="2" style="left:980px;top:520px;width:820px"><div class="mute mid">학습 목표 2</div><div class="big" style="margin-top:10px">전도·대류·복사를 모형이나 몸으로 표현하고 차이를 설명할 수 있다.</div></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘의 질문은 이거예요. 액체와 기체, 그리고 빈 공간에서 열은 어떻게 이동할까? (1단계) 첫째, 대류와 복사로 열이 이동하는 과정을 설명할 수 있다. (2단계) 둘째, 전도·대류·복사를 모형이나 몸으로 표현하고 차이를 설명할 수 있다.</div>
+</section>
+
+
+<!-- ============ 예상하기 ============ -->
+<section class="scene s-light" id="sc-predict" data-title="4 · 예상하기 · 물과 공기, 그리고 빈 공간에서는" data-sec="4" data-push="predict">
+  <div class="head"><div class="tag">4 대류와 복사 · 예상하기</div><h1>물과 공기, 그리고 빈 공간에서는?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">A</b><span style="flex:1">냄비의 아래쪽을 가열하면 데워진 물은</span><span class="qa acc" style="font-size:34px">위로 올라간다</span></div><div class="lv" data-k="A"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">B</b><span style="flex:1">방 전체를 데우려면 난방기를 다는 곳은</span><span class="qa acc" style="font-size:34px">방의 아래쪽</span></div><div class="lv" data-k="B"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">C</b><span style="flex:1">난로 앞에 친구가 서서 가리면 뒤에 선 나는</span><span class="qa acc" style="font-size:34px">덜 따뜻하다</span></div><div class="lv" data-k="C"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">먼저 예상해 보세요. 데워진 물은 어디로 갈까요? 난방기는 어디에 다는 게 좋을까요? 다음 시뮬레이션으로 확인해 봐요.</div>
+</section>
+
+
+<!-- ============ 4. 대류 · 냄비 속 물 ============ -->
+<section class="scene s-dark" id="sc-conv" data-title="4 · 대류 · 냄비 속 물의 움직임" data-sec="4">
+  <div class="head"><div class="tag">4 대류 · 시뮬레이션</div><h1>냄비 속 물은 어떻게 데워질까?</h1></div>
+  <canvas id="cvCv" class="abs pbx nonav" style="left:120px;top:220px"></canvas>
+  <div class="abs card nonav" style="left:1260px;top:220px;width:540px;padding:26px 32px">
+    <div class="seg" style="flex-direction:column;align-items:stretch"><button class="btn" id="cvBot">아래에서 가열</button><button class="btn ghost" id="cvTop">위에서 가열</button><button class="btn ghost" id="cvRe">처음으로</button></div>
+    <div class="rd2" style="margin-top:18px;font-size:26px">위쪽 물 <b id="cvTt">20</b> ℃ · 아래쪽 물 <b id="cvTb">20</b> ℃</div>
+    <div class="mute" style="font-size:22px;margin-top:6px">갈색 점은 물에 띄운 톱밥이에요. 색은 물의 온도예요.</div>
+  </div>
+  <div class="abs card st" data-s="1" style="left:1260px;top:700px;width:540px;padding:24px 32px">
+    <div class="mid" style="line-height:1.75">데워진 물은<span class="blank" data-s="1" style="min-width:100px"><i class="no">1</i><b class="ans">위</b></span>로, 찬물은 아래로 움직이며 열을 나른다.</div>
+    <div class="mid st" data-s="2" style="line-height:1.75;margin-top:6px">액체·기체의 입자가 직접 이동하며 열을 전달하는 현상 :<span class="blank" data-s="2" style="min-width:120px"><i class="no">2</i><b class="ans">대류</b></span></div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">냄비 속 물에 톱밥을 띄웠어요. 실제 냄비 속 물은 1초에 몇 cm 정도로 천천히 돌아요. 「아래에서 가열」을 누르면 바닥 가운데가 데워져요. 데워진 물은 부피가 커지고 가벼워져서 위로 올라가고, 위의 찬물은 내려와요. 톱밥이 빙글빙글 도는 게 보이죠? 이 화면은 물의 부력을 실제 식으로 계산했어요. 이번엔 「처음으로」를 누르고 「위에서 가열」을 해 보세요. 위쪽 물부터 빨갛게 데워지지만, 데워진 물은 가벼워서 위에 그대로 머물러요. 그래서 물이 돌지 않고, 열은 전도로만 아주 천천히 아래로 내려가 아래쪽은 한참 동안 차가워요. (1단계) 데워진 물은 위로, 찬물은 아래로 움직이며 열을 날라요. (2단계) 이렇게 액체나 기체의 입자가 직접 이동하며 열을 전달하는 것을 대류라고 해요.</div>
+</section>
+
+<!-- ============ 4. 냉난방기는 어디에? ============ -->
+<section class="scene s-dark" id="sc-room" data-title="4 · 냉난방기는 어디에 달까?" data-sec="4">
+  <div class="head"><div class="tag">4 대류 · 생활 속에서</div><h1>냉방기와 난방기, 어디에 달아야 할까?</h1></div>
+  <canvas id="rmCv" class="abs pbx nonav" style="left:120px;top:220px"></canvas>
+  <div class="abs card nonav" style="left:1260px;top:220px;width:540px;padding:16px 22px">
+    <div class="rmgrp" data-g="h"><span class="rml">겨울 · 난방기</span><span class="seg"><button class="btn ghost" data-rm="hb">바닥 쪽</button><button class="btn ghost" data-rm="ht">천장 쪽</button></span></div>
+    <div class="rmgrp" data-g="c" style="margin-top:8px"><span class="rml">여름 · 냉방기</span><span class="seg"><button class="btn ghost" data-rm="ct">천장 쪽</button><button class="btn ghost" data-rm="cb">바닥 쪽</button></span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span class="mute" id="rmNow" style="font-size:20px">아직 고르지 않음</span><button class="btn ghost rmsm" id="rmRe">처음 온도로</button></div>
+  </div>
+  <div class="abs card nonav" style="left:1260px;top:500px;width:540px;padding:16px 32px;min-height:230px"><div class="rd2" id="rmRead"><div class="mute" style="font-size:22px">기기와 위치를 고르면 높이별 온도가 나와요</div></div></div>
+  <div class="abs card st" data-s="1" style="left:1260px;top:780px;width:540px;padding:16px 32px">
+    <div class="mid" style="line-height:1.7">난방기는 방의<span class="blank" data-s="1" style="min-width:110px"><i class="no">3</i><b class="ans">아래쪽</b></span>, 냉방기는 방의<span class="blank" data-s="1" style="min-width:110px"><i class="no">4</i><b class="ans">위쪽</b></span>에 다는 것이 좋다.</div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">방 안 공기를 옆에서 본 모습이에요. 점 하나하나가 공기 입자이고, 색은 그 입자의 온도예요. 따뜻한 입자는 빠르게 움직이며 위로 뜨고, 차가운 입자는 느리게 움직이며 아래로 가라앉아요. 사람 키는 실제 비율이에요. 난방기를 바닥 쪽에 달면 데워진 공기가 올라가고 찬 공기가 내려오며 방 전체가 돌아요. 천장 쪽에 달면 따뜻한 공기가 천장에만 머물러서 발이 시려요. 오른쪽 숫자로 머리 높이와 발 높이 온도를 비교해 보세요. 화면의 1초는 실제 1분으로 계산했어요. 냉방기는 반대예요. 천장 쪽 냉방기는 찬 공기가 가라앉으며 방 전체가 섞여 시원해지고, 바닥 쪽 냉방기는 찬 공기가 바닥에만 깔려 위쪽은 덥게 남아요. (1단계) 난방기는 아래쪽, 냉방기는 위쪽에 다는 것이 좋아요.</div>
+</section>
+
+<!-- ============ 4. 복사 ============ -->
+<section class="scene s-dark" id="sc-rad" data-title="4 · 복사 · 물질 없이 직접" data-sec="4">
+  <div class="head"><div class="tag">4 복사 · 시뮬레이션</div><h1>난로의 열은 어떻게 나에게 올까?</h1></div>
+  <canvas id="rdCv" class="abs pbx nonav" style="left:120px;top:220px"></canvas>
+  <div class="abs card nonav" style="left:1260px;top:220px;width:540px;padding:16px 22px">
+    <div class="eqrow"><span>거리</span><input id="rdD" type="range" min="1" max="4" step="0.5" value="2" aria-label="난로와의 거리"><b id="rdDo">2 m</b></div>
+    <div class="seg" style="margin-top:10px;flex-direction:column;align-items:stretch"><button class="tog" id="rdBlock"><i></i>가리개 세우기</button><button class="tog" id="rdVac"><i></i>공기 모두 빼기 (진공)</button></div>
+    <div class="rd2" style="margin-top:16px">받는 열 <b id="rdQ" style="color:#FFD60A">-</b></div>
+    <div class="vbar"><b id="rdQb" style="background:#FFD60A;width:0"></b></div>
+    <div class="mute" style="font-size:22px;margin-top:6px">1 m에서 받는 열을 100으로 한 값</div>
+  </div>
+  <div class="abs card st" data-s="1" style="left:1260px;top:690px;width:540px;padding:24px 32px">
+    <div class="mid" style="line-height:1.75">열이 물질을 거치지 않고 직접 이동하는 현상 :<span class="blank" data-s="1" style="min-width:120px"><i class="no">5</i><b class="ans">복사</b></span></div>
+    <div class="mid st" data-s="2" style="font-size:27px;margin-top:8px;line-height:1.5">사람도 복사로 열을 내보내요. 그래서 열화상 카메라로 체온을 잴 수 있어요.</div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">난로에서 나오는 노란 선은 복사로 나아가는 열이에요. 빛처럼 곧게 나아가요. 「가리개 세우기」를 켜면 뒤쪽에 열의 그림자가 생겨요. 거리를 멀리하면 받는 열이 줄어요. 거리가 2배면 받는 열은 4분의 1이에요. 이번엔 「공기 모두 빼기」를 켜 보세요. 공기 입자가 사라져서 전도와 대류는 못 하지만, 복사는 그대로 와요. (1단계) 열이 물질을 거치지 않고 직접 이동하는 것을 복사라고 해요. 태양의 열도 우주 공간을 복사로 건너와요. (2단계) 사람 몸도 복사로 열을 내보내서 열화상 카메라로 체온을 잴 수 있어요.</div>
+</section>
+
+<!-- ============ 4. 몸으로 표현하기 ============ -->
+<section class="scene s-dark" id="sc-body" data-title="4 · 해 보기 · 열의 이동을 몸으로" data-sec="4">
+  <div class="head"><div class="tag">4 열의 이동 · 해 보기</div><h1>전도·대류·복사를 몸으로 표현해요</h1></div>
+  <div class="abs nonav seg" style="left:120px;top:220px"><button class="btn" data-bd="c">전도</button><button class="btn ghost" data-bd="v">대류</button><button class="btn ghost" data-bd="r">복사</button></div>
+  <canvas id="bdCv" class="abs pbx nonav" style="left:120px;top:320px"></canvas>
+  <div class="abs card" style="left:1260px;top:220px;width:540px;padding:26px 32px" id="bdTxt"></div>
+  <div class="abs card st" data-s="1" style="left:1260px;top:640px;width:540px;padding:22px 30px">
+    <div style="font-size:26px;line-height:1.7"><b>전도</b> 자리는 그대로, 흔들림만 옆으로<br><b>대류</b> 공을 든 사람이 직접 이동<br><b>복사</b> 빛 공(전자기파)이 곧게 날아가 받은 친구만</div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">모둠별로 열의 이동 방식 하나를 골라 몸으로 표현해 볼 거예요. 동그라미 하나가 학생 한 명, 든 공이 입자예요. 공을 빠르게 흔들수록 온도가 높은 거예요. 전도는 줄을 선 채로 옆 친구 팔을 쳐서 흔들림을 전해요. 대류는 난로 옆에서 공을 빠르게 흔들던 친구가 직접 걸어가서 열을 날라요. 머리 위 막대는 공을 흔드는 세기, 곧 온도예요. 복사는 난로가 빛 공, 곧 전자기파를 곧게 던지는 것으로 표현해요. 공을 받은 친구만 흔들림이 커지고, 사이에 있는 공기 친구들은 공을 거의 받지 않고 통과시켜요. 실제로 공기는 복사를 거의 흡수하지 않아서 데워지지 않아요. (1단계) 세 가지 차이를 정리해 봐요. 모둠 활동은 동영상으로 찍어 공유해도 좋아요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-match ============ -->
+<section class="scene s-dark" id="sc-q-match" data-title="4 · 문제로 확인하기 · 열의 이동 방식 짝 짓기" data-sec="4" data-push="q-match">
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1400px;font-size:42px;line-height:1.45">(가)~(다)에서 열이 이동하는 방식을 옳게 짝 지은 것은?</div>
+  <svg id="qmatchSvg" class="abs" style="left:260px;top:316px" width="1400" height="220" viewBox="0 0 1400 220"></svg>
+  <div class="abs" style="left:120px;top:556px;width:1680px;display:grid;grid-template-columns:1fr 1fr;gap:16px"><div class="opt sm">① 복사 · 전도 · 대류<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt sm">② 전도 · 대류 · 복사<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt sm">③ 대류 · 복사 · 전도<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt sm">④ 복사 · 대류 · 전도<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:915px;width:1680px;padding:18px 44px">
+    <div style="font-size:29px;line-height:1.5">(가) 난로의 열이 직접 오는 <span class="acc">복사</span>, (나) 숟가락 입자의 운동이 차례로 전달되는 <span class="acc">전도</span>, (다) 물이 돌며 열을 나르는 <span class="acc">대류</span>예요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">세 상황에서 열이 이동하는 방식을 짝 지어 보세요. (정답 단계) 1번이에요. 난로는 복사, 숟가락은 전도, 냄비 물은 대류예요.</div>
+</section>
+
+
+<!-- ============ 확인 문제 · q-block ============ -->
+<section class="scene s-dark" id="sc-q-block" data-title="4 · 문제로 확인하기 · 가로막힌 모닥불" data-sec="4" data-push="q-block" data-qcheck>
+  <div class="head"><div class="tag">확인 문제</div><h1>문제로 확인하기</h1></div>
+  <div class="abs" style="left:120px;top:226px;width:1400px;font-size:42px;line-height:1.45">모닥불과 나 사이를 친구가 가로막으면 따뜻함이 잘 느껴지지 않는다. 그 까닭은?</div>
+  
+  <div class="abs" style="left:120px;top:386px;width:1680px;display:flex;flex-direction:column;gap:18px"><div class="opt">① 친구가 모닥불의 열을 전도로 빼앗아서<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="0"></span></div><div class="opt">② 모닥불의 열은 복사로 곧게 오는데 친구가 가로막아서<span class="hl qa"></span><span class="mark qa">정답</span><span class="lv" style="position:absolute;right:150px;top:0;font-size:28px;color:var(--mute)" data-i="1"></span></div><div class="opt">③ 친구 때문에 공기의 대류가 멈춰서<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="2"></span></div><div class="opt">④ 친구의 몸에서 차가운 기운이 나와서<span class="lv" style="position:absolute;right:40px;top:0;font-size:28px;color:var(--mute)" data-i="3"></span></div></div>
+  <div class="abs card qa" style="transition-delay:.4s;left:120px;top:915px;width:1680px;padding:18px 44px">
+    <div style="font-size:29px;line-height:1.5">모닥불 가까이에서 느끼는 따뜻함은 주로 <span class="acc">복사</span>예요. 복사는 곧게 나아가므로 사이에 물체가 있으면 가로막혀요.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">친구가 가로막으면 왜 덜 따뜻할까요? (정답 단계) 2번이에요. 복사는 빛처럼 곧게 나아가서 가로막히면 그림자처럼 열이 덜 와요.</div>
+</section>
+
+
+<!-- ============ 서술 · 도전 ============ -->
+<section class="scene s-gray" id="sc-write" data-title="4 · 서술 · 도전" data-sec="4">
+  <div class="head"><div class="tag">확인 문제 · 서술 · 도전</div><h1>활동지에 써 보세요</h1></div>
+  <div class="abs card" style="left:120px;top:270px;width:820px;height:660px">
+    <div class="mute mid">서술</div><div class="mid" style="margin-top:10px">에어컨을 방의 위쪽에 다는 것이 좋은 까닭을 대류로 쓰시오.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">에어컨에서 나온 <b>차가운 공기는 아래로 내려가고</b>, 따뜻한 공기는 위로 올라가며 방 안 공기가 돌아(대류) 방 전체가 고르게 시원해지기 때문이다.</div>
+  </div>
+  <div class="abs card" style="left:980px;top:270px;width:820px;height:660px">
+    <div class="mute mid">도전</div><div class="mid" style="margin-top:10px">태양의 열이 지구까지 오는 방식은 전도나 대류일 수 없다. 그 까닭을 쓰시오.</div>
+    <div class="mid qa" style="margin-top:28px;color:var(--acc)">태양과 지구 사이 우주 공간에는 열을 전달할 물질이 거의 없다(진공). 전도와 대류는 물질이 있어야 하므로, <b>물질 없이 직접 이동하는 복사</b>로만 열이 올 수 있다.</div>
+  </div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">예시 답 보기</button></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">서술과 도전 문제는 활동지에 직접 써요. 2~3분 줄게요. (예시 답 보기를 누르면 예시가 나와요.)</div>
+</section>
+
+<!-- ============ 게임 · 열 이동 분류왕 ============ -->
+<section class="scene s-black" id="sc-game" data-title="4 · 게임 열 이동 분류왕" data-sec="4" data-tries="1,2,3" data-game="sort">
+  <div class="head"><div class="tag">4 대류와 복사 · 게임</div><h1><span class="mtag">GAME</span>열 이동 분류왕</h1></div>
+  <div class="abs nonav gm" data-game="sort" style="left:120px;top:228px;width:1680px;height:760px"></div>
+  <div class="abs lvb" data-k="board" style="left:120px;top:870px;width:1100px;z-index:3"></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">이번엔 게임이에요. 화면에 생활 속 상황이 하나씩 나와요. 전도, 대류, 복사 중 하나를 빠르게 눌러요. 40초 동안 맞힌 개수에서 틀린 개수를 뺀 점수가 기록이에요. (태블릿으로 보내면 한 사람씩 해요. 보낼 때 기회 수를 고르세요. 기록이 좋은 다섯 명이 여기 이름으로 떠요.)</div>
+</section>
+
+<!-- ============ 내 생각 점검 (수업 후) ============ -->
+<section class="scene s-light" id="sc-ox-post" data-title="내 생각 점검 · 수업 후" data-push="ox-post">
+  <div class="head"><div class="tag">0 내 생각 점검 · 수업 후</div><h1>이제 다시 풀어 볼까요?</h1></div>
+  <div class="abs" style="left:120px;top:270px;width:1680px"><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">1</b><span style="flex:1">냄비 속 물을 아래에서 가열하면 데워진 물은 위로 올라간다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="0"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">2</b><span style="flex:1">대류는 주로 고체에서 일어난다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="1"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">3</b><span style="flex:1">복사는 물질이 없는 우주 공간에서도 열을 전달할 수 있다.</span><span class="qa acc" style="font-size:40px">O</span></div><div class="lv" data-i="2"></div></div><div class="card" style="padding:22px 36px;margin-bottom:18px"><div class="mid" style="display:flex;gap:18px;align-items:baseline"><b style="color:var(--acc)">4</b><span style="flex:1">방 전체를 데우려면 난방기를 방의 위쪽에 다는 것이 좋다.</span><span class="qa acc" style="font-size:40px">X</span></div><div class="lv" data-i="3"></div></div></div>
+  <div class="abs nonav" style="left:1560px;top:150px"><button class="btn ansbtn">정답 보기</button></div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">수업 처음에 풀었던 문장을 다시 풀어 봐요. 태블릿으로 제출해요. (결과 보기를 누르면 수업 전과 비교돼요.) 정답은 1번 O, 2번 X, 3번 O, 4번 X.</div>
+</section>
+
+<!-- ============ 정리 ============ -->
+<section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
+  <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">누를 때마다 하나씩</span></h1></div>
+  <div class="abs" style="left:120px;top:220px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"><div class="card st" data-s="1" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">대류</div><div class="big" style="margin-top:6px;font-size:38px">액체·기체 입자가<br>직접 이동하며 열 전달</div></div><div class="card st" data-s="2" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">복사</div><div class="big" style="margin-top:6px;font-size:38px">물질 없이<br>열이 직접 이동</div></div><div class="card st" data-s="3" style="padding:24px 28px"><canvas class="endc" data-w="472" data-h="300" style="display:block;margin:0 auto 14px"></canvas><div class="mute mid">몸으로 표현</div><div class="big" style="margin-top:6px;font-size:38px">전도: 흔들림 전달<br>대류: 직접 이동<br>복사: 빛 공을 곧게 던짐</div></div></div>
+  <div class="abs card st" data-s="4" style="left:120px;top:850px;width:1680px;padding:26px 44px">
+    <div class="mute mid">다음 시간 궁금증</div>
+    <div class="big" style="margin-top:6px;color:#FFD60A">보온병은 어떻게 뜨거운 물을 오랫동안 뜨겁게 지킬까?</div>
+  </div>
+  <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
+  <div class="script">오늘 배운 것을 정리해요. 대류는 액체나 기체의 입자가 직접 이동하면서 열을 나르는 거예요. 복사는 물질 없이 열이 직접 이동하는 거예요. 전도·대류·복사를 몸으로 표현하면 차이가 잘 보여요. 태블릿에 나가기 질문을 보냈어요. (1단계) 다음 시간에는 세 가지 방식을 모두 막아서 열을 지키는 방법을 알아봐요.</div>
+</section>
+
+
+
+<div id="kw"></div>
+<canvas id="ink" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:20"></canvas>
+</div><!-- /stage -->
+</div><!-- /wrap -->
+
+<!-- ============ 화면 밖 UI ============ -->
+<div id="bar" class="ui">
+  <button data-act="list">목록</button><button data-act="prev">이전</button><span id="cnt">1 / 1</span><button data-act="next">다음</button>
+  <button data-act="timer">타이머</button><button data-act="sound" id="sbtn">소리 켬</button><button data-act="fs">전체 화면</button>
+</div>
+<button id="toolbtn" class="ui" data-act="tools" aria-label="도구 상자">도구</button>
+<button id="navl" class="ui navb" data-act="list" aria-label="장면 목록">목록</button><button id="navp" class="ui navb" data-act="prev" aria-label="이전">이전</button><button id="navn" class="ui navb" data-act="next" aria-label="다음">다음</button>
+<div id="tools" class="ui hide">
+  <button data-t="laser">레이저 (L)</button>
+  <button data-t="pen">빨간 펜 (P)</button>
+  <button data-act="undo">한 획 지우기 (Z)</button>
+  <button data-act="clear">모두 지우기 (C)</button>
+  <div class="lab">손가락으로 그리기</div>
+  <div class="row"><button data-f="auto">자동</button><button data-f="on">켬</button><button data-f="off">끔</button></div>
+  <button data-act="timer">타이머 (K)</button>
+  <button data-act="fs">전체 화면 (F)</button>
+</div>
+<div id="script" class="ui scroll hide"></div>
+<div id="overview" class="ui scroll hide"></div>
+<div id="help" class="ui hide">
+  <b>화면 클릭</b>왼쪽 절반 = 이전 · 오른쪽 절반 = 다음<br>
+  <b>→ Space</b>다음 단계 &nbsp; <b>←</b>이전 단계<br>
+  <b>F</b>전체 화면 &nbsp; <b>T / N</b>대본 &nbsp; <b>O</b>전체 장면<br>
+  <b>R</b>지금 단계 다시 &nbsp; <b>M</b>소리 &nbsp; <b>B / W</b>검은 / 흰 화면<br>
+  <b>L</b>레이저 &nbsp; <b>P</b>빨간 펜 &nbsp; <b>Z</b>한 획 지우기 &nbsp; <b>C</b>모두 지우기<br>
+  <b>K</b>타이머 &nbsp; <b>Home / End</b>처음 / 끝 &nbsp; <b>Esc</b>닫기 &nbsp; <b>H</b>도움말
+</div>
+<div id="veil" class="hide"></div>
+<div id="timer" class="ui hide"><div id="tmH">타이머 <span style="opacity:.6;font-size:13px">끌어서 옮기기 · 오른쪽 아래 모서리로 크기 조절</span><button data-tm="close" aria-label="닫기">×</button></div>
+  <div id="tmD">03:00</div>
+  <div class="tmr"><button data-tm="-60">−1분</button><button data-tm="-10">−10초</button><button data-tm="10">+10초</button><button data-tm="60">+1분</button></div>
+  <div class="tmr"><button data-tm="go" id="tmGo" class="pri">시작</button><button data-tm="reset">다시</button></div></div>
+<div id="rot" class="ui">휴대폰을 가로로 돌리면 크게 보여요</div>
+
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search), STU=Q.get('s')==='1', SOLO=STU&&Q.get('solo')==='1';
+if(SOLO) document.body.classList.add('solo');
+if(STU) document.body.classList.add('stu');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+
+var stage=$('#stage'), scenes=$$('.scene'), N=scenes.length;
+var SECT={"4": "대류와 복사"};   /* 오른쪽 위 키워드 표시 */
+var maxS=scenes.map(function(sc){var m=0;$$('[data-s]',sc).forEach(function(e){m=Math.max(m,+e.dataset.s)});return m});
+var cur=-1, step=0, k=1, soundOn=!STU, actx=null;
+
+/* ---------- 무대 크기 맞추기 ---------- */
+var wrap=$('#wrap');
+function fit(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;k=Math.min(W/1920,H/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+function ac(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); return actx }
+function tone(f,d,type,vol,when){var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+var dn=0;
+function ding(){ if(!soundOn)return; var f=[880,988,1047,1175][dn++%4]; tone(f,.35,'sine',.16); tone(f*1.5,.3,'sine',.07,.06)}
+function pop(){ if(!soundOn)return; tone(300,.12,'triangle',.1)}
+
+/* ---------- 키워드 표시 ---------- */
+var kw=$('#kw');
+Object.keys(SECT).forEach(function(n){var s=document.createElement('span');s.dataset.n=n;s.textContent=n+' '+SECT[n];kw.appendChild(s)});
+function updKw(sc){var n=sc.dataset.sec; kw.classList.toggle('show',!!n);
+  kw.classList.toggle('dk',sc.classList.contains('s-dark')||sc.classList.contains('s-black'));
+  $$('span',kw).forEach(function(s){s.classList.toggle('on',s.dataset.n===n)})}
+
+/* ---------- 임베드 ---------- */
+function ytEmbed(u){var m=u.match(/(?:youtu\.be\/|v=)([\w-]{11})/); if(!m)return u; var t=u.match(/[?&]t=(\d+)/);
+  return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'+(t?'&start='+t[1]:'')}
+$$('iframe[data-url]').forEach(function(f){
+  var raw=f.dataset.url;
+  if(/youtu/.test(raw)){ f.dataset.url=ytEmbed(raw);
+    if(location.protocol==='file:'){ f.dataset.ok='0'; var ob=f.parentNode.querySelector('.offline');
+      if(ob) ob.textContent='파일로 열면 유튜브가 칸 안에서 재생되지 않아요. 아래 「새 창에서 열기」를 눌러 주세요.' } }
+  var op=f.closest('.scene').querySelector('[data-open]'); if(op&&!op.getAttribute('href'))op.href=raw;
+});
+function enter(sc){ sc.classList.remove('show-ans');$$('.qb',sc).forEach(function(b){b.classList.remove('on')});var ab=$('.ansbtn',sc);if(ab)ab.textContent='정답 보기'; $$('iframe[data-url]',sc).forEach(function(f){ if(f.dataset.ok!=='0') f.src=f.dataset.url });
+  if(sc._sim&&sc._sim.enter)sc._sim.enter(); updKw(sc) }
+function leave(sc){ $$('iframe[data-url]',sc).forEach(function(f){ f.src='about:blank' });
+  if(sc._sim&&sc._sim.leave)sc._sim.leave() }
+
+/* ---------- 단계 적용 (상태는 언제나 장면+단계로만 결정) ---------- */
+function apply(i,s,instant){
+  var sc=scenes[i], fresh=[];
+  if(instant) sc.classList.add('noanim');
+  $$('[data-s]',sc).forEach(function(e){var on=(+e.dataset.s)<=s; if(on&&!e.classList.contains('on'))fresh.push(e); e.classList.toggle('on',on)});
+  $$('[data-o]',sc).forEach(function(e){e.classList.toggle('out',(+e.dataset.o)<=s)});
+  if(instant){ void sc.offsetWidth; requestAnimationFrame(function(){sc.classList.remove('noanim')}) }
+  else if(fresh.length){ if(fresh.some(function(e){return e.classList.contains('blank')}))ding(); else pop() }
+  if(sc._sim&&sc._sim.step)sc._sim.step(s,instant);
+}
+function show(i,s,instant){
+  i=Math.max(0,Math.min(N-1,i)); s=Math.max(0,Math.min(maxS[i],s));
+  if(i!==cur){
+    if(cur>=0){scenes[cur].classList.remove('active');leave(scenes[cur])}
+    cur=i; scenes[cur].classList.add('active'); clearInk(); enter(scenes[cur]);
+  }
+  step=s; apply(cur,s,instant); ui();
+}
+function next(){ if(SOLO)return; if(step<maxS[cur])show(cur,step+1); else if(cur<N-1)show(cur+1,0) }
+function prev(){ if(SOLO)return; if(step>0)show(cur,step-1,true); else if(cur>0)show(cur-1,maxS[cur-1],true) }
+function replay(){ if(step===0)return; var s=step; show(cur,s-1,true); setTimeout(function(){show(cur,s)},80) }
+
+function title(i){return scenes[i].dataset.title||('장면 '+(i+1))}
+function ui(){
+  (window.LESSON&&window.LESSON.onChange||[]).forEach(function(f){try{f(cur,step)}catch(e){console.error(e)}});
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  try{history.replaceState(null,'','#'+(cur+1)+'.'+step)}catch(e){}
+  if(!$('#script').classList.contains('hide'))fillScript();
+  if(!$('#overview').classList.contains('hide'))fillOverview();
+}
+function fillScript(){
+  var sc=scenes[cur], sp=$('.script',sc), nx=cur<N-1?title(cur+1):'(끝)';
+  $('#script').innerHTML='<div class="meta"><b>장면 '+(cur+1)+'/'+N+' · '+title(cur)+'</b> &nbsp; 단계 '+step+'/'+maxS[cur]+' &nbsp; 다음: '+nx+'</div><div>'+(sp?sp.innerHTML:'')+'</div>';
+}
+function fillOverview(){
+  var o=$('#overview'),h='<div class="ovh">장면 목록<button data-act="list" aria-label="닫기">×</button></div>',last=null;
+  scenes.forEach(function(sc,i){var sec=sc.dataset.sec||'';if(sec!==last){h+='<div class="ovs">'+(sec?sec+' '+SECT[sec]:(i<4?'시작':'정리'))+'</div>';last=sec}
+    h+='<div class="c'+(i===cur?' cur':'')+'" data-go="'+i+'"><b>'+(i+1)+'</b><span>'+title(i).replace(/^\d+ · /,'')+'</span></div>'});
+  o.innerHTML=h;var c=$('.c.cur',o);if(c)c.scrollIntoView({block:'center'});
+}
+
+/* ---------- 판서 (레이저·빨간 펜) ---------- */
+var cv=$('#ink'), cx=cv.getContext('2d'), tool='', pen=[], laser=[], drawing=null, swallow=false, raf=0;
+var fset=ls('fset')||'auto', penSeen=ls('penSeen')==='1';
+function fingerOK(){return fset==='on'||(fset==='auto'&&!penSeen)}
+function pt(e){var r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}}
+function path(s,color,w,a){ if(s.pts.length<1)return; cx.globalAlpha=a; cx.strokeStyle=color; cx.lineWidth=w; cx.beginPath();
+  cx.moveTo(s.pts[0].x,s.pts[0].y); for(var i=1;i<s.pts.length;i++)cx.lineTo(s.pts[i].x,s.pts[i].y);
+  if(s.pts.length===1)cx.lineTo(s.pts[0].x+.1,s.pts[0].y); cx.stroke() }
+function redraw(){
+  cx.clearRect(0,0,1920,1080); cx.lineCap='round'; cx.lineJoin='round';
+  pen.forEach(function(s){path(s,'#e0201c',7,1)});
+  var now=performance.now(); laser=laser.filter(function(s){return !s.end||now-s.end<1000});
+  laser.forEach(function(s){var a=s.end?1-(now-s.end)/1000:1; path(s,'#ff453a',10,a);
+    var p=s.pts[s.pts.length-1]; cx.globalAlpha=a; cx.fillStyle='#ff453a'; cx.beginPath(); cx.arc(p.x,p.y,16,0,6.283); cx.fill()});
+  cx.globalAlpha=1;
+  if(drawing||laser.length)raf=requestAnimationFrame(redraw); else raf=0;
+}
+function kick(){ if(!raf)raf=requestAnimationFrame(redraw) }
+function clearInk(){pen=[];laser=[];drawing=null;redraw()}
+function setTool(t){ tool=(tool===t)?'':t; document.body.classList.toggle('tool',!!tool);
+  $$('#tools [data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t===tool)}) }
+function setF(v){fset=v;ls('fset',v);$$('#tools [data-f]').forEach(function(b){b.classList.toggle('on',b.dataset.f===v)})}
+setF(fset);
+
+addEventListener('pointerdown',function(e){
+  if(e.pointerType==='pen'){penSeen=true;ls('penSeen','1')}
+  if(!document.hasFocus||!document.hasFocus())window.focus();
+  if(!tool)return;
+  if(e.target.closest&&e.target.closest('.ui'))return;
+  if(e.pointerType==='touch'&&!fingerOK())return;
+  e.preventDefault();
+  var s={id:e.pointerId,pts:[pt(e)],end:0};
+  drawing=s; if(tool==='pen')pen.push(s); else laser.push(s);
+  swallow=true; kick();
+},true);
+addEventListener('pointermove',function(e){
+  if(!drawing||e.pointerId!==drawing.id)return; e.preventDefault(); drawing.pts.push(pt(e)); kick();
+},true);
+function up(e){ if(!drawing||e.pointerId!==drawing.id)return; drawing.end=performance.now(); drawing=null; kick();
+  setTimeout(function(){swallow=false},80) }
+addEventListener('pointerup',up,true); addEventListener('pointercancel',up,true);
+
+/* 전체 화면·판서 중 쓸어내려 꺼지는 것 막기 */
+document.addEventListener('touchmove',function(e){
+  if((document.fullscreenElement||tool)&&!(e.target.closest&&e.target.closest('.scroll,input')))e.preventDefault()
+},{passive:false});
+
+/* 좌우로 밀기 */
+var tx=0,ty=0,tt=0;
+addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+addEventListener('touchend',function(e){
+  if(tool&&fingerOK())return; if(e.target.closest&&e.target.closest('.ui,.nonav,input,iframe'))return;
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<90&&Date.now()-tt<900){ if(dx<0)next(); else prev() }
+},{passive:true});
+
+/* ---------- 클릭 ---------- */
+function act(a){
+  switch(a){
+    case 'next':next();break; case 'prev':prev();break;
+    case 'sound':soundOn=!soundOn;$('#sbtn').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)ding();break;
+    case 'fs':fs();break; case 'tools':$('#tools').classList.toggle('hide');break;
+    case 'timer':window.__timerToggle&&window.__timerToggle();break;
+    case 'list':toggle('#overview');break;
+    case 'undo':if(pen.length){pen.pop();redraw()}break; case 'clear':clearInk();break;
+  }
+}
+function fs(){ var d=document,el=d.documentElement; if(!d.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)} else {(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)} }
+function doPick(el){
+  var sc=el.closest('.scene'), id=el.dataset.pick;
+  $$('[data-pick]',sc).forEach(function(p){p.classList.toggle('sel',p.dataset.pick===id)});
+  $$('[data-panel]',sc).forEach(function(p){p.classList.toggle('show',p.dataset.panel===id)});
+  var hn=$('.pickhint',sc); if(hn)hn.classList.add('gone'); pop();
+}
+addEventListener('click',function(e){
+  if(swallow){swallow=false;e.stopPropagation();e.preventDefault();return}
+  var t=e.target, a=t.closest('[data-act]'); if(a){act(a.dataset.act);if(a.blur)a.blur();return}
+  var tb=t.closest('[data-t]'); if(tb){setTool(tb.dataset.t);tb.blur();return}
+  var fb=t.closest('[data-f]'); if(fb){setF(fb.dataset.f);fb.blur();return}
+  var pk=t.closest('[data-pick]'); if(pk){doPick(pk);return}
+  if(SOLO&&t.closest('[data-go],[data-act]'))return;
+  var go=t.closest('[data-go]'); if(go){$('#overview').classList.add('hide');show(+go.dataset.go,0);return}
+  if(!$('#overview').classList.contains('hide')&&!t.closest('#overview')){$('#overview').classList.add('hide');return}
+  if(t.closest('#veil')){$('#veil').classList.add('hide');return}
+  if(t.closest('.ui,.nonav,input,button,a,iframe,#veil'))return;
+  if(!$('#overview').classList.contains('hide'))return;
+  var sr=stage.getBoundingClientRect();
+  if(e.clientX<sr.left+sr.width/2)prev(); else next();   /* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+},true);
+addEventListener('contextmenu',function(e){ if(e.target.closest('iframe,input'))return; e.preventDefault(); prev() });
+/* 슬라이더를 놓으면 포커스를 빼서 방향키가 다시 넘기기로 */
+addEventListener('change',function(e){if(e.target&&e.target.blur)e.target.blur()},true);
+
+/* ---------- 키보드 ---------- */
+function toggle(id){var el=$(id);el.classList.toggle('hide');ui();return !el.classList.contains('hide')}
+function veil(c){var v=$('#veil');if(!v.classList.contains('hide')&&v.className.indexOf(c)>=0){v.classList.add('hide');return}v.className=c==='w'?'w':'';v.classList.remove('hide')}
+addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SOLO&&/^(home|end|o|r|h|t|n|k|b|w)$/i.test(e.key))return;
+  var tg=e.target&&e.target.tagName, key=e.key;if(tg==='TEXTAREA'||(tg==='INPUT'&&e.target.type!=='range'))return;
+  if((tg==='BUTTON'||tg==='A')&&(key==='Enter'||key===' '))return;
+  var nav={ArrowRight:next,' ':next,Enter:next,PageDown:next,ArrowDown:next,ArrowLeft:prev,PageUp:prev,Backspace:prev,ArrowUp:prev};
+  if(nav[key]){e.preventDefault();nav[key]();return}
+  switch(key.toLowerCase()){
+    case 'f':fs();break;
+    case 'k':window.__timerToggle&&window.__timerToggle();break;
+    case 't':case 'n':if(!STU)toggle('#script');break;
+    case 'o':toggle('#overview');break;
+    case 'r':replay();break;
+    case 'm':act('sound');break;
+    case 'b':veil('b');break; case 'w':veil('w');break;
+    case 'h':toggle('#help');break;
+    case 'l':setTool('laser');break; case 'p':setTool('pen');break;
+    case 'z':act('undo');break; case 'c':act('clear');break;
+    case 'home':show(0,0);break; case 'end':show(N-1,maxS[N-1]);break;
+    case 'escape':['#script','#overview','#help','#tools'].forEach(function(s){$(s).classList.add('hide')});$('#veil').classList.add('hide');if(tool)setTool(tool);break;
+  }
+});
+
+/* ---------- 조작 막대: 마우스를 움직일 때만 보임 ---------- */
+var barT=0;
+function showBar(){var b=$('#bar');b.classList.add('show');clearTimeout(barT);barT=setTimeout(function(){b.classList.remove('show')},2600)}
+addEventListener('mousemove',showBar);addEventListener('touchstart',showBar,{passive:true});
+
+/* ============================================================
+   시뮬레이션 등록 (장면 id → {enter, leave, step})
+   ============================================================ */
+/* 공통: 화살표(선 + 화살촉) */
+function AR(x1,y1,x2,y2,c,w){w=w||8;var L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';
+  var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(10,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'+
+   '<polygon points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'" fill="'+c+'"/>'}
+function TX(x,y,t,c,s,a,w){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'var(--fg)')+'" font-size="'+(s||30)+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||600)+'">'+t+'</text>'}
+var R='var(--f1)',B='var(--f2)',G='var(--f3)',Y='var(--ang)',MU='var(--mute)',FG='var(--fg)';
+function reg(id,o){var s=document.getElementById(id); if(s)s._sim=o}
+
+try{
+/* 9. 정답 보기 · 타이머 */
+(function(){
+  document.addEventListener('click',function(e){var b=e.target.closest('.ansbtn');if(!b)return;var sc=b.closest('.scene'),on=!sc.classList.contains('show-ans');
+    sc.classList.toggle('show-ans',on);$$('.qb',sc).forEach(function(q){q.classList.toggle('on',on)});b.textContent=on?'정답 숨기기':'정답 보기';if(on)ding();b.blur()});
+  var tm=$('#timer'),disp=$('#tmD'),total=180,left=180,run=false,last=0,iv=0;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function show(){disp.textContent=fmt(left);tm.classList.toggle('done',left<=0);$('#tmGo').textContent=run?'일시정지':'시작'}
+  function tick(){var now=performance.now();left-=(now-last)/1000;last=now;if(left<=0){left=0;run=false;clearInterval(iv);[0,.25,.5].forEach(function(w){tone(988,.22,'square',.12,w)})}show()}
+  tm.addEventListener('click',function(e){var b=e.target.closest('[data-tm]');if(!b)return;var k=b.dataset.tm;
+    if(k==='close'){tm.classList.add('hide');return}
+    if(k==='go'){if(left<=0)left=total;run=!run;if(run){last=performance.now();iv=setInterval(tick,200)}else clearInterval(iv);show();return}
+    if(k==='reset'){run=false;clearInterval(iv);left=total;show();return}
+    var d=+k;if(!run){total=Math.max(10,Math.min(3600,total+d));left=total}else left=Math.max(0,left+d);show()});
+  var drag=null;$('#tmH').addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=tm.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#tmH').setPointerCapture(e.pointerId)});
+  $('#tmH').addEventListener('pointermove',function(e){if(!drag)return;tm.style.left=Math.max(0,e.clientX-drag.dx)+'px';tm.style.top=Math.max(0,e.clientY-drag.dy)+'px';tm.style.right='auto';tm.style.bottom='auto'});
+  $('#tmH').addEventListener('pointerup',function(){drag=null});
+  if(window.ResizeObserver){var tmRO=new ResizeObserver(function(){var w=tm.clientWidth,h=tm.clientHeight;disp.style.fontSize=Math.max(28,Math.min(w*.26,(h-110)*.8))+'px'});tmRO.observe(tm)}
+  window.__timerToggle=function(){tm.classList.toggle('hide')};
+  show();
+})();
+
+
+
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+try{
+/* ============================================================
+   열 단원 공통: 입자 상자 (실제 물리로 계산)
+   - 입자 평균 속력은 실제 값(맥스웰 분포, v = √(8kT/πm))에 비례해서 움직인다.
+   - 화면 속력 = 실제 속력 × 일정한 배율 (아주 느리게 보여 줌). 과장(ex>1)은 화면에 「과장」 표시를 꼭 함께 띄운다.
+   - 액체: 입자를 촘촘히 넣고 서로 부딪히게 함(탄성 충돌). 온도를 바꾸면 주변과 열을 주고받듯 천천히 맞춰짐(τ).
+   - 화면에 쓰는 평균 속력은 상자의 지금 온도(Tcur)로 계산한 실제 값이고, 입자 전체의 운동 에너지도 늘 그 온도에 맞춘다.
+   ============================================================ */
+var KB=1.380649e-23, AMU=1.66054e-27, M_H2O=18.015*AMU, M_N2=28.014*AMU;
+function vMean(Tc,m){var T=Math.max(1,Tc+273.15);return Math.sqrt(8*KB*T/(Math.PI*(m||M_H2O)))}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+/* 물의 점성(mPa·s), Vogel 식 · 0~100 ℃에서 실제 값과 1~2 % 안에서 맞음 */
+function etaW(Tc){var T=Tc+273.15;return 0.02939*Math.exp(507.88/(T-149.3))}
+/* 스토크스-아인슈타인: 확산 계수 ∝ T/η */
+function diffRatio(Th,Tc){return ((Th+273.15)/etaW(Th))/((Tc+273.15)/etaW(Tc))}
+
+/* 그림 속 글자도 칠판 뒤에서 보이게: 30px 이하 글자는 1.2배 */
+var FONT_SET=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+function bigFont(c){Object.defineProperty(c,'font',{configurable:true,get:function(){return FONT_SET.get.call(this)},set:function(v){FONT_SET.set.call(this,String(v).replace(/(\d+(?:\.\d+)?)px/,function(m,n){n=+n;return (n<=30?Math.round(n*1.2):n)+'px'}))}});return c}
+function hiDPI(cv,w,h){var d=Math.min(2,(window.devicePixelRatio||1))*1.25;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w+'px';cv.style.height=h+'px';var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return bigFont(c)}
+
+/* 입자 상자
+   o: {w,h,n,r,T,m,base(25 ℃에서 화면 평균 속력 px/s),ex(과장 배율, 1=실제),tau(초),col,bg,trace,circle(돋보기 원 모양)} */
+function PBox(cv,o){
+  var B=this; B.o=o; B.w=o.w; B.h=o.h; B.cx=hiDPI(cv,o.w,o.h); B.cv=cv;
+  B.n=o.n; B.r=o.r; B.T=o.T; B.Tset=o.T; B.Tcur=o.T; B.ex=o.ex||1; B.m=o.m||M_H2O; B.base=o.base||120; B.tau=o.tau||0.6;
+  B.x=[];B.y=[];B.vx=[];B.vy=[];B.trail=[];B.run=false;B.rf=0;B.t=0;B.top=0;
+  B.place(); B.scaleTo(1);
+}
+PBox.prototype.vis=function(Tc){ /* 화면 평균 속력(px/s) */
+  var k=vMean(Tc,this.m)/vMean(25,this.m); return this.base*(1+this.ex*(k-1)) };
+PBox.prototype.place=function(){
+  var B=this,r=B.r,cols=Math.max(1,Math.floor((B.w-2*r)/(2.15*r))),i=0,rows=Math.ceil(B.n/cols),gy=(B.h-B.top-2*r)/Math.max(1,rows);
+  for(var a=0;a<rows&&i<B.n;a++)for(var b=0;b<cols&&i<B.n;b++,i++){
+    B.x[i]=r+(b+.5)*(B.w-2*r)/cols+(Math.random()-.5)*r*.3; B.y[i]=B.top+r+(a+.5)*gy+(Math.random()-.5)*r*.3;
+    var s=B.vis(B.T)/Math.sqrt(Math.PI/2); B.vx[i]=randn()*s; B.vy[i]=randn()*s }
+  B.trail=[];
+};
+PBox.prototype.meanV=function(){var s=0;for(var i=0;i<this.n;i++)s+=Math.hypot(this.vx[i],this.vy[i]);return s/this.n};
+PBox.prototype.v2=function(){var s=0;for(var i=0;i<this.n;i++)s+=this.vx[i]*this.vx[i]+this.vy[i]*this.vy[i];return s/this.n};
+PBox.prototype.scaleTo=function(f){for(var i=0;i<this.n;i++){this.vx[i]*=f;this.vy[i]*=f}};
+/* 지금 입자들의 운동으로 거꾸로 계산한 온도(℃) · 화면 속력 → 실제 속력 */
+PBox.prototype.Tnow=function(){return this.Tcur};
+PBox.prototype.realMean=function(){return vMean(this.Tnow(),this.m)};
+PBox.prototype.step=function(dt){
+  var B=this,n=B.n,r=B.r,d2=4*r*r,i,j;
+  /* 주변과 열을 주고받아 목표 온도로 천천히 (속력 크기만 맞추고 방향은 그대로) */
+  B.Tcur+=(B.Tset-B.Tcur)*Math.min(1,dt/B.tau);
+  var tv=B.vis(B.Tcur), want=tv*tv*4/Math.PI, cur=B.v2()||1e-6; B.scaleTo(Math.sqrt(want/cur)); /* 2차원 맥스웰: 평균 속력 = √(π<v²>/4) */
+  for(i=0;i<n;i++){B.x[i]+=B.vx[i]*dt;B.y[i]+=B.vy[i]*dt;
+    if(B.x[i]<r){B.x[i]=r;B.vx[i]=Math.abs(B.vx[i])} if(B.x[i]>B.w-r){B.x[i]=B.w-r;B.vx[i]=-Math.abs(B.vx[i])}
+    if(B.y[i]<B.top+r){B.y[i]=B.top+r;B.vy[i]=Math.abs(B.vy[i])} if(B.y[i]>B.h-r){B.y[i]=B.h-r;B.vy[i]=-Math.abs(B.vy[i])}}
+  for(i=0;i<n;i++)for(j=i+1;j<n;j++){var dx=B.x[j]-B.x[i],dy=B.y[j]-B.y[i],q=dx*dx+dy*dy;
+    if(q<d2&&q>1e-9){var L=Math.sqrt(q),nx=dx/L,ny=dy/L,ov=(2*r-L)/2;B.x[i]-=nx*ov;B.y[i]-=ny*ov;B.x[j]+=nx*ov;B.y[j]+=ny*ov;
+      var p=(B.vx[i]-B.vx[j])*nx+(B.vy[i]-B.vy[j])*ny; if(p>0){B.vx[i]-=p*nx;B.vy[i]-=p*ny;B.vx[j]+=p*nx;B.vy[j]+=p*ny}}}
+  B.t+=dt; if(B.o.trace){B.trail.push([B.x[0],B.y[0],B.t]); while(B.trail.length&&B.t-B.trail[0][2]>1.6)B.trail.shift()}
+};
+PBox.prototype.draw=function(){
+  var B=this,c=B.cx,o=B.o; c.clearRect(0,0,B.w,B.h); c.save();
+  if(o.circle){c.beginPath();c.arc(B.w/2,B.h/2,B.w/2-2,0,6.2832);c.clip()}
+  c.fillStyle=o.bg||'#0d2236'; c.fillRect(0,0,B.w,B.h);
+  if(B.top>0){c.fillStyle=o.air||'rgba(255,255,255,.05)';c.fillRect(0,0,B.w,B.top)}
+  for(var i=0;i<B.n;i++){c.fillStyle=(o.trace&&i===0)?'#FFD60A':(o.col||'#7cc4ff');c.beginPath();c.arc(B.x[i],B.y[i],B.r*.92,0,6.2832);c.fill();
+    c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(B.x[i]-B.r*.3,B.y[i]-B.r*.3,B.r*.28,0,6.2832);c.fill()}
+  if(o.trace&&B.trail.length>1){c.strokeStyle='#FFD60A';c.lineWidth=3;c.lineJoin='round';c.beginPath();c.moveTo(B.trail[0][0],B.trail[0][1]);
+    for(var k=1;k<B.trail.length;k++)c.lineTo(B.trail[k][0],B.trail[k][1]);c.stroke()}
+  c.restore();
+  if(o.circle){c.strokeStyle=o.ring||'#d2d2d7';c.lineWidth=6;c.beginPath();c.arc(B.w/2,B.h/2,B.w/2-3,0,6.2832);c.stroke()}
+};
+PBox.prototype.start=function(){var B=this;if(B.run)return;B.run=true;var t0=performance.now();
+  (function f(t){if(!B.run)return;var dt=Math.min(.04,(t-t0)/1000);t0=t;for(var s=0;s<3;s++)B.step(dt/3);B.draw();if(B.onFrame)B.onFrame();B.rf=requestAnimationFrame(f)})(t0)};
+PBox.prototype.stop=function(){this.run=false;cancelAnimationFrame(this.rf)};
+
+/* 온도계 (canvas) */
+function thermo(c,x,y,h,Tc,lo,hi,dark){
+  var f=Math.max(0,Math.min(1,(Tc-lo)/(hi-lo))),w=22;
+  c.fillStyle=dark?'#2c2c2e':'#e5e5ea';c.beginPath();c.roundRect(x-w/2,y,w,h,w/2);c.fill();
+  c.beginPath();c.arc(x,y+h+16,24,0,6.2832);c.fill();
+  c.fillStyle='#FF453A';c.beginPath();c.arc(x,y+h+16,17,0,6.2832);c.fill();
+  c.fillRect(x-6,y+h-(h-14)*f,12,(h-14)*f+16);
+  c.strokeStyle=dark?'#8e8e93':'#8e8e93';c.lineWidth=2;
+  for(var t=lo;t<=hi;t+=10){var yy=y+h-(h-14)*(t-lo)/(hi-lo);c.beginPath();c.moveTo(x+w/2+2,yy);c.lineTo(x+w/2+(t%50===0?16:9),yy);c.stroke()}
+}
+
+/* 고르기 장면: 왼쪽 단추 → 오른쪽 그림판
+   D: [{k, btn, path:[[이름,색],...], how:'전도'|..., lines:['설명',...], extra:svg문자열}] */
+var HOWC={'전도':'#FF9F0A','대류':'#30D158','복사':'#FFD60A','단열':'#BF5AF2','비열':'#64D2FF','열팽창':'#FF6A3D'};
+function makePicks(pick,panels,D,w,h){w=w||1080;h=h||760;var out='';
+  D.forEach(function(d){var b=document.createElement('button');b.className='pick';b.dataset.pick=d.k;b.textContent=d.btn;pick.appendChild(b);
+    var s='<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'">';
+    s+=TX(60,80,d.btn,'#f5f5f7',44,'start',700);
+    if(d.how)[].concat(d.how).forEach(function(hw,i){s+='<rect x="'+(60+i*170)+'" y="108" width="150" height="50" rx="25" fill="'+(HOWC[hw]||'#8e8e93')+'"/>'+TX(135+i*170,143,hw,'#000',28,'middle',700)});
+    if(d.path){var n=d.path.length,bw=Math.min(240,(w-120-(n-1)*70)/n),y=230;
+      d.path.forEach(function(p,i){var x=60+i*(bw+70);s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="130" rx="22" fill="'+p[1]+'"/>';
+        var t=p[0].split('|');t.forEach(function(tt,j){s+=TX(x+bw/2,y+65-(t.length-1)*18+j*36+10,tt,'#fff',30,'middle',700)});
+        if(i<n-1){s+=AR(x+bw+8,y+65,x+bw+62,y+65,'#FFD60A',8);if(d.arrows&&d.arrows[i])s+=TX(x+bw+35,y+40,d.arrows[i],'#FFD60A',22)}});}
+    if(d.extra)s+=d.extra;
+    (d.lines||[]).forEach(function(l,i){s+=TX(60,(d.ly||460)+i*58,l,'#f5f5f7',34,'start',500)});
+    out+='<div class="panel" data-panel="'+d.k+'">'+s+'</svg></div>'});
+  panels.insertAdjacentHTML('beforeend',out)}
+
+/* 열화상 색 (낮음 → 높음: 검정·남색·보라·빨강·주황·노랑·흰색) */
+function irColor(f){f=Math.max(0,Math.min(1,f));var S=[[0,[10,10,30]],[.18,[40,20,110]],[.38,[140,30,150]],[.58,[230,50,60]],[.76,[255,140,20]],[.9,[255,220,60]],[1,[255,255,230]]];
+  for(var i=1;i<S.length;i++)if(f<=S[i][0]){var a=S[i-1],b=S[i],u=(f-a[0])/(b[0]-a[0]);return 'rgb('+[0,1,2].map(function(k){return Math.round(a[1][k]+(b[1][k]-a[1][k])*u)}).join(',')+')'}return 'rgb(255,255,230)'}
+
+/* ============================================================
+   유체(물·공기) 대류 계산기 · 부시네스크 근사
+   뜨거운 부분은 밀도가 작아 뜨는 힘(부력)을 받는다: 위쪽 힘 ∝ (T − 평균 T)
+   격자 위에서 속도 이동(반라그랑주) → 압력으로 비압축 맞춤(야코비 반복) → 온도 이동·확산
+   ============================================================ */
+function Fluid(nx,ny,o){var F=this;F.nx=nx;F.ny=ny;F.o=o||{};var N=nx*ny;
+  F.u=new Float32Array(N);F.v=new Float32Array(N);F.T=new Float32Array(N);F.p=new Float32Array(N);F.d=new Float32Array(N);
+  F.T.fill(F.o.T0||20);F.b=F.o.buoy||0.06;F.kap=F.o.kappa||0.04;F.heat=[];F.tr=[]}
+Fluid.prototype.I=function(i,j){return j*this.nx+i};
+Fluid.prototype.samp=function(A,x,y){var nx=this.nx,ny=this.ny;x=Math.max(0,Math.min(nx-1.001,x));y=Math.max(0,Math.min(ny-1.001,y));
+  var i=x|0,j=y|0,a=x-i,b=y-j,k=j*nx+i;return A[k]*(1-a)*(1-b)+A[k+1]*a*(1-b)+A[k+nx]*(1-a)*b+A[k+nx+1]*a*b};
+Fluid.prototype.step=function(dt){var F=this,nx=F.nx,ny=F.ny,u=F.u,v=F.v,T=F.T,i,j,k;
+  /* 열원: [i0,i1,j0,j1,목표온도,빠르기] */
+  F.heat.forEach(function(h){for(j=h[2];j<=h[3];j++)for(i=h[0];i<=h[1];i++){k=j*nx+i;T[k]+=(h[4]-T[k])*Math.min(1,h[5]*dt)}});
+  var m=0;for(k=0;k<T.length;k++)m+=T[k];m/=T.length;
+  for(k=0;k<T.length;k++)v[k]-=F.b*(T[k]-m)*dt;
+  var U=new Float32Array(u),V=new Float32Array(v),TT=new Float32Array(T);
+  for(j=0;j<ny;j++)for(i=0;i<nx;i++){k=j*nx+i;var x=i-dt*u[k],y=j-dt*v[k];U[k]=F.samp(u,x,y);V[k]=F.samp(v,x,y);TT[k]=F.samp(T,x,y)}
+  for(j=0;j<ny;j++)for(i=0;i<nx;i++){k=j*nx+i;if(i===0||i===nx-1)U[k]=0;if(j===0||j===ny-1)V[k]=0}
+  /* 비압축 맞춤 */
+  var d=F.d,p=F.p;for(j=1;j<ny-1;j++)for(i=1;i<nx-1;i++){k=j*nx+i;d[k]=-.5*(U[k+1]-U[k-1]+V[k+nx]-V[k-nx]);p[k]=0}
+  for(var it=0;it<24;it++){for(j=1;j<ny-1;j++)for(i=1;i<nx-1;i++){k=j*nx+i;p[k]=(d[k]+p[k-1]+p[k+1]+p[k-nx]+p[k+nx])/4}
+    for(i=0;i<nx;i++){p[i]=p[i+nx];p[(ny-1)*nx+i]=p[(ny-2)*nx+i]}for(j=0;j<ny;j++){p[j*nx]=p[j*nx+1];p[j*nx+nx-1]=p[j*nx+nx-2]}}
+  for(j=1;j<ny-1;j++)for(i=1;i<nx-1;i++){k=j*nx+i;U[k]-=.5*(p[k+1]-p[k-1]);V[k]-=.5*(p[k+nx]-p[k-nx])}
+  for(j=0;j<ny;j++)for(i=0;i<nx;i++){k=j*nx+i;if(i===0||i===nx-1)U[k]=0;if(j===0||j===ny-1)V[k]=0}
+  /* 온도 확산 */
+  for(j=0;j<ny;j++)for(i=0;i<nx;i++){k=j*nx+i;var L=i?TT[k-1]:TT[k],R=i<nx-1?TT[k+1]:TT[k],Up=j?TT[k-nx]:TT[k],Dn=j<ny-1?TT[k+nx]:TT[k];T[k]=TT[k]+F.kap*dt*(L+R+Up+Dn-4*TT[k])}
+  if(F.o.damp){var dm=Math.exp(-F.o.damp*dt);for(k=0;k<U.length;k++){U[k]*=dm;V[k]*=dm}}
+  F.u=U;F.v=V;
+  F.tr.forEach(function(q){q[0]+=dt*F.samp(F.u,q[0],q[1]);q[1]+=dt*F.samp(F.v,q[0],q[1]);q[0]=Math.max(.5,Math.min(nx-1.5,q[0]));q[1]=Math.max(.5,Math.min(ny-1.5,q[1]))});
+};
+Fluid.prototype.seed=function(n){this.tr=[];for(var k=0;k<n;k++)this.tr.push([1+Math.random()*(this.nx-3),1+Math.random()*(this.ny-3)])};
+Fluid.prototype.mean=function(j0,j1){var s=0,c=0;for(var j=j0;j<=j1;j++)for(var i=0;i<this.nx;i++){s+=this.T[j*this.nx+i];c++}return s/c};
+function tColor(T,lo,hi){var f=Math.max(0,Math.min(1,(T-lo)/(hi-lo)));return 'rgb('+Math.round(40+215*f)+','+Math.round(110+40*Math.sin(f*3.14)-30*f)+','+Math.round(230-200*f)+')'}
+
+/* ============================================================
+   첫 장면(표지) 모션그래픽 · 정리 장면 모션 카드
+   - 차시 sims 에서 COVER = function(c,W,H,t){...} 를 정하면 표지 뒤 캔버스(1920×1080)에 그린다
+   - END = [function(c,w,h,t){...}, ...] 를 정하면 정리 장면 카드마다 작은 캔버스에 그린다 (카드는 클릭 순서대로 나타남)
+   ============================================================ */
+var COVER=null,END=[];
+function runScenes(){
+  var cv=$('#coverCv');if(cv&&COVER){var c=hiDPI(cv,1920,1080),rf=0,t0=0;
+    function lp(ts){if(!t0)t0=ts;COVER(c,1920,1080,(ts-t0)/1000);rf=requestAnimationFrame(lp)}
+    reg('sc-cover',{enter:function(){t0=0;cancelAnimationFrame(rf);rf=requestAnimationFrame(lp)},leave:function(){cancelAnimationFrame(rf)}})}
+  var ec=$$('#sc-end canvas.endc');if(ec.length&&END.length){var cs=ec.map(function(e){return hiDPI(e,+e.dataset.w,+e.dataset.h)}),rf2=0,t1=0;
+    function lp2(ts){if(!t1)t1=ts;var t=(ts-t1)/1000;cs.forEach(function(c,i){if(END[i]){c.save();c.clearRect(0,0,+ec[i].dataset.w,+ec[i].dataset.h);END[i](c,+ec[i].dataset.w,+ec[i].dataset.h,t);c.restore()}});rf2=requestAnimationFrame(lp2)}
+    reg('sc-end',{enter:function(){t1=0;cancelAnimationFrame(rf2);rf2=requestAnimationFrame(lp2)},leave:function(){cancelAnimationFrame(rf2)}})}
+}
+/* 작은 그림 도구 */
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function arrow(c,x1,y1,x2,y2,col,w){w=w||5;var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(L*.42,Math.max(9,w*2.3)),hw=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(bx,by);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(bx-uy*hw,by+ux*hw);c.lineTo(bx+uy*hw,by-ux*hw);c.fill()}
+function label(c,s,x,y,col,px,al,wt){c.fillStyle=col||'#f5f5f7';c.font=(wt||700)+' '+(px||26)+'px Pretendard Variable, system-ui';c.textAlign=al||'center';c.fillText(s,x,y)}
+/* 전자기파(복사) 한 줄기: x1,y1 → x2,y2 로 나아가는 물결 */
+function emWave(c,x1,y1,x2,y2,t,col,amp,lam,alpha){var L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L;amp=amp||10;lam=lam||40;
+  c.strokeStyle=col||'#FFD60A';c.globalAlpha=alpha==null?.9:alpha;c.lineWidth=3;c.beginPath();
+  for(var s=0;s<=L;s+=3){var ph=(s-t*160)/lam*6.2832,a=amp*Math.sin(ph),x=x1+ux*s-uy*a,y=y1+uy*s+ux*a;s?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();c.globalAlpha=1}
+/* 표지용 반짝이 · 불꽃 · 김 */
+function sparkles(c,W,H,t,n,col,seed){for(var i=0;i<n;i++){var a=(i*97.13+(seed||0))%1,b=(i*61.7)%1,x=a*W,y=(H*(1-((t*.04+b)%1))),s=1.5+3*Math.abs(Math.sin(t*2+i));c.globalAlpha=.25+.5*Math.abs(Math.sin(t*1.3+i));dot(c,x,y,s,col||'#fff')}c.globalAlpha=1}
+function flame(c,x,y,s,t,k){k=k||0;var f=1+.12*Math.sin(t*9+k)+.06*Math.sin(t*23+k*2);c.save();c.translate(x,y);c.scale(s,s*f);
+  var g=c.createRadialGradient(0,-60,5,0,-50,110);g.addColorStop(0,'#fff6c8');g.addColorStop(.35,'#FFD60A');g.addColorStop(.7,'#FF6A3D');g.addColorStop(1,'rgba(255,69,58,0)');
+  c.fillStyle=g;c.beginPath();c.moveTo(0,-170-12*Math.sin(t*7+k));c.bezierCurveTo(70,-100,80,-30,0,0);c.bezierCurveTo(-80,-30,-60,-110,0,-170-12*Math.sin(t*7+k));c.fill();c.restore()}
+function steam(c,x,y,t,n,col){c.strokeStyle=col||'rgba(255,255,255,.35)';c.lineWidth=6;c.lineCap='round';for(var i=0;i<(n||3);i++){var ph=(t*.5+i/(n||3))%1;c.globalAlpha=.6*(1-ph);c.beginPath();for(var k=0;k<=20;k++){var yy=y-ph*80-k*6,xx=x+(i-1)*28+10*Math.sin(k*.5+t*2+i);k?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke()}c.globalAlpha=1}
+/* 상자 속 입자 (상태 없이 시간으로 계산: 벽에서 튕김) · sp = 빠르기(px/s) */
+function tri(p,L){p=((p%(2*L))+2*L)%(2*L);return p<L?p:2*L-p}
+function miniBox(c,x,y,w,h,n,sp,t,col,r,seed,stroke){r=r||9;seed=seed||1;rr(c,x,y,w,h,12,'rgba(255,255,255,.06)');if(stroke){c.strokeStyle=stroke;c.lineWidth=3;c.beginPath();c.roundRect(x,y,w,h,12);c.stroke()}
+  for(var i=0;i<n;i++){var a=Math.sin(i*12.9898+seed)*43758.5453,b=Math.sin(i*78.233+seed)*12345.678;a-=Math.floor(a);b-=Math.floor(b);var ang=a*6.2832,px=x+r+tri(b*(w-2*r)+Math.cos(ang)*sp*t,w-2*r),py=y+r+tri(a*(h-2*r)+Math.sin(ang)*sp*t,h-2*r);dot(c,px,py,r,col)}}
+/* 온도계 모양이 뚜렷하게 보이도록: 유리관 테두리 + 눈금 + 알이 뚜렷한 알(하이라이트) */
+function thermoC(c,x,y,h,f,col){col=col||'#FF453A';var ff=Math.max(0,Math.min(1,f));
+  rr(c,x-9,y,18,h,9,'#3a3a3c');c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.beginPath();c.roundRect(x-9,y,18,h,9);c.stroke();
+  c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1.5;for(var k=1;k<6;k++){var ty=y+h*k/6;c.beginPath();c.moveTo(x+9,ty);c.lineTo(x+15,ty);c.stroke()}
+  c.fillStyle=col;c.fillRect(x-4,y+h-(h-8)*ff,8,(h-8)*ff+12);
+  dot(c,x,y+h+10,15,col);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.beginPath();c.arc(x,y+h+10,15,0,6.2832);c.stroke();
+  c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.arc(x-5,y+h+5,4,0,6.2832);c.fill()}
+
+/* 온도 색: 낮음 파랑 → 높음 주황빨강 (선명하게) */
+function tCol2(T,lo,hi){var f=Math.max(0,Math.min(1,(T-lo)/((hi-lo)||1)));return 'rgb('+Math.round(100+155*f)+','+Math.round(181-70*f)+','+Math.round(246-180*f)+')'}
+
+/* 단열 장면 공용: 입자를 줄 맞추지 않고 고르게 흩어 놓고(지터 격자) 제자리에서 흔들리게 */
+function hr(i,s){var a=Math.sin(i*12.9898+s*78.233)*43758.5453;return a-Math.floor(a)}
+function gasBox(c,x,y,w,h,n,t,col,seed,amp,r){var cols=Math.max(1,Math.round(Math.sqrt(n*w/h))),rows=Math.ceil(n/cols),k=0;
+  for(var j=0;j<rows;j++)for(var i=0;i<cols&&k<n;i++,k++){var px=x+(i+.15+.7*hr(k,seed))*w/cols,py=y+(j+.15+.7*hr(k,seed+7))*h/rows;
+    dot(c,px+amp*Math.sin(t*(5+4*hr(k,seed+3))+k),py+amp*Math.cos(t*(4.5+4*hr(k,seed+5))+k*1.3),r||5,col)}}
+/* 천천히 도는 공기(대류) · 타원 안에 고르게 퍼진 입자가 같은 방향으로 순환 */
+function gasLoop(c,cx,cy,rx,ry,n,t,col,seed,speed,r){for(var k=0;k<n;k++){var q=Math.sqrt(.06+.94*hr(k,seed)),th=hr(k,seed+2)*6.2832+speed*t/(.35+q);
+    dot(c,cx+rx*q*Math.cos(th)+1.5*Math.sin(t*6+k),cy+ry*q*Math.sin(th)+1.5*Math.cos(t*5+k),r||5,col)}}
+/* 글자 뒤에 반투명 바탕 */
+function tag(c,s,x,y,col,sz,bg){sz=sz||20;c.font='700 '+sz+'px Pretendard Variable, system-ui';var w=c.measureText(s).width+22;c.fillStyle=bg||'rgba(15,15,20,.75)';c.beginPath();c.roundRect(x-w/2,y-sz*1.02,w,sz*1.5,9);c.fill();label(c,s,x,y,col,sz)}
+/* 막히는 열의 흐름: x1 → x2 방향 화살표 무늬가 단열재(xa~x2)에 들어가며 점점 약해져 사라짐 */
+function blockFlow(c,x1,y,xa,x2,t,col,n){n=n||7;var L=x2-x1,fa=(xa-x1)/L,d=L>0?1:-1;for(var k=0;k<n;k++){var f=(t*.45+k/n)%1,x=x1+L*f,al=f<fa?Math.min(1,f/.15):Math.pow(Math.max(0,1-(f-fa)/(1-fa)),2.2),sz=10*(f<fa?1:.4+.6*al);
+    if(al<.03)continue;c.globalAlpha=al;c.strokeStyle=col||'#FF9F0A';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(x-d*sz,y-sz);c.lineTo(x,y);c.lineTo(x-d*sz,y+sz);c.stroke()}c.globalAlpha=1}
+/* 골라 보는 모션 패널(캔버스) · d: {btn, how:[..], lines:[..], draw(c,W,H,t,s)} · s는 고를 때마다 새로 만드는 상태 */
+function canvasPicks(pick,panels,D,scId){var W=1080,H=760,cv=document.createElement('canvas');cv.className='pbx';cv.style.position='absolute';cv.style.left='0';cv.style.top='0';panels.appendChild(cv);
+  var c=hiDPI(cv,W,H),cur=null,s={},t=0,run=false,rf=0;
+  D.forEach(function(d){var b=document.createElement('button');b.className='pick';b.textContent=d.btn;pick.appendChild(b);
+    b.addEventListener('click',function(){$$('.pick',pick).forEach(function(x){x.classList.toggle('sel',x===b)});var h=panels.querySelector('.pickhint');if(h)h.style.display='none';cur=d;t=0;s={}})});
+  function draw(dt){c.clearRect(0,0,W,H);if(!cur)return;label(c,cur.btn,40,60,'#f5f5f7',38,'left');
+    var bx=0;(cur.how||[]).forEach(function(w){var col=HOWC[w]||'#8e8e93';rr(c,W-40-(bx+1)*120,24,108,46,23,col);label(c,w,W-40-(bx+1)*120+54,57,'#000',24);bx++});
+    c.save();cur.draw(c,W,H,t,s,dt);c.restore();(cur.lines||[]).forEach(function(l,i){label(c,l,W/2,H-30-((cur.lines.length-1-i)*42),'#f5f5f7',27)})}
+  function loop(ts){var last=loop.l||ts,dt=Math.min(.05,(ts-last)/1000);loop.l=ts;if(!run)return;t+=dt;draw(dt);rf=requestAnimationFrame(loop)}
+  reg(scId,{enter:function(){run=true;loop.l=0;rf=requestAnimationFrame(loop)},leave:function(){run=false;cancelAnimationFrame(rf)}})}
+
+/* ---------- 마우스·손가락 좌표를 캔버스 좌표로 ---------- */
+function cvPt(cv,e,W,H){var r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return {x:(p.clientX-r.left)*W/r.width,y:(p.clientY-r.top)*H/r.height}}
+function skin(c,x,y,w,h){var g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#f2c194');g.addColorStop(1,'#cf8f5c');return g}
+/* 실제 비율의 손 (손바닥이 오른쪽을 향함) */
+function hand(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);var g=skin(c,-60,-90,120,180);
+  rr(c,-260,-34,200,68,24,'#3a5ea8');rr(c,-80,-30,30,60,10,'#2e4c8a');
+  c.fillStyle=g;c.beginPath();c.roundRect(-55,-52,78,104,26);c.fill();
+  [[-44,8],[-20,9],[4,9],[28,8]].forEach(function(f,i){c.beginPath();c.roundRect(f[0]-f[1],-52-[34,44,42,32][i],f[1]*2,[40,50,48,38][i],f[1]);c.fill()});
+  c.save();c.translate(-50,10);c.rotate(-.9);c.beginPath();c.roundRect(-9,-52,18,52,9);c.fill();c.restore();
+  c.strokeStyle='rgba(120,60,30,.35)';c.lineWidth=2;c.beginPath();c.moveTo(-30,0);c.quadraticCurveTo(0,10,18,-10);c.stroke();c.restore()}
+/* 금속 냄비 (몸통 3D 음영) */
+function pot(c,x0,x1,y0,y1,waterCol,o){o=o||{};var cx=(x0+x1)/2,rx=(x1-x0)/2,ry=rx*.16;
+  var g=c.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'#5d636a');g.addColorStop(.25,'#d6dade');g.addColorStop(.55,'#9aa1a8');g.addColorStop(1,'#4d5258');
+  c.fillStyle=g;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0,y1-ry);c.ellipse(cx,y1-ry,rx,ry,0,Math.PI,0,true);c.lineTo(x1,y0);c.closePath();c.fill();
+  /* 손잡이(금속) */if(o.handle!==false){var hg=c.createLinearGradient(0,y0+30,0,y0+56);hg.addColorStop(0,'#c9ced3');hg.addColorStop(1,'#62686e');c.fillStyle=hg;c.beginPath();c.roundRect(x1-6,y0+30,o.hl||260,26,12);c.fill();c.fillStyle='#2c2c2e';c.beginPath();c.roundRect(x1+(o.hl||260)-110,y0+28,110,30,14);c.fill()}
+  c.fillStyle='#454a50';c.beginPath();c.ellipse(cx,y0,rx,ry,0,0,6.2832);c.fill();
+  c.fillStyle=waterCol||'#2f6fae';c.beginPath();c.ellipse(cx,y0+8,rx-14,ry-5,0,0,6.2832);c.fill();
+  c.strokeStyle='#e4e7ea';c.lineWidth=3;c.beginPath();c.ellipse(cx,y0,rx,ry,0,0,6.2832);c.stroke()}
+function gasFlames(c,cx,y,n,pw,t){for(var i=0;i<n;i++){var a=(i/n-.5)*1,x=cx+a*260,h=(24+14*pw)*(1+.15*Math.sin(t*25+i*2));var g=c.createLinearGradient(0,y,0,y-h);g.addColorStop(0,'rgba(60,120,255,.95)');g.addColorStop(.6,'rgba(120,190,255,.8)');g.addColorStop(1,'rgba(160,210,255,0)');c.fillStyle=g;c.beginPath();c.moveTo(x-9,y);c.quadraticCurveTo(x,y-h*1.4,x+9,y);c.fill()}}
+
+
+/* ---------- 실감 나는 대류 상자: Fluid 계산 + 물 입자 무리(점) ----------
+   b=new FBox(nx,ny,{T0,buoy,kappa,damp},점 수); b.tick(t,빠르기); b.draw(c,x,y,w,h,낮은온도,높은온도,모서리) */
+function FBox(nx,ny,o,n){this.F=new Fluid(nx,ny,o);this.F.seed(n||120);this.lt=null}
+FBox.prototype.tick=function(t,sp){var dt=this.lt==null?0:t-this.lt;this.lt=t;if(dt<=0||dt>.2)return;var n=Math.ceil(dt*(sp||10)/.5);for(var k=0;k<n;k++)this.F.step(dt*(sp||10)/n)};
+FBox.prototype.draw=function(c,x,y,w,h,lo,hi,r,noBg){var F=this.F,cw=w/F.nx,ch=h/F.ny;c.save();c.beginPath();c.roundRect(x,y,w,h,r||0);c.clip();
+  if(!noBg){c.fillStyle='#163a63';c.fillRect(x,y,w,h);c.globalAlpha=.55;for(var j=0;j<F.ny;j++)for(var i=0;i<F.nx;i++){c.fillStyle=tColor(F.T[j*F.nx+i],lo,hi);c.fillRect(x+i*cw,y+j*ch,cw+.6,ch+.6)}c.globalAlpha=1}
+  var rad=Math.max(2.5,Math.min(6,w/90));F.tr.forEach(function(q){dot(c,x+q[0]*cw,y+q[1]*ch,rad,tCol2(F.samp(F.T,q[0],q[1]),lo,hi))});c.restore()};
+/* 단면을 보여 주는 냄비: 금속 벽 + 속의 물(FBox) + 가스불 + 금속 손잡이(전도 입자) + 옆의 손(복사)
+   st: 상태 객체(처음엔 {}) · o.handle, o.hand, o.fire(0~3) */
+function potCut(c,x,y,w,h,t,st,o){o=o||{};var fire=o.fire==null?2:o.fire;
+  if(!st.b){st.b=new FBox(30,20,{T0:25,buoy:.06,kappa:.05,damp:.02},Math.round(70*w/300));st.rod=[];for(var i=0;i<10;i++)st.rod.push(25)}
+  var wall=Math.max(4,w*.03),wy=y+h*.12;
+  st.b.F.heat=fire?[[8,21,18,19,30+25*fire,.35*fire],[0,29,0,0,24,.05]]:[[0,29,0,0,24,.05]];st.b.tick(t,10);
+  /* 불 */if(fire)gasFlames(c,x+w/2,y+h+h*.2,7,fire,t);c.fillStyle='#2c2c2e';c.fillRect(x-w*.1,y+h+h*.2,w*1.2,h*.06);
+  /* 벽(단면) */c.fillStyle='#9aa1a8';c.beginPath();c.roundRect(x-wall,y,w+2*wall,h+wall,[0,0,wall*2,wall*2]);c.fill();
+  st.b.draw(c,x,wy,w,h-(wy-y),20,70,0);c.fillStyle='#d7dbe0';c.fillRect(x-wall,y,wall,h);c.fillRect(x+w,y,wall,h);c.fillRect(x-wall,y+h,w+2*wall,wall);
+  if(o.handle){var hx=x+w+wall,L=w*.75,hy=y+h*.15,lt=st.lt2==null?t:st.lt2,dt=Math.max(0,Math.min(.05,t-lt));st.lt2=t;
+    for(var s=0;s<4;s++){var N=st.rod.slice();for(var k=0;k<10;k++){var Lt=k?st.rod[k-1]:20+30*fire+20,Rt=k<9?st.rod[k+1]:st.rod[k];N[k]+=dt/4*(1.2*(Lt-2*st.rod[k]+Rt)-.02*(st.rod[k]-25))}st.rod=N}
+    rr(c,hx,hy,L,h*.11,h*.05,'#8a8f96');for(var k2=0;k2<10;k2++){var a=1+3*(st.rod[k2]-25)/60;dot(c,hx+(k2+.5)*L/10+a*Math.sin(t*14+k2),hy+h*.055+a*Math.cos(t*12+k2),Math.max(2.5,h*.03),tCol2(st.rod[k2],25,90))}}
+  if(o.hand){var T=st.b.F.mean(0,19),n=Math.max(1,Math.round((T-25)/12));for(var q=0;q<n;q++)emWave(c,x-wall-4,y+h*(.3+.18*q),x-w*.45,y+h*(.35+.18*q),t,'#FFD60A',Math.max(3,h*.03),Math.max(12,h*.1),.9);
+    hand(c,x-w*.62,y+h*.55,Math.max(.25,h/400))}}
+
+/* ============================================================
+   열 4차시 · 대류와 복사
+   - 대류: heat-common.js 의 Fluid(부력 + 비압축) 로 계산
+   - 복사: 직진, 가리개 뒤는 그림자, 받는 열 ∝ 1/거리² (작은 열원 근사)
+   ============================================================ */
+
+
+try{
+/* 4. 냄비 속 대류 */
+(function(){var cv=$('#cvCv');if(!cv)return;
+  var W=1100,H=780,c=hiDPI(cv,W,H),nx=72,ny=45,X0=100,Y0=150,CW=900/nx,CH=560/ny,F,mode='',run=false,rf=0,fl=0;
+  function reset(m){F=new Fluid(nx,ny,{T0:20,buoy:.05,kappa:.06,damp:.015});F.seed(260);mode=m||'';
+    var a=Math.round(nx*.38),b=Math.round(nx*.62);
+    if(mode==='bot')F.heat=[[a,b,ny-2,ny-1,70,.35],[1,nx-2,0,0,20,.03]];
+    if(mode==='top'){F.heat=[[Math.round(nx*.2),Math.round(nx*.8),0,2,90,5]];F.b=0;}/* 위가 따뜻하면 안정한 층: 흐름 없이 전도만 */
+    $$('#sc-conv [id^=cv]').forEach(function(){});
+    $('#cvBot').className='btn'+(mode==='bot'?'':' ghost');$('#cvTop').className='btn'+(mode==='top'?'':' ghost');draw()}
+  function draw(){c.clearRect(0,0,W,H);
+    for(var j=0;j<ny;j++)for(var i=0;i<nx;i++){c.fillStyle=tColor(F.T[j*nx+i],20,70);c.fillRect(X0+i*CW,Y0+j*CH,CW+.6,CH+.6)}
+    c.fillStyle='#8a5a2b';F.tr.forEach(function(q){c.fillRect(X0+q[0]*CW-3,Y0+q[1]*CH-3,6,6)});
+    c.strokeStyle='#c7c7cc';c.lineWidth=14;c.beginPath();c.moveTo(X0-7,Y0-60);c.lineTo(X0-7,Y0+560+7);c.lineTo(X0+907,Y0+567);c.lineTo(X0+907,Y0-60);c.stroke();
+    c.fillStyle='#c7c7cc';c.fillRect(X0-60,Y0-40,60,18);c.fillRect(X0+907,Y0-40,60,18);
+    if(mode==='bot'){fl+=.2;for(var k=0;k<5;k++){var x=X0+330+k*60;c.fillStyle='#4ea3ff';c.beginPath();c.moveTo(x,Y0+620);c.quadraticCurveTo(x+18,Y0+600-6*Math.sin(fl+k),x,Y0+578-8*Math.sin(fl*1.3+k));c.quadraticCurveTo(x-18,Y0+600,x,Y0+620);c.fill()}}
+    c.fillStyle='#48484a';c.fillRect(X0+250,Y0+622,400,22);
+    if(mode==='top'){c.fillStyle='#FF6A3D';c.fillRect(X0+nx*.2*CW,Y0+4,(nx*.6)*CW,10);c.fillStyle='#a1a1a6';c.font='600 22px Pretendard Variable, system-ui';c.textAlign='center';c.fillText('물 위쪽에 넣은 전열기',X0+450,Y0-14)}
+    $('#cvTt').textContent=F.mean(0,Math.floor(ny/4)).toFixed(0);$('#cvTb').textContent=F.mean(Math.floor(ny*3/4),ny-1).toFixed(0)}
+  function loop(){if(!run)return;if(mode){F.step(mode==='top'?.3:.45);
+      if(mode==='bot')F.tr.forEach(function(q){q[0]=Math.max(.5,Math.min(nx-1.5,q[0]+(Math.random()-.5)*.25));q[1]=Math.max(1.2,Math.min(ny-3,q[1]+(Math.random()-.5)*.25))});
+      /* 위에서 가열: 멀리까지 도는 대류는 없지만, 전열기 바로 아래 데워진 물 속 톱밥은 제자리에서 조금씩 흔들림 (깊어질수록 거의 안 움직임) */
+      if(mode==='top')F.tr.forEach(function(q){var near=Math.max(0,1-q[1]/8);q[0]=Math.max(.5,Math.min(nx-1.5,q[0]+(Math.random()-.5)*.14*near));q[1]=Math.max(.5,Math.min(ny-1.5,q[1]+(Math.random()-.5)*.1*near))})}
+    draw();rf=requestAnimationFrame(loop)}
+  $('#cvBot').addEventListener('click',function(){reset('bot')});$('#cvTop').addEventListener('click',function(){reset('top')});$('#cvRe').addEventListener('click',function(){reset('')});
+  reset('');
+  reg('sc-conv',{enter:function(){if(!run){run=true;rf=requestAnimationFrame(loop)}},leave:function(){run=false;cancelAnimationFrame(rf)}});
+})();
+}catch(e){console.warn(e)}
+
+try{
+/* 4. 방 안 공기 · 냉난방기 위치 */
+(function(){var cv=$('#rmCv');if(!cv)return;
+  /* 입자 기반 방 공기 모형 (옆에서 본 단면, 높이 2.4 m)
+     · 입자마다 온도 T와 속도 (vx,vy)를 가짐. 뜨거울수록 열운동(무작위 움직임)이 빠르고 색이 붉어짐
+     · 부력: 주변(같은 칸)보다 따뜻하면 위로, 차가우면 아래로 가속
+     · 같은 칸 입자끼리 열을 주고받아 온도가 고르게 퍼짐(전도·섞임)
+     · 기기 송풍구 상자 안의 입자는 기기 온도 쪽으로 데워지거나 식고, 옆(방 안쪽)으로 밀려 나감
+     · 화면 1초 = 실제 1분 */
+  var W=1100,H=780,c=hiDPI(cv,W,H),X0=50,Y0=110,RW=1000,RH=640,PXM=RH/2.4,N=360,CS=50,GX=Math.ceil(RW/CS),GY=Math.ceil(RH/CS);
+  var mode='',run=false,rf=0,t=0,P=[],hist={};
+  var B=14,DRAG=1.4,MIX=.9,PW=5,BLOW=200,LOSS=.015;
+  function cfg(){var win=mode[0]==='h',top=mode[1]==='t';return {win:win,top:top,T0:win?12:30,Tout:win?4:35,Ts:win?40:10,lo:win?8:16,hi:win?32:34}}
+  function vth(T){return 40+4.6*Math.max(0,T)} /* 열운동 빠르기(px/s): 0 ℃ 26 → 40 ℃ 154 */
+  function reset(m){mode=m;var k=cfg();P=[];t=0;BT=[];FLOW=0;for(var i=0;i<N;i++){var a=Math.random()*6.2832,v=vth(k.T0);P.push({x:6+Math.random()*(RW-12),y:6+Math.random()*(RH-12),vx:v*Math.cos(a)*.5,vy:v*Math.sin(a)*.5,T:k.T0+(Math.random()-.5)*.6,ph:Math.random()*6.3})}
+    $$('#sc-room [data-rm]').forEach(function(b){b.className='btn'+(b.dataset.rm===m?'':' ghost')});
+    $$('#sc-room .rmgrp').forEach(function(g){g.classList.toggle('on',g.dataset.g===m[0])});
+    $('#rmNow').textContent=(k.win?'겨울 · 난방기 · ':'여름 · 냉방기 · ')+(k.top?'천장 쪽':'바닥 쪽')}
+  function vent(){var k=cfg();return {x0:0,x1:240,y0:k.top?0:RH-150,y1:k.top?150:RH}}
+  /* 높이를 12층(0.2 m)으로 나눈 층 평균 온도: 부력은 "같은 높이 공기"와 비교해 정함 → 안정한 층은 그대로 유지됨 */
+  var NB=12,BT=[],FLOW=0;
+  function bandOf(y){return Math.max(0,Math.min(NB-1,Math.floor((RH-y)/RH*NB)))}
+  function unstable(){var k=cfg();return (k.win&&!k.top)||(!k.win&&k.top)}
+  function step(dt){var k=cfg(),v=vent(),S=[],C=[],bs=[],bc=[],i;
+    for(i=0;i<GX*GY;i++){S.push(0);C.push(0)}for(i=0;i<NB;i++){bs.push(0);bc.push(0)}
+    P.forEach(function(q){var gi=Math.min(GX-1,q.x/CS|0)+GX*Math.min(GY-1,q.y/CS|0);q.gi=gi;S[gi]+=q.T;C[gi]++;var b=bandOf(q.y);q.b=b;bs[b]+=q.T;bc[b]++});
+    for(i=0;i<NB;i++)BT[i]=bc[i]?bs[i]/bc[i]:(BT[i]||k.T0);
+    /* 기기에서 나온 공기 기둥이 위로 뜨는(바닥 난방) 또는 아래로 가라앉는(천장 냉방) 경우에만 방 전체 순환이 생김. 세기는 기기 공기와 주변 온도 차로 정함 */
+    var vb=k.top?NB-1:0,dT=Math.abs(k.Ts-BT[vb]),U=unstable()?Math.min(150,24*Math.sqrt(dT)):0;FLOW+=(U-FLOW)*Math.min(1,dt*.8);
+    var Sf=FLOW*RH/Math.PI,dir=k.win?1:-1;
+    P.forEach(function(q){var Tc=C[q.gi]?S[q.gi]/C[q.gi]:q.T,ay=-B*(q.T-BT[q.b]),sd=vth(q.T)*Math.sqrt(2*DRAG*dt);
+      q.vx+=(-DRAG*q.vx)*dt+sd*(Math.random()*2-1)*.9;q.vy+=(-DRAG*q.vy+ay)*dt+sd*(Math.random()*2-1)*.9;
+      if(q.x>v.x0&&q.x<v.x1&&q.y>v.y0&&q.y<v.y1){q.T+=(k.Ts-q.T)*(1-Math.exp(-PW*dt));q.vx+=BLOW*dt}
+      q.T+=(Tc-q.T)*(1-Math.exp(-MIX*dt))+LOSS*(k.Tout-q.T)*dt;
+      if(q.x>RW-12&&q.y>120&&q.y<420)q.T+=(k.Tout-q.T)*(1-Math.exp(-.3*dt)); /* 창문 */
+      var fx=dir*Sf*(Math.PI/RH)*Math.sin(Math.PI*q.x/RW)*Math.cos(Math.PI*q.y/RH),fy=-dir*Sf*(Math.PI/RW)*Math.cos(Math.PI*q.x/RW)*Math.sin(Math.PI*q.y/RH);
+      q.x+=(q.vx+fx)*dt;q.y+=(q.vy+fy)*dt;
+      if(q.x<4){q.x=4;q.vx=Math.abs(q.vx)}if(q.x>RW-4){q.x=RW-4;q.vx=-Math.abs(q.vx)}
+      if(q.y<4){q.y=4;q.vy=Math.abs(q.vy)}if(q.y>RH-4){q.y=RH-4;q.vy=-Math.abs(q.vy)}})}
+  /* 높이 구역의 입자 평균 온도 */
+  function band(h0,h1){var s2=0,n=0;P.forEach(function(q){var h=(RH-q.y)/PXM;if(h>=h0&&h<h1){s2+=q.T;n++}});return n?s2/n:null}
+  function bandC(key,h0,h1){var v=band(h0,h1);if(v!=null)hist[key]=hist[key]==null?v:hist[key]+(v-hist[key])*.15;return hist[key]}
+  function person(x){var y=Y0+RH,h=1.7*PXM,hd=h/7.5;c.globalAlpha=.9;c.fillStyle='#5e5ce6';c.beginPath();c.roundRect(x-hd*.75,y-h+hd*1.05,hd*1.5,h*.42,hd*.5);c.fill();
+    c.fillRect(x-hd*.55,y-h*.5,hd*.45,h*.5);c.fillRect(x+hd*.1,y-h*.5,hd*.45,h*.5);c.fillStyle='#e0a66b';c.beginPath();c.arc(x,y-h+hd/2,hd/2,0,6.2832);c.fill();c.globalAlpha=1}
+  function draw(){c.clearRect(0,0,W,H);c.fillStyle='#1f2630';c.fillRect(X0,Y0,RW,RH);
+    if(!mode){c.fillStyle='#a1a1a6';c.font='600 30px Pretendard Variable, system-ui';c.textAlign='center';c.fillText('오른쪽에서 기기와 위치를 골라 보세요',X0+RW/2,Y0+RH/2);c.strokeStyle='#c7c7cc';c.lineWidth=8;c.strokeRect(X0-4,Y0-4,RW+8,RH+8);return}
+    var k=cfg(),top=k.top;
+    person(X0+RW*.55);
+    /* 공기 입자: 색 = 온도, 흔들림·속도 = 열운동 */
+    P.forEach(function(q){var A=.6+.05*Math.max(0,q.T);dot(c,X0+q.x+A*Math.sin(t*9+q.ph*3),Y0+q.y+A*Math.cos(t*8+q.ph*5),6,tColor(q.T,k.lo,k.hi))});
+    /* 오른쪽 끝 높이별 온도 막대(입자 평균) */
+    for(var hb=0;hb<12;hb++){var v=band(hb*.2,(hb+1)*.2);if(v==null)continue;c.fillStyle=tColor(v,k.lo,k.hi);c.fillRect(X0+RW+12,Y0+RH-(hb+1)*.2*PXM,22,.2*PXM+.5)}
+    c.fillStyle='#8e8e93';c.font='600 16px Pretendard Variable, system-ui';c.textAlign='center';c.fillText('높이별',X0+RW+23,Y0-10);
+    /* 색-온도 범례 */
+    var LX=X0+RW-330,LY=70;for(var li=0;li<=40;li++){c.fillStyle=tColor(k.lo+(k.hi-k.lo)*li/40,k.lo,k.hi);c.fillRect(LX+li*6,LY,6.5,14)}
+    c.fillStyle='#a1a1a6';c.font='600 16px Pretendard Variable, system-ui';c.textAlign='right';c.fillText('입자 색 = 온도  '+k.lo+' ℃',LX-6,LY+13);c.textAlign='left';c.fillText(k.hi+' ℃',LX+250,LY+13);
+    /* 머리·발 높이 표시 */
+    [['h',1.45,1.75,1.6,'머리 1.6 m'],['f',0,.25,.1,'발 0.1 m']].forEach(function(z){var y=Y0+RH-z[3]*PXM,val=bandC(z[0],z[1],z[2]);c.strokeStyle='rgba(255,255,255,.5)';c.setLineDash([10,8]);c.lineWidth=2;c.beginPath();c.moveTo(X0+RW*.2,y);c.lineTo(X0+RW*.62,y);c.stroke();c.setLineDash([]);
+      c.fillStyle='rgba(20,20,24,.8)';c.beginPath();c.roundRect(X0+RW*.2-8,y-38,232,32,8);c.fill();c.fillStyle='#fff';c.font='600 20px Pretendard Variable, system-ui';c.textAlign='left';c.fillText(z[4]+'  '+(val==null?'-':val.toFixed(1))+' ℃',X0+RW*.2,y-15)});
+    /* 기기와 송풍 방향 */
+    var dy=top?Y0+10:Y0+RH-90;c.fillStyle=k.win?'#FF6A3D':'#64D2FF';c.beginPath();c.roundRect(X0,dy,52,80,8);c.fill();c.fillStyle='#000';c.font='700 20px Pretendard Variable, system-ui';c.textAlign='center';c.fillText(k.win?'난방':'냉방',X0+26,dy+46);
+    var col=k.win?'#FF9F0A':'#64D2FF';for(var wk=0;wk<3;wk++){var f=((t*1.1+wk/3)%1),px=X0+62+f*110;c.globalAlpha=1-f;c.strokeStyle=col;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(px-12,dy+31);c.lineTo(px,dy+40);c.lineTo(px-12,dy+49);c.stroke()}c.globalAlpha=1;
+    c.fillStyle='#9fd6e0';c.fillRect(X0+RW-8,Y0+120,8,300);c.fillStyle='#a1a1a6';c.font='600 20px Pretendard Variable, system-ui';c.textAlign='right';c.fillText('창문',X0+RW-14,Y0+110);
+    c.strokeStyle='#c7c7cc';c.lineWidth=8;c.strokeRect(X0-4,Y0-4,RW+8,RH+8)}
+  function readout(){if(!mode)return;var tc=bandC('c',2.15,2.4),th=hist.h,tf=hist.f;function f(v){return v==null?'-':v.toFixed(1)+' ℃'}
+    $('#rmRead').innerHTML='<div class="rmrow"><span>경과 시간</span><b>'+Math.floor(t)+' 분</b></div><div class="rmrow"><span>천장 근처 2.3 m</span><b>'+f(tc)+'</b></div><div class="rmrow"><span>머리 1.6 m</span><b>'+f(th)+'</b></div><div class="rmrow"><span>발 0.1 m</span><b>'+f(tf)+'</b></div><div class="rmrow"><span>머리 − 발 차이</span><b>'+(th==null||tf==null?'-':Math.abs(th-tf).toFixed(1)+' ℃')+'</b></div><div class="mute" style="font-size:17px;margin-top:4px">그 높이에 있는 공기 입자 온도의 평균</div>'}
+  function loop(ts){var last=loop.l||ts,dt=Math.min(.05,(ts-last)/1000);loop.l=ts;if(!run)return;
+    if(mode){t+=dt;var sub=2;for(var i=0;i<sub;i++)step(dt/sub)}
+    draw();if(mode)readout();rf=requestAnimationFrame(loop)}
+  $$('#sc-room [data-rm]').forEach(function(b){b.addEventListener('click',function(){hist={};reset(b.dataset.rm);readout()})});
+  $('#rmRe').addEventListener('click',function(){if(mode){hist={};reset(mode);readout()}});
+  draw();
+  reg('sc-room',{enter:function(){if(!run){run=true;loop.l=0;rf=requestAnimationFrame(loop)}},leave:function(){run=false;cancelAnimationFrame(rf)}});
+})();
+}catch(e){console.warn(e)}
+
+try{
+/* 4. 복사 · 난로와 사람 */
+(function(){var cv=$('#rdCv');if(!cv)return;
+  var W=1100,H=780,c=hiDPI(cv,W,H),PXM=200,HX=120,FY=680,d=2,block=false,vac=false,run=false,rf=0,t=0,air=[],airA=1;
+  for(var k=0;k<140;k++)air.push([Math.random()*W,80+Math.random()*(FY-90),Math.random()*6.3]);
+  function person(x){var h=1.7*PXM,hd=h/7.5;c.fillStyle='#5e5ce6';c.beginPath();c.roundRect(x-hd*.75,FY-h+hd*1.05,hd*1.5,h*.42,hd*.5);c.fill();
+    c.fillRect(x-hd*.55,FY-h*.5,hd*.45,h*.5);c.fillRect(x+hd*.1,FY-h*.5,hd*.45,h*.5);c.fillStyle='#e0a66b';c.beginPath();c.arc(x,FY-h+hd/2,hd/2,0,6.2832);c.fill()}
+  function draw(){c.clearRect(0,0,W,H);c.fillStyle=vac?'#050508':'#101822';c.fillRect(0,0,W,FY);c.fillStyle='#3a3a3c';c.fillRect(0,FY,W,H-FY);
+    if(airA>.02){c.fillStyle='rgba(180,200,220,'+(.55*airA)+')';air.forEach(function(a){c.beginPath();c.arc(a[0]+3*Math.sin(t*9+a[2]),a[1]+3*Math.cos(t*7+a[2]),3,0,6.2832);c.fill()})}
+    var px=HX+d*PXM,bx=HX+d*PXM/2,cy=FY-.35*PXM;
+    /* 복사선 */
+    c.save();c.beginPath();c.rect(0,0,W,FY);c.clip();
+    for(var k=-6;k<=6;k++){var ang=k*.12,dx=Math.cos(ang),dy=Math.sin(ang),len=W;
+      if(block){var tb=(bx-HX-20)/dx,yb=cy+dy*tb;if(yb>FY-1.5*PXM&&yb<FY)len=tb}
+      c.strokeStyle='rgba(255,214,10,.85)';c.lineWidth=4;c.setLineDash([16,14]);c.lineDashOffset=-t*120;c.beginPath();c.moveTo(HX+20,cy);c.lineTo(HX+20+dx*len,cy+dy*len);c.stroke()}
+    c.setLineDash([]);c.restore();
+    c.fillStyle='#3a3a3c';c.beginPath();c.roundRect(HX-60,FY-.7*PXM,80,.7*PXM,10);c.fill();for(var i=0;i<4;i++){c.fillStyle='#FF6A3D';c.fillRect(HX-44,FY-.62*PXM+i*30,50,12)}
+    person(px);
+    if(block){c.fillStyle='#8a6440';c.fillRect(bx-10,FY-1.5*PXM,20,1.5*PXM)}
+    c.fillStyle='#a1a1a6';c.font='600 22px Pretendard Variable, system-ui';c.textAlign='center';c.fillText('난로',HX-20,FY+34);c.fillText(d+' m',(HX+px)/2,FY+34);
+    if(vac){c.fillStyle='#FFD60A';c.fillText('진공: 공기 입자가 없어요',W/2,60)}
+    var q=block?0:100/(d*d);$('#rdQ').textContent=block?'거의 0':q.toFixed(0);$('#rdQb').style.width=Math.min(100,q)+'%'}
+  function loop(tt){var last=loop.l||tt,dt=Math.min(.05,(tt-last)/1000);loop.l=tt;if(!run)return;t+=dt;airA+=((vac?0:1)-airA)*Math.min(1,dt*2);draw();rf=requestAnimationFrame(loop)}
+  $('#rdD').addEventListener('input',function(){d=+this.value;$('#rdDo').textContent=d+' m';draw()});
+  $('#rdBlock').addEventListener('click',function(){block=!block;this.classList.toggle('on',block);draw()});
+  $('#rdVac').addEventListener('click',function(){vac=!vac;this.classList.toggle('on',vac);draw()});
+  draw();
+  reg('sc-rad',{enter:function(){if(!run){run=true;loop.l=0;rf=requestAnimationFrame(loop)}},leave:function(){run=false;cancelAnimationFrame(rf)}});
+})();
+}catch(e){console.warn(e)}
+
+try{
+/* 4. 몸으로 표현하기 · 학생 = 입자, 공 흔들기 = 입자 운동, 머리 위 막대 = 흔드는 세기(온도) */
+(function(){var cv=$('#bdCv');if(!cv)return;
+  var W=1100,H=640,c=hiDPI(cv,W,H),mode='c',run=false,rf=0,t=0,E=[];
+  var TXT={c:'<div class="mid" style="color:#FF9F0A;font-weight:700">전도</div><div class="mid" style="margin-top:10px;line-height:1.6">한 줄로 서서 <b>자리는 그대로</b>. 난로 옆 친구부터 공을 세게 흔들고, 옆 친구 팔을 쳐서 흔들림을 차례로 전해요.</div>',
+           v:'<div class="mid" style="color:#30D158;font-weight:700">대류</div><div class="mid" style="margin-top:10px;line-height:1.6">난로 옆에서 공을 세게 흔들게 된 친구가 <b>직접 걸어가</b> 그 흔들림을 날라요. 멀리서 약하게 흔들던 친구는 난로 쪽으로 와요.</div>',
+           r:'<div class="mid" style="color:#FFD60A;font-weight:700">복사</div><div class="mid" style="margin-top:10px;line-height:1.6">난로가 <b>빛 공(전자기파)</b>을 곧게 던져요. 공을 받은 친구만 흔들림이 커져요. 사이의 공기 친구들은 공을 거의 받지 않고 통과시켜요(공기는 복사를 거의 흡수하지 않아요).</div>'};
+  var throws=[];
+  function reset(){E=[];for(var i=0;i<7;i++)E.push(i===0&&mode!=='r'?1:.1);t=0;throws=[]}
+  function kid(x,y,e,col){var a=4+26*e,dx=a*Math.sin(t*14+x);
+    dot(c,x,y-80,24,'#e0a66b');rr(c,x-28,y-52,56,90,22,col||'#5e5ce6');dot(c,x+40+dx,y-8,15,'#FF9F0A');
+    rr(c,x-30,y-150,60,14,7,'#3a3a3c');c.fillStyle=tCol2(e,0,1);c.fillRect(x-30,y-150,60*e,14);
+    arrow(c,x+40,y+22,x+40+a,y+22,'#FFD60A',3);arrow(c,x+40,y+22,x+40-a,y+22,'#FFD60A',3)}
+  function heater(){rr(c,20,330,70,200,10,'#3a3a3c');for(var i=0;i<4;i++)rr(c,32,350+i*44,46,14,7,'#FF6A3D')}
+  function draw(dt){c.clearRect(0,0,W,H);c.fillStyle='#2c2c2e';c.fillRect(0,560,W,80);heater();
+    if(mode==='c'){for(var i=1;i<7;i++)E[i]+=dt*1.2*(E[i-1]-E[i])-dt*.05*E[i];for(var j=0;j<7;j++)kid(170+j*140,470,E[j])}
+    if(mode==='v'){for(var k=0;k<5;k++){var ph=(t*.07+k/5)%1,x=ph<.5?170+ph*2*820:990-(ph-.5)*2*820,y=ph<.5?360:520,e=ph<.5?1-ph*1.2:.3+(ph-.5)*1.2;kid(x,y,Math.max(.1,Math.min(1,e)))}
+      c.setLineDash([12,10]);c.strokeStyle='#30D158';c.lineWidth=4;c.beginPath();c.moveTo(160,250);c.lineTo(1000,250);c.stroke();c.beginPath();c.moveTo(1000,600);c.lineTo(160,600);c.stroke();c.setLineDash([])}
+    if(mode==='r'){if(!throws.length||Math.random()<dt*1.5)throws.push({x:90,y:420,u:0});
+      throws.forEach(function(q){q.u+=dt*.9;var x=90+q.u*880;emWave(c,Math.max(90,x-90),420,x,420,t,'#FFD60A',8,30,1)});
+      throws=throws.filter(function(q){if(q.u>=1){E[6]=Math.min(1,E[6]+.12);return false}return true});E[6]=Math.max(.1,E[6]-dt*.04);
+      for(var m=0;m<6;m++)kid(170+m*120,470,.12,'#7a7a90');kid(1010,470,E[6],'#bf5af2');label(c,'공기 친구들 (거의 통과)',470,290,'#a1a1a6',24);label(c,'받는 친구',1010,290,'#bf5af2',24)}
+    label(c,'머리 위 막대: 흔드는 세기(온도)',W-20,40,'#a1a1a6',22,'right')}
+  function loop(ts){var last=loop.l||ts,dt=Math.min(.05,(ts-last)/1000);loop.l=ts;if(!run)return;t+=dt;draw(dt);rf=requestAnimationFrame(loop)}
+  function set(m){mode=m;reset();$$('#sc-body [data-bd]').forEach(function(b){b.className='btn'+(b.dataset.bd===m?'':' ghost')});$('#bdTxt').innerHTML=TXT[m]}
+  $$('#sc-body [data-bd]').forEach(function(b){b.addEventListener('click',function(){set(b.dataset.bd)})});
+  set('c');
+  reg('sc-body',{enter:function(){run=true;loop.l=0;rf=requestAnimationFrame(loop)},leave:function(){run=false;cancelAnimationFrame(rf)}});
+})();
+}catch(e){console.warn(e)}
+
+try{(function(){var sv=$('#qmatchSvg');if(!sv)return;var s='';
+  ['(가) 난로 가까이 있으면 따뜻하다.','(나) 뜨거운 국에 담근 숟가락의 손잡이가 따뜻해진다.','(다) 냄비의 아래쪽만 가열해도 물 전체가 뜨거워진다.'].forEach(function(l,i){s+='<rect x="0" y="'+(i*72)+'" width="1400" height="60" rx="12" fill="rgba(255,255,255,.07)"/>'+TX(30,i*72+42,l,'#f5f5f7',32,'start')});
+  sv.innerHTML=s})()}catch(e){console.warn(e)}
+
+/* ---------- 표지: 가스레인지 위 냄비(김)와 빨갛게 달아오른 전기난로 · 흐름 화살표 없음 ---------- */
+COVER=function(c,W,H,t){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a0c12');g.addColorStop(1,'#16181e');c.fillStyle=g;c.fillRect(0,0,W,H);sparkles(c,W,H*.5,t,30,'#9fb4c8',4);
+  /* 가스레인지 */rr(c,1000,640,560,90,16,'#2c2c2e');rr(c,1000,640,560,14,7,'#48484a');
+  for(var i=0;i<10;i++){var a=i/10*6.2832,x=1280+Math.cos(a)*70,y=640;c.save();c.translate(x,y);c.scale(1,1+.15*Math.sin(t*20+i));c.fillStyle='rgba(80,160,255,.9)';c.beginPath();c.moveTo(-8,0);c.quadraticCurveTo(0,-36,8,0);c.fill();c.restore()}
+  /* 냄비 */var pg=c.createLinearGradient(1110,0,1450,0);pg.addColorStop(0,'#7d838a');pg.addColorStop(.45,'#d4d8dd');pg.addColorStop(1,'#6b7077');
+  c.fillStyle=pg;c.beginPath();c.moveTo(1110,430);c.lineTo(1450,430);c.lineTo(1440,612);c.quadraticCurveTo(1280,630,1120,612);c.closePath();c.fill();
+  c.fillStyle='#5c6168';c.beginPath();c.ellipse(1280,430,170,26,0,0,6.2832);c.fill();c.fillStyle='#2f6fae';c.beginPath();c.ellipse(1280,436,156,20,0,0,6.2832);c.fill();
+  rr(c,1060,450,60,18,9,'#2c2c2e');rr(c,1440,450,60,18,9,'#2c2c2e');steam(c,1280,410,t,4,'rgba(255,255,255,.35)');
+  /* 전기난로 */rr(c,1610,330,200,400,22,'#3a3a3c');var gl=.6+.4*Math.sin(t*3);for(var j=0;j<5;j++){rr(c,1640,370+j*66,140,18,9,'rgba(255,'+Math.round(90+60*gl)+',40,'+(.7+.3*gl)+')')}
+  var hg=c.createRadialGradient(1710,520,20,1710,520,320);hg.addColorStop(0,'rgba(255,110,40,'+(.25*gl)+')');hg.addColorStop(1,'rgba(255,110,40,0)');c.fillStyle=hg;c.fillRect(1380,200,540,640)};
+var E4={};END=[
+ function(c,w,h,t){potCut(c,130,40,220,190,t,E4,{fire:2})},
+ function(c,w,h,t){rr(c,20,80,80,160,10,'#3a3a3c');for(var i=0;i<3;i++)rr(c,32,100+i*44,56,12,6,'#FF6A3D');for(var k=-1;k<=1;k++)emWave(c,110,160+k*40,400,160+k*40,t,'#FFD60A',8,30,.9);dot(c,430,130,20,'#e0a66b');rr(c,410,152,40,90,14,'#5e5ce6')},
+ function(c,w,h,t){var ph=Math.floor(t/3)%3;label(c,['전도','대류','복사'][ph],w/2,40,['#FF9F0A','#30D158','#FFD60A'][ph],30);
+   for(var i=0;i<5;i++){var x=60+i*90,y=200,e=ph===0?Math.max(.1,1-i*.2):ph===1?.3:(i===4?.9:.1);if(ph===1&&i===0){x=60+((t%3)/3)*360}dot(c,x,y-50,16,'#e0a66b');rr(c,x-18,y-32,36,60,12,'#5e5ce6');var a=3+14*e;dot(c,x+26+a*Math.sin(t*14+i),y,9,'#FF9F0A')}
+   if(ph===2)emWave(c,60,150,420,150,t,'#FFD60A',6,26,.9)}];
+
+runScenes();
+}catch(e){console.warn("sim block skipped",e&&e.message)}
+/* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
+window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
+var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
+if(m)show((+m[1])-1,+(m[2]||0),true); else show(0,0,true);
+})();
+</script>
+<script src="heat-games.js?v=20261202i"></script>
+<script type="module" src="../../live-tv.js?v=20261202i"></script>
+</body>
+</html>

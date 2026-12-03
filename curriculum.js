@@ -38,7 +38,7 @@ export const STD_SHORT = {
 
 export const UNITS = [
   {
-    id: 'heat', grade: 1, course: '과학1', no: 3, title: '열', area: '운동과 에너지', dir: 'heat/',
+    id: 'heat', grade: 1, course: '과학1', no: 3, title: '열', area: '운동과 에너지', dir: 'g1/heat/',
     standards: ['9과03-01', '9과03-02', '9과03-03'],
     lessons: [
       { id: 'heat-1', n: 1, title: '온도와 입자 운동', std: ['9과03-01'] },
@@ -52,20 +52,20 @@ export const UNITS = [
     ],
   },
   {
-    id: 'force', grade: 1, course: '과학1', no: 5, title: '힘의 작용', area: '운동과 에너지',
+    id: 'force', grade: 1, course: '과학1', no: 5, title: '힘의 작용', area: '운동과 에너지', dir: 'g1/force/',
     standards: ['9과05-01', '9과05-02', '9과05-03', '9과05-04'],
     lessons: [
-      { id: 'force-1', n: 1, title: '힘의 표현', std: ['9과05-01'] },
-      { id: 'force-2', n: 2, title: '힘의 평형', std: ['9과05-01'] },
-      { id: 'force-3', n: 3, title: '중력', std: ['9과05-02'] },
-      { id: 'force-4', n: 4, title: '탄성력', std: ['9과05-02'] },
-      { id: 'force-5', n: 5, title: '마찰력', std: ['9과05-02'] },
-      { id: 'force-6', n: 6, title: '부력', std: ['9과05-02'] },
-      { id: 'force-7', n: 7, title: '힘과 운동 · 단원 정리', std: ['9과05-03', '9과05-04'] },
+      { id: 'force-1', n: 1, title: '힘의 표현', std: ['9과05-01'], pages: 'p.154~157' },
+      { id: 'force-2', n: 2, title: '힘의 평형', std: ['9과05-01'], pages: 'p.158~159' },
+      { id: 'force-3', n: 3, title: '중력', std: ['9과05-02'], pages: 'p.160~163' },
+      { id: 'force-4', n: 4, title: '탄성력', std: ['9과05-02'], pages: 'p.164~167' },
+      { id: 'force-5', n: 5, title: '마찰력', std: ['9과05-02'], pages: 'p.168~169' },
+      { id: 'force-6', n: 6, title: '부력', std: ['9과05-02'], pages: 'p.170~173' },
+      { id: 'force-7', n: 7, title: '힘과 운동 · 단원 정리', std: ['9과05-03', '9과05-04'], pages: 'p.178~181' },
     ],
   },
   {
-    id: 'gas', grade: 1, course: '과학1', no: 6, title: '기체의 성질', area: '물질',
+    id: 'gas', grade: 1, course: '과학1', no: 6, title: '기체의 성질', area: '물질', dir: 'g1/gas/',
     standards: ['9과06-01', '9과06-02', '9과06-03'],
     // 5차시는 형성평가, 9차시는 대단원 마무리라 수업 화면이 없어요.
     lessons: [
@@ -79,7 +79,7 @@ export const UNITS = [
     ],
   },
   {
-    id: 'solar', grade: 1, course: '과학1', no: 7, title: '태양계', area: '지구와 우주', dir: 'solar/',
+    id: 'solar', grade: 1, course: '과학1', no: 7, title: '태양계', area: '지구와 우주', dir: 'g1/solar/',
     standards: ['9과07-01', '9과07-02', '9과07-03', '9과07-04'],
     // 차시를 만들 때마다 여기에 더해요 (2~8차시 예정)
     lessons: [

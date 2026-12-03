@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>열 · 차시 목록</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;background:#000;color:#f5f5f7;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:56px 24px 80px}
+.tag{color:#a1a1a6;font-size:17px}
+h1{font-size:48px;font-weight:700;letter-spacing:-.02em;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:36px}
+a.c{display:block;background:#1c1c1e;border-radius:20px;padding:24px;color:inherit;text-decoration:none;transition:background .2s}
+a.c:hover{background:#2c2c2e}
+a.c .n{color:#2997ff;font-size:15px;font-weight:600}
+a.c .t{font-size:26px;font-weight:700;margin-top:6px}
+a.c .p{color:#a1a1a6;font-size:15px;margin-top:8px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px}
+.row a{color:#2997ff;background:#1c1c1e;border-radius:999px;padding:12px 20px;text-decoration:none;font-size:16px}
+.note{color:#8e8e93;font-size:14px;margin-top:28px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">과학 1학년 · III. 열</div>
+  <h1>차시 목록</h1>
+  <div class="grid">
+    <a class="c" href="lesson1.html"><div class="n">1차시</div><div class="t">온도와 입자 운동</div><div class="p">입자 운동 시뮬레이션, 잉크 확산, 두드리기 · 게임 온도 탐정</div></a>
+    <a class="c" href="lesson2.html"><div class="n">2차시</div><div class="t">열평형</div><div class="p">열량계 시뮬레이션과 그래프, 열 주고받기 모형 · 게임 최종 온도 맞히기</div></a>
+    <a class="c" href="lesson3.html"><div class="n">3차시</div><div class="t">전도</div><div class="p">입자 사슬 모형, 열화상 세 막대, 같은 온도 다른 느낌 · 게임 어느 쪽이 더 차가울까?</div></a>
+    <a class="c" href="lesson4.html"><div class="n">4차시</div><div class="t">대류와 복사</div><div class="p">냄비 속 대류, 냉난방기 위치, 복사(가리개·진공·거리), 몸으로 표현 · 게임 열 이동 분류왕</div></a>
+    <a class="c" href="lesson5.html"><div class="n">5차시</div><div class="t">열의 이동 정리 · 단열</div><div class="p">냄비 속 세 가지 이동, 보온병 식는 그래프, 우주복, 생활 속 단열 · 게임 보온 컵 설계</div></a>
+    <a class="c" href="lesson6.html"><div class="n">6차시</div><div class="t">비열</div><div class="p">모래와 바닷물의 하루, 물과 식용유 가열 그래프, 물질별 비열, 생활 속 비열 · 게임 찜질팩 만들기</div></a>
+    <a class="c" href="lesson7.html"><div class="n">7차시</div><div class="t">열팽창</div><div class="p">여름과 겨울, 입자 간격, 알루미늄 테이프, 바이메탈, 액체 팽창 · 게임 철로 틈 설계</div></a>
+    <a class="c" href="lesson8.html"><div class="n">8차시</div><div class="t">단원 정리 · 열 사용 설명서</div><div class="p">생각 그물, 온돌 과학 글쓰기, 열 사용 설명서 만들기 · 게임 열 단원 서바이벌</div></a>
+  </div>
+  <div class="row">
+    <a href="../../student.html">학생 입장 화면</a>
+    <a href="../../remote.html">선생님 리모컨</a>
+    <a href="../../records.html">수업 기록</a>
+    <a href="../../grade.html">수행평가 채점</a>
+    <a href="../../lessons.html">힘의 작용 차시 목록</a>
+  </div>
+  <p class="note">수업 화면에서 「수업 연결」을 누르면 입장 코드가 생겨요. 같은 시간에 다른 차시로 넘어가도 입장 코드는 그대로라 학생들은 다시 들어올 필요가 없어요.</p>
+</div>
+<script type="module">
+// 차시마다 성취기준 표시 (curriculum.js 와 자동으로 맞춰짐)
+import { LESSONS } from '../../curriculum.js?v=20261202i';
+document.querySelectorAll('a.c[href^="lesson"]').forEach((a) => {
+  const n = (a.getAttribute('href').match(/lesson(\d+)/) || [])[1], l = LESSONS['heat-' + n];
+  if (!l) return;
+  const d = document.createElement('div'); d.className = 'p'; d.style.marginTop = '6px'; d.style.color = '#1a73e8';
+  d.textContent = l.std.map((c) => '[' + c + ']').join(' '); a.appendChild(d);
+});
+</script>
+</body>
+</html>

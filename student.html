@@ -145,7 +145,7 @@ let ITEMS = {}, grade = () => null, loadedLesson = null;
 // 수업마다 다른 문항 파일을 불러옴 (예: force-2 → force-2.items.js)
 async function loadLesson(id) {
   if (!id || id === loadedLesson || !/^[a-z0-9-]+$/.test(id)) return;
-  const m = await import('./' + id + '.items.js?v=' + V);
+  const m = await import('./g1/' + id.split('-')[0] + '/' + id + '.items.js?v=' + V);
   ITEMS = m.ITEMS; grade = m.grade; loadedLesson = id;
 }
 
@@ -250,8 +250,8 @@ const lessonOf = () => (session && session.lesson) || '';
 const aKey = (id) => (lessonOf() ? lessonOf() + '.' : '') + id;
 /* 수업 장면을 그대로 띄워서 직접 조작하기 (슬라이더 · 단추 · 카드) */
 async function renderTry(p) {
-  const id = p.id, page = (session && session.page) || 'lesson1.html';
-  if (!/^(((heat|solar)\/)?lesson|gas)\d+\.html$/.test(page)) { view('vWait'); return; }
+  const id = p.id, page = (session && session.page) || 'g1/force/lesson1.html';
+  if (!/^g1\/(?:force|gas|heat|solar)\/(?:lesson|gas)\d+\.html$/.test(page)) { view('vWait'); return; }
   let done = false, recs = [], meta = {};
   try { const a = await getDoc(doc(db, 'sessions', code, 'answers', aKey(id) + '__' + me.uid)); done = a.exists(); const v0 = done && a.data().value; if (p.tries && (!v0 || v0.round !== p.seq)) done = false; /* 새로 보내면 새 판: 기회·기록 처음부터 */ else if (v0 && v0.recs) { recs = v0.recs; ['game', 'low', 'txts', 'refl'].forEach((k) => { if (v0[k] != null) meta[k] = v0[k]; }); } } catch (e) {}
   const lim = p.tries ? '&tries=' + Math.max(0, p.tries - recs.length) : '';

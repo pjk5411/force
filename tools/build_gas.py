@@ -1,16 +1,16 @@
 """기체의 성질 단원 수업 화면(gasN.html)과 문항 파일(gas-N.items.js)을 만든다.
 
-틀(머리·화면 밖 UI·엔진·정답 보기·타이머)은 힘 단원 lesson3.html에서 그대로 가져오고,
+틀(머리·화면 밖 UI·엔진·정답 보기·타이머)은 힘 단원 g1/force/lesson3.html에서 그대로 가져오고,
 차시마다 tools/gas/gN.html(본문 장면)·tools/gas/gN.js(장면 시뮬레이션)와 아래 LESSONS(표지·O/X·문항·정리)를 합친다.
 흐름: 표지(생각 열기) → 입장 → O/X 수업 전 → 오늘의 질문 → 본문 장면 + 학생 활동 → (기록 게임) → 서술·도전 → O/X 수업 후 → 정리
-사용: python3 tools/build_gas.py <버전>   (저장소 루트에서)"""
+사용: python3 tools/build_gas.py <버전>   (저장소 루트에서) · 결과: g1/gas/gasN.html · g1/gas/gas-N.items.js"""
 import json, re, sys, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V = sys.argv[1] if len(sys.argv) > 1 else '20261202i'
 sys.path.insert(0, os.path.join(R, 'tools', 'gas'))
 from gas_spec import UNIT, LESSONS, GAMES
 
-T = open(os.path.join(R, 'lesson3.html'), encoding='utf-8').read()
+T = open(os.path.join(R, 'g1', 'force', 'lesson3.html'), encoding='utf-8').read()
 COPY = '<div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>'
 ESC = lambda t: t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 rd = lambda p: open(os.path.join(R, 'tools', 'gas', p), encoding='utf-8').read()
@@ -135,16 +135,16 @@ def build(L):
     sect = 'var SECT=' + json.dumps(L['secs'], ensure_ascii=False) + ';'
     eng = re.sub(r"var SECT=\{.*?\};", sect, engine, count=1)
     js = SP + rd('common.js') + '\n' + answers + '\n' + rd('g%d.js' % n)
-    tags = ('<script src="gas-games.js?v=%s"></script>\n' % V if L.get('game') else '') + '<script type="module" src="live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V
+    tags = ('<script src="gas-games.js?v=%s"></script>\n' % V if L.get('game') else '') + '<script type="module" src="../../live-tv.js?v=%s"></script>\n</body>\n</html>\n' % V
     page = h + '\n' + ''.join(out) + '\n' + chrome + eng + js + start + tags
     page = re.sub(r'\?v=2026[0-9a-z]+', '?v=' + V, page)
-    open(os.path.join(R, 'gas%d.html' % n), 'w', encoding='utf-8').write(page)
+    open(os.path.join(R, 'g1', 'gas', 'gas%d.html' % n), 'w', encoding='utf-8').write(page)
     # 문항 파일
     items = {'ox-pre': None}
     js_items = '\n'.join('  %s: %s,' % (json.dumps(k, ensure_ascii=False), v) for k, v in L['items'].items())
     OX = json.dumps([{'t': t, 'a': a} for t, a in L['ox']], ensure_ascii=False)
     f = f'''// {n}차시 「{L['title']}」에서 학생 기기로 보내는 활동과 정답 (tools/build_gas.py가 만듦)
-import {{ makeGrade, makeScore }} from './items-core.js?v={V}';
+import {{ makeGrade, makeScore }} from '../../items-core.js?v={V}';
 
 export const LESSON_ID = '{lid}';
 export const LESSON_TITLE = '기체의 성질 {n}차시 · {L['title']}';
@@ -159,7 +159,7 @@ export const ITEMS = {{
 export const grade = makeGrade(ITEMS);
 export const score = makeScore(ITEMS);
 '''
-    open(os.path.join(R, 'gas-%d.items.js' % n), 'w', encoding='utf-8').write(f)
+    open(os.path.join(R, 'g1', 'gas', 'gas-%d.items.js' % n), 'w', encoding='utf-8').write(f)
     return 'gas%d.html' % n
 
 if __name__ == '__main__':
