@@ -433,10 +433,10 @@ body.stu .stu-only{display:block}
 <!-- ============ 정리 · 한 화면 모션그래픽 ============ -->
 <section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
   <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">한 화면에서 계속 움직여요</span></h1></div>
-  <canvas id="endCv" class="abs" style="left:120px;top:206px;width:1680px;height:560px"></canvas>
-  <div class="abs" style="left:120px;top:786px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px"><div class="card st" data-s="0" style="padding:20px 26px"><div class="mute mid">① 마찰</div><div class="big" style="margin-top:6px;font-size:34px">두 물체를 문지르면 전기가 생긴다</div></div><div class="card st" data-s="0" style="padding:20px 26px"><div class="mute mid">② 전자 이동</div><div class="big" style="margin-top:6px;font-size:34px">(−)전자만 이동 · 잃으면 (+), 얻으면 (−)</div></div><div class="card st" data-s="0" style="padding:20px 26px"><div class="mute mid">③ 전기력</div><div class="big" style="margin-top:6px;font-size:34px">다른 전기 = 인력 · 같은 전기 = 척력</div></div></div>
-  <div class="abs st" data-s="1" style="left:120px;top:946px;width:1680px">
-    <span class="mtag">다음 시간 궁금증</span><span class="big" style="color:#FFD60A;font-size:38px">문지르지 않아도 전기를 띠게 할 수 있을까? → 정전기 유도</span>
+  <canvas id="endCv" class="abs" style="left:120px;top:206px;width:1680px;height:520px"></canvas>
+  <div class="abs" style="left:120px;top:738px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px"><div class="card st" data-s="0" style="padding:16px 22px"><div class="mute" style="font-size:26px">① 마찰</div><div class="big" style="margin-top:6px;font-size:30px;line-height:1.32">문지르면 전기가 생긴다</div></div><div class="card st" data-s="0" style="padding:16px 22px"><div class="mute" style="font-size:26px">② 전자 이동</div><div class="big" style="margin-top:6px;font-size:30px;line-height:1.32">(−)전자만 이동한다</div></div><div class="card st" data-s="0" style="padding:16px 22px"><div class="mute" style="font-size:26px">③ 전기력</div><div class="big" style="margin-top:6px;font-size:30px;line-height:1.32">다른 전기 인력 · 같은 전기 척력</div></div></div>
+  <div class="abs st" data-s="1" style="left:120px;top:878px;width:1680px">
+    <span class="mtag">다음 시간 궁금증</span><span class="big" style="color:#FFD60A;font-size:34px">문지르지 않아도 전기를 띠게 할 수 있을까? → 정전기 유도</span>
   </div>
   <div class="copy">© 2026 주례중학교 박재국 · All rights reserved. No unauthorized copying or distribution.</div>
   <div class="script">오늘 배운 것을 한 화면에서 정리해 봐요. (1단계) 서로 다른 두 물체를 마찰하면 물체가 전기를 띠어요. (2단계) 마찰할 때 이동하는 것은 전자(−)뿐이에요. 전자를 잃은 물체는 (+), 얻은 물체는 (−)전기를 띠어요. (3단계) 다른 종류의 전기를 띠면 서로 끌어당기는 인력, 같은 종류의 전기를 띠면 서로 밀어내는 척력이 작용해요. 이 힘을 전기력이라고 해요. (4단계) 다음 시간에는 문지르지 않고도 전기를 띠게 하는 정전기 유도를 배워요.</div>
@@ -1276,7 +1276,7 @@ COVER=function(c,W,H,t){
 /* ---------- 정리: 마찰 → 전자 이동 → 인력·척력 이 한 화면에서 순환 ---------- */
 (function(){
   var cv=$('#endCv');if(!cv)return;
-  var W=1680,H=560,c=hiDPI(cv,W,H),rf=0,run=false,t0=0;
+  var W=1680,H=520,c=hiDPI(cv,W,H),rf=0,run=false,t0=0;
   var CYCLE=15;
   function caption(txt,sub){
     c.fillStyle='rgba(255,255,255,.05)';c.beginPath();c.roundRect(40,16,1600,78,18);c.fill();
@@ -1317,8 +1317,8 @@ COVER=function(c,W,H,t){
     }
     arrow(c,furX+170,cy+104,strawX-180,cy+104,'rgba(63,169,255,.45)',4);
     label(c,'전자(−)만 이동',(furX+strawX)/2,cy+142,'#64D2FF',26);
-    label(c,'(+)전기',furX,208,'#FF8A65',24);
-    label(c,'(−)전기',strawX,208,'#64D2FF',24);
+    label(c,'(+)전기',furX,176,'#FF8A65',24);
+    label(c,'(−)전기',strawX,176,'#64D2FF',24);
   }
   function stageC(c,t){          /* ③ 인력 / 척력 */
     var attract=t<2.5;

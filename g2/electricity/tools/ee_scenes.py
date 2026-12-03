@@ -153,16 +153,16 @@ def tail_scenes(m):
 </section>
 '''
     out += ox_scene(m, 'post')
-    cards = ''.join(f'<div class="card st" data-s="0" style="padding:20px 26px"><div class="mute mid">{a}</div><div class="big" style="margin-top:6px;font-size:34px">{b}</div></div>' for i, (a, b) in enumerate(e['cards']))
+    cards = ''.join(f'<div class="card st" data-s="0" style="padding:16px 22px"><div class="mute" style="font-size:26px">{a}</div><div class="big" style="margin-top:6px;font-size:30px;line-height:1.32">{b}</div></div>' for i, (a, b) in enumerate(e['cards']))
     k = 1
     out += f'''
 <!-- ============ 정리 · 한 화면 모션그래픽 ============ -->
 <section class="scene s-black" id="sc-end" data-title="정리 · 오늘 배운 것" data-push="exit">
   <div class="head"><div class="tag">정리</div><h1>오늘 배운 것 <span class="mute" style="font-size:.5em">한 화면에서 계속 움직여요</span></h1></div>
-  <canvas id="endCv" class="abs" style="left:120px;top:206px;width:1680px;height:560px"></canvas>
-  <div class="abs" style="left:120px;top:786px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:24px">{cards}</div>
-  <div class="abs st" data-s="{k}" style="left:120px;top:946px;width:1680px">
-    <span class="mtag">{e.get('nextlabel', '다음 시간')}</span><span class="big" style="color:#FFD60A;font-size:38px">{e['next']}</span>
+  <canvas id="endCv" class="abs" style="left:120px;top:206px;width:1680px;height:520px"></canvas>
+  <div class="abs" style="left:120px;top:738px;width:1680px;display:grid;grid-template-columns:repeat({len(e['cards'])},1fr);gap:24px">{cards}</div>
+  <div class="abs st" data-s="{k}" style="left:120px;top:878px;width:1680px">
+    <span class="mtag">{e.get('nextlabel', '다음 시간')}</span><span class="big" style="color:#FFD60A;font-size:34px">{e['next']}</span>
   </div>
   {COPY}
   <div class="script">{e['script']}</div>

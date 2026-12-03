@@ -443,7 +443,7 @@ COVER=function(c,W,H,t){
 /* ---------- 정리: 마찰 → 전자 이동 → 인력·척력 이 한 화면에서 순환 ---------- */
 (function(){
   var cv=$('#endCv');if(!cv)return;
-  var W=1680,H=560,c=hiDPI(cv,W,H),rf=0,run=false,t0=0;
+  var W=1680,H=520,c=hiDPI(cv,W,H),rf=0,run=false,t0=0;
   var CYCLE=15;
   function caption(txt,sub){
     c.fillStyle='rgba(255,255,255,.05)';c.beginPath();c.roundRect(40,16,1600,78,18);c.fill();
@@ -484,8 +484,8 @@ COVER=function(c,W,H,t){
     }
     arrow(c,furX+170,cy+104,strawX-180,cy+104,'rgba(63,169,255,.45)',4);
     label(c,'전자(−)만 이동',(furX+strawX)/2,cy+142,'#64D2FF',26);
-    label(c,'(+)전기',furX,208,'#FF8A65',24);
-    label(c,'(−)전기',strawX,208,'#64D2FF',24);
+    label(c,'(+)전기',furX,176,'#FF8A65',24);
+    label(c,'(−)전기',strawX,176,'#64D2FF',24);
   }
   function stageC(c,t){          /* ③ 인력 / 척력 */
     var attract=t<2.5;
