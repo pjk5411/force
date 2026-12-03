@@ -1339,7 +1339,7 @@ COVER=function(c,W,H,t){
 
 runScenes();
 
-}catch(e){console.warn("sim block skipped",e&&e.message)}
+}catch(e){window.__simErr=(e&&e.message)+"\n"+((e&&e.stack)||"");console.warn("sim block skipped",e&&e.message)}
 /* ---------- 시작: 주소의 #장면.단계 에서 이어 열기 ---------- */
 window.LESSON={show:show,next:next,prev:prev,scenes:scenes,title:title,onChange:[],get cur(){return cur},get step(){return step}};
 var m=location.hash.match(/#(\d+)(?:\.(\d+))?/);
